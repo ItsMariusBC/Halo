@@ -24,7 +24,14 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.AccelerateInterpolator
+import android.view.animation.DecelerateInterpolator
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -37,6 +44,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -62,6 +70,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
+import androidx.core.view.OneShotPreDrawListener
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentContainerView
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
@@ -93,6 +102,10 @@ class CategoryBarPage : Fragment() {
 
     private lateinit var preferences: SharedPreferences
     private var overlay: ComposeView? = null
+
+    // The category the folder page shows, which trails the selection while it animates
+    private var displayed: UUID? = null
+    private var switching = false
 
     private val categoryListener = object : CategoryManager.CategoryListener {
         override fun onCreated(category: Category) = scheduleRefresh()
@@ -135,6 +148,8 @@ class CategoryBarPage : Fragment() {
     override fun onDestroyView() {
         overlay?.setContent {}
         overlay = null
+        switching = false
+        displayed = null
 
         super.onDestroyView()
     }
@@ -182,31 +197,89 @@ class CategoryBarPage : Fragment() {
             ?: current.firstOrNull()?.identifier
             ?: return
 
-        if (target != selected || childFragmentManager.findFragmentById(R.id.categories) == null) {
-            show(target)
-        }
+        show(target)
     }
 
     private fun show(identifier: UUID) {
-        if (identifier == selected &&
-            childFragmentManager.findFragmentById(R.id.categories) != null
-        ) {
-            return
+        if (identifier != selected) {
+            selected = identifier
+            preferences.edit()
+                .putString(SELECTED, identifier.toString())
+                .apply()
         }
 
-        selected = identifier
-        preferences.edit()
-            .putString(SELECTED, identifier.toString())
-            .apply()
+        displaySelection()
+    }
 
+    // Brings the folder page in line with the selection. The page is created once, then
+    // its content is swapped in place: recreating it for every category was slow.
+    private fun displaySelection() {
+        val target = selected ?: return
+        val folder = childFragmentManager.findFragmentById(R.id.categories) as? Folder
+        val content = folder?.view
+
+        when {
+            folder == null || content == null || displayed == null -> createFolder(target)
+            !switching && displayed != target -> switchContent(folder, content, target)
+        }
+    }
+
+    private fun createFolder(target: UUID) {
         val folder = Folder()
         childFragmentManager.beginTransaction()
-            .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
             .replace(R.id.categories, folder)
             .commitAllowingStateLoss()
 
-        folder.updateCategory(identifier)
+        folder.updateCategory(target)
+        displayed = target
     }
+
+    private fun switchContent(folder: Folder, content: View, target: UUID) {
+        switching = true
+
+        // The new content comes from the side of its tab
+        val towardsEnd = indexOf(target) > indexOf(displayed)
+        val shift = Measurements.dpToPx(SWITCH_SHIFT_DP) * if (towardsEnd) 1f else -1f
+
+        content.animate()
+            .alpha(0f)
+            .translationX(-shift)
+            .setDuration(SWITCH_OUT_MS)
+            .setInterpolator(AccelerateInterpolator())
+            .withLayer()
+            .withEndAction {
+                if (folder.view == null) {
+                    switching = false
+                } else {
+                    // Taps received meanwhile are honoured here, skipping the categories between
+                    val latest = selected ?: target
+                    folder.showCategory(latest)
+                    displayed = latest
+
+                    content.translationX = shift
+                    slideIn(content)
+                }
+            }
+    }
+
+    // Starts once the new items are laid out, so the first frames of the slide are not lost
+    private fun slideIn(content: View) {
+        OneShotPreDrawListener.add(content) {
+            content.animate()
+                .alpha(1f)
+                .translationX(0f)
+                .setDuration(SWITCH_IN_MS)
+                .setInterpolator(DecelerateInterpolator(2f))
+                .withLayer()
+                .withEndAction {
+                    switching = false
+
+                    displaySelection()
+                }
+        }
+    }
+
+    private fun indexOf(identifier: UUID?) = tabs.indexOfFirst { it.identifier == identifier }
 
     private fun savedSelection(): UUID? =
         try {
@@ -240,6 +313,10 @@ class CategoryBarPage : Fragment() {
         const val ENABLED = "com.stario.CATEGORY_BAR"
         private const val SELECTED = "com.stario.CATEGORY_BAR_SELECTED"
         private const val TAG = "CategoryBarPage"
+
+        private const val SWITCH_SHIFT_DP = 24f
+        private const val SWITCH_OUT_MS = 80L
+        private const val SWITCH_IN_MS = 180L
     }
 }
 
@@ -260,6 +337,7 @@ private val BarHeight = 60.dp
 private val BarMaxWidth = 460.dp
 private val BarMargin = 20.dp
 private val MinTabWidth = 44.dp
+private val IndicatorWidth = 18.dp
 private const val UNSELECTED_ALPHA = 0.55f
 
 @Composable
@@ -303,11 +381,38 @@ private fun CategoryBarOverlay(
             // Tabs share the bar evenly, and scroll once there are too many of them
             val tabWidth = max(MinTabWidth, maxWidth / tabs.size.coerceAtLeast(1))
 
-            Row(Modifier.horizontalScroll(rememberScrollState())) {
-                tabs.forEach { tab ->
-                    CategoryTabButton(tab, tab.identifier == selected, tabWidth) {
-                        onSelect(tab.identifier)
+            val selectedIndex = tabs.indexOfFirst { it.identifier == selected }
+            val indicatorOffset by animateDpAsState(
+                targetValue = tabWidth * selectedIndex.coerceAtLeast(0) +
+                        (tabWidth - IndicatorWidth) / 2,
+                animationSpec = spring(Spring.DampingRatioLowBouncy, Spring.StiffnessMediumLow),
+                label = "indicator"
+            )
+
+            Box(
+                Modifier
+                    .fillMaxHeight()
+                    .horizontalScroll(rememberScrollState())
+            ) {
+                Row(Modifier.fillMaxHeight()) {
+                    tabs.forEach { tab ->
+                        CategoryTabButton(tab, tab.identifier == selected, tabWidth) {
+                            onSelect(tab.identifier)
+                        }
                     }
+                }
+
+                if (selectedIndex >= 0) {
+                    // A single indicator that slides from tab to tab
+                    Box(
+                        Modifier
+                            .align(Alignment.BottomStart)
+                            .offset(x = indicatorOffset)
+                            .padding(bottom = 9.dp)
+                            .size(width = IndicatorWidth, height = 3.dp)
+                            .clip(CircleShape)
+                            .background(colors.primary)
+                    )
                 }
             }
         }
@@ -321,6 +426,12 @@ private fun CategoryTabButton(
     width: Dp,
     onClick: () -> Unit
 ) {
+    val iconAlpha by animateFloatAsState(
+        targetValue = if (selected) 1f else UNSELECTED_ALPHA,
+        animationSpec = tween(durationMillis = 150),
+        label = "icon"
+    )
+
     Box(
         modifier = Modifier
             .width(width)
@@ -333,18 +444,7 @@ private fun CategoryTabButton(
             contentDescription = tab.name,
             modifier = Modifier
                 .size(24.dp)
-                .alpha(if (selected) 1f else UNSELECTED_ALPHA)
+                .alpha(iconAlpha)
         )
-
-        if (selected) {
-            Box(
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = 9.dp)
-                    .size(width = 18.dp, height = 3.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primary)
-            )
-        }
     }
 }

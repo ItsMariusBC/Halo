@@ -221,6 +221,25 @@ public class Folder extends ListDrawerPage {
         });
     }
 
+    /**
+     * Shows another category in this page, which must already be created.
+     * Unlike {@link #updateCategory(UUID)} it does not go through an enter transition.
+     */
+    public void showCategory(UUID identifier) {
+        this.identifier = identifier;
+
+        adapter = new FolderAdapter(activity, identifier, itemTouchHelper);
+        drawer.setAdapter(adapter);
+        drawer.scrollToPosition(0);
+
+        title.setText(CategoryManager.getInstance()
+                .getCategoryName(identifier));
+        title.setOnClickListener(v ->
+                new RenameCategoryDialog(activity, identifier).show());
+
+        updateTitleTransforms(drawer);
+    }
+
     @Override
     public void onStart() {
         CategoryManager.getInstance().addOnCategoryUpdateListener(categoryListener);
