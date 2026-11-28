@@ -110,20 +110,13 @@
     <string name="unknown_artist">Okänd artist</string>
 
     <string name="categories">Kategorier</string>
-    <string name="unsorted">Osorterade</string>
     <string name="games">Spel</string>
-    <string name="audio">Musik</string>
-    <string name="video">Underhållning</string>
-    <string name="images">Fotografi</string>
-    <string name="social">Sociala medier</string>
-    <string name="news">Nyheter</string>
-    <string name="maps">Navigering</string>
-    <string name="productivity">Produktivitet</string>
-    <string name="accessibility">Tillgänglighet</string>
+    <string name="communication">Kommunikation</string>
+    <string name="internet">Internet</string>
+    <string name="media">Media</string>
     <string name="finance">Ekonomi</string>
-    <string name="health">Hälsa</string>
-    <string name="personalization">Personalisering</string>
-    <string name="sports">Sport</string>
+    <string name="smart_home">Smarta hem</string>
+    <string name="utilities">Verktyg</string>
 
     <string name="uninstall">Avinstallera</string>
     <string name="hide">Dölj</string>

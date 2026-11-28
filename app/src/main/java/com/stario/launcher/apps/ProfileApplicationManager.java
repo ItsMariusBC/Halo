@@ -86,6 +86,7 @@ public final class ProfileApplicationManager {
                     return;
                 }
 
+                CategoryManager.getInstance().invalidateFamilies();
                 removeApplication(packageName);
             }
 
@@ -95,6 +96,7 @@ public final class ProfileApplicationManager {
                     return;
                 }
 
+                CategoryManager.getInstance().invalidateFamilies();
                 ApplicationInfo applicationInfo = getApplicationInfo(packageName);
 
                 if (applicationInfo != null && applicationInfo.enabled) {
@@ -108,6 +110,7 @@ public final class ProfileApplicationManager {
                     return;
                 }
 
+                CategoryManager.getInstance().invalidateFamilies();
                 ApplicationInfo applicationInfo = getApplicationInfo(packageName);
 
                 if (applicationInfo != null) {
@@ -286,11 +289,13 @@ public final class ProfileApplicationManager {
     }
 
     private LauncherApplication createApplication(ApplicationInfo applicationInfo) {
-        LauncherApplication application = new LauncherApplication(applicationInfo,
-                handle, getLabel(applicationInfo));
+        String systemLabel = applicationInfo.loadLabel(packageManager).toString();
+        String label = applicationLabels.getString(applicationInfo.packageName, systemLabel);
+
+        LauncherApplication application = new LauncherApplication(applicationInfo, handle, label);
 
         application.category = CategoryManager.getInstance()
-                .getCategoryIdentifier(applicationInfo, handle);
+                .getCategoryIdentifier(applicationInfo, handle, systemLabel);
 
         com.stario.launcher.services.NotificationService notificationService =
                 com.stario.launcher.services.NotificationService.getInstance();
@@ -306,15 +311,6 @@ public final class ProfileApplicationManager {
         return application;
     }
 
-    private String getLabel(ApplicationInfo applicationInfo) {
-        String label = applicationLabels.getString(applicationInfo.packageName, null);
-
-        if (label == null) {
-            label = applicationInfo.loadLabel(packageManager).toString();
-        }
-
-        return label;
-    }
 
     /**
      * Method to get the {@link LauncherApplication} object at index

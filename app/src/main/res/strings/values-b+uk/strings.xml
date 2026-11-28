@@ -127,20 +127,13 @@
 
     <!-- Categories -->
     <string name="categories">Категорії</string>
-    <string name="unsorted">Без категорії</string>
     <string name="games">Ігри</string>
-    <string name="audio">Музика</string>
-    <string name="video">Розваги</string>
-    <string name="images">Фотографія</string>
-    <string name="social">Соціальні мережі</string>
-    <string name="news">Новини</string>
-    <string name="maps">Навігація</string>
-    <string name="productivity">Продуктивність</string>
-    <string name="accessibility">Спеціальні можливості</string>
+    <string name="communication">Спілкування</string>
+    <string name="internet">Інтернет</string>
+    <string name="media">Медіа</string>
     <string name="finance">Фінанси</string>
-    <string name="health">Здоров\'я</string>
-    <string name="personalization">Персоналізація</string>
-    <string name="sports">Спорт</string>
+    <string name="smart_home">Розумний дім</string>
+    <string name="utilities">Утиліти</string>
 
     <!-- Applications -->
     <string name="uninstall">Видалити</string>

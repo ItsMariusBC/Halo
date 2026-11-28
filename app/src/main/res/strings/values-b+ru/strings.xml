@@ -114,20 +114,13 @@
     <string name="unknown_artist">Неизвестный исполнитель</string>
 
     <string name="categories">Категории</string>
-    <string name="unsorted">Без категории</string>
     <string name="games">Игры</string>
-    <string name="audio">Музыка</string>
-    <string name="video">Развлечения</string>
-    <string name="images">Фотография</string>
-    <string name="social">Социальные сети</string>
-    <string name="news">Новости</string>
-    <string name="maps">Навигация</string>
-    <string name="productivity">Продуктивность</string>
-    <string name="accessibility">Спец. возможности</string>
+    <string name="communication">Общение</string>
+    <string name="internet">Интернет</string>
+    <string name="media">Медиа</string>
     <string name="finance">Финансы</string>
-    <string name="health">Здоровье</string>
-    <string name="personalization">Персонализация</string>
-    <string name="sports">Спорт</string>
+    <string name="smart_home">Умный дом</string>
+    <string name="utilities">Утилиты</string>
 
     <string name="uninstall">Удалить</string>
     <string name="hide">Скрыть</string>

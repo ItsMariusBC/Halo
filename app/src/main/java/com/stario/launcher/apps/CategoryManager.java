@@ -19,12 +19,17 @@ package com.stario.launcher.apps;
 
 import android.content.SharedPreferences;
 import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
 import android.os.UserHandle;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.stario.launcher.R;
 import com.stario.launcher.Stario;
+import com.stario.launcher.activities.launcher.widgets.pins.PinnedCategory;
+import com.stario.launcher.apps.families.AppFamily;
+import com.stario.launcher.apps.families.AppFamilyResolver;
 import com.stario.launcher.apps.interfaces.LauncherApplicationListener;
 import com.stario.launcher.apps.interfaces.LauncherProfileListener;
 import com.stario.launcher.preferences.Entry;
@@ -41,20 +46,13 @@ import java.util.UUID;
 public final class CategoryManager {
     private static final HashMap<Integer, Integer> DEFAULT_CATEGORIES = new HashMap<>() {{
         putIfAbsent(MANAGED_CATEGORY, R.string.managed);
-        putIfAbsent(NO_CATEGORY, R.string.unsorted);
-        putIfAbsent(0, R.string.games);
-        putIfAbsent(1, R.string.audio);
-        putIfAbsent(2, R.string.video);
-        putIfAbsent(3, R.string.images);
-        putIfAbsent(4, R.string.social);
-        putIfAbsent(5, R.string.news);
-        putIfAbsent(6, R.string.maps);
-        putIfAbsent(7, R.string.productivity);
-        putIfAbsent(8, R.string.accessibility);
-        putIfAbsent(9, R.string.finance);
-        putIfAbsent(10, R.string.health);
-        putIfAbsent(11, R.string.personalization);
-        putIfAbsent(12, R.string.sports);
+        putIfAbsent(AppFamily.COMMUNICATION.getId(), R.string.communication);
+        putIfAbsent(AppFamily.INTERNET.getId(), R.string.internet);
+        putIfAbsent(AppFamily.GAMES.getId(), R.string.games);
+        putIfAbsent(AppFamily.MEDIA.getId(), R.string.media);
+        putIfAbsent(AppFamily.FINANCE.getId(), R.string.finance);
+        putIfAbsent(AppFamily.SMART_HOME.getId(), R.string.smart_home);
+        putIfAbsent(AppFamily.UTILITIES.getId(), R.string.utilities);
     }};
     private static final int NO_CATEGORY = -1;
     private static final int MANAGED_CATEGORY = -2;
@@ -66,15 +64,21 @@ public final class CategoryManager {
     private final List<CategoryListener> categoryListeners;
     private final SharedPreferences customCategoryNames;
     private final SharedPreferences remappedCategories;
+    private final AppFamilyResolver familyResolver;
+    private final PackageManager packageManager;
     private final List<Category> categories;
 
     private CategoryManager(@NonNull Stario stario) {
         this.categories = Collections.synchronizedList(new ArrayList<>());
         this.remappedCategories = stario.getSharedPreferences(Entry.CATEGORIES);
         this.customCategoryNames = stario.getSharedPreferences(Entry.CATEGORY_NAMES);
+        this.packageManager = stario.getPackageManager();
+        this.familyResolver = new AppFamilyResolver(packageManager);
         this.resolvedCategoryResources = new HashMap<>();
         this.profileListeners = new HashMap<>();
         this.categoryListeners = new ArrayList<>();
+
+        migrateLegacyCategories(stario.getSharedPreferences(Entry.PINNED_CATEGORY));
 
         CategoryMappings.from(stario);
         comparator = CategoryMappings.getCategoryComparator();
@@ -286,6 +290,16 @@ public final class CategoryManager {
     }
 
     public @NonNull UUID getCategoryIdentifier(@NonNull ApplicationInfo applicationInfo, @NonNull UserHandle handle) {
+        return getCategoryIdentifier(applicationInfo, handle, null);
+    }
+
+    /**
+     * Unless the user moved the application, this queries the package manager.
+     *
+     * @param systemLabel the label the application ships with; loaded when {@code null}
+     */
+    public @NonNull UUID getCategoryIdentifier(@NonNull ApplicationInfo applicationInfo, @NonNull UserHandle handle,
+                                               @Nullable String systemLabel) {
         String key = getRemappedCategoryKey(applicationInfo, handle);
 
         if (remappedCategories.contains(key)) {
@@ -304,7 +318,62 @@ public final class CategoryManager {
             return Utils.intToUUID(MANAGED_CATEGORY);
         }
 
-        return Utils.intToUUID(applicationInfo.category);
+        if (systemLabel == null) {
+            systemLabel = applicationInfo.loadLabel(packageManager).toString();
+        }
+
+        return AppFamilyResolver.identifierOf(
+                familyResolver.familyOf(applicationInfo, systemLabel));
+    }
+
+    /**
+     * To be called when an application is installed, updated or removed.
+     */
+    public void invalidateFamilies() {
+        familyResolver.invalidate();
+    }
+
+    // Categories used to mirror what applications declare. Applications the user moved
+    // to one of them, and the pinned category, now point to the family that replaces it.
+    private void migrateLegacyCategories(SharedPreferences pinnedCategory) {
+        SharedPreferences.Editor editor = remappedCategories.edit();
+
+        for (Map.Entry<String, ?> entry : remappedCategories.getAll().entrySet()) {
+            String migrated = migrate(entry.getValue());
+
+            if (migrated == null) {
+                editor.remove(entry.getKey());
+            } else if (!migrated.equals(entry.getValue())) {
+                editor.putString(entry.getKey(), migrated);
+            }
+        }
+
+        editor.apply();
+
+        String pinned = pinnedCategory.getString(PinnedCategory.PINNED_CATEGORY, null);
+        if (pinned != null) {
+            String migrated = migrate(pinned);
+
+            if (migrated == null) {
+                pinnedCategory.edit().remove(PinnedCategory.PINNED_CATEGORY).apply();
+            } else if (!migrated.equals(pinned)) {
+                pinnedCategory.edit().putString(PinnedCategory.PINNED_CATEGORY, migrated).apply();
+            }
+        }
+    }
+
+    private static String migrate(Object identifier) {
+        if (!(identifier instanceof String)) {
+            return null;
+        }
+
+        try {
+            UUID migrated = AppFamilyResolver.migrate(UUID.fromString((String) identifier));
+
+            return migrated != null ? migrated.toString() : null;
+        } catch (IllegalArgumentException exception) {
+            return null;
+        }
     }
 
     public int size() {

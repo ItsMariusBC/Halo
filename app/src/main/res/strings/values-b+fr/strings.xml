@@ -110,20 +110,13 @@
     <string name="unknown_artist">Artiste inconnu</string>
 
     <string name="categories">Catégories</string>
-    <string name="unsorted">Non classé</string>
     <string name="games">Jeux</string>
-    <string name="audio">Musique</string>
-    <string name="video">Divertissement</string>
-    <string name="images">Photographie</string>
-    <string name="social">Social</string>
-    <string name="news">Actualités</string>
-    <string name="maps">Navigation</string>
-    <string name="productivity">Productivité</string>
-    <string name="accessibility">Accessibilité</string>
-    <string name="finance">Finance</string>
-    <string name="health">Santé</string>
-    <string name="personalization">Personnalisation</string>
-    <string name="sports">Sports</string>
+    <string name="communication">Communication</string>
+    <string name="internet">Internet</string>
+    <string name="media">Médias</string>
+    <string name="finance">Finances</string>
+    <string name="smart_home">Domotique</string>
+    <string name="utilities">Utilitaires</string>
 
     <string name="uninstall">Désinstaller</string>
     <string name="hide">Masquer</string>

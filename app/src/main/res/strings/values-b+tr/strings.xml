@@ -110,20 +110,13 @@
     <string name="unknown_artist">Bilinmeyen Sanatçı</string>
 
     <string name="categories">Kategoriler</string>
-    <string name="unsorted">Sıralanmamış</string>
     <string name="games">Oyunlar</string>
-    <string name="audio">Müzik</string>
-    <string name="video">Eğlence</string>
-    <string name="images">Fotoğrafçılık</string>
-    <string name="social">Sosyal</string>
-    <string name="news">Haberler</string>
-    <string name="maps">Navigasyon</string>
-    <string name="productivity">Verimlilik</string>
-    <string name="accessibility">Erişilebilirlik</string>
+    <string name="communication">İletişim</string>
+    <string name="internet">İnternet</string>
+    <string name="media">Medya</string>
     <string name="finance">Finans</string>
-    <string name="health">Sağlık</string>
-    <string name="personalization">Kişiselleştirme</string>
-    <string name="sports">Spor</string>
+    <string name="smart_home">Akıllı ev</string>
+    <string name="utilities">Araçlar</string>
 
     <string name="uninstall">Kaldır</string>
     <string name="hide">Gizle</string>
