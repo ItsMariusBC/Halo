@@ -1,120 +1,94 @@
-<h1 align="center">Stario</h1>
-
 <div align="center">
-  <img src="docs/representative.png" alt="Stario representative">
+  <img src="docs/logo.svg" width="112" alt="Halo logo">
+
+  # Halo
+
+  A minimalist Android launcher that keeps your apps organised and out of the way.
+
+  [![CI](https://github.com/ItsMariusBC/Halo/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/ItsMariusBC/Halo/actions/workflows/ci.yml)
+  [![Release](https://img.shields.io/github/v/release/ItsMariusBC/Halo?include_prereleases&label=release)](https://github.com/ItsMariusBC/Halo/releases)
+  [![Android 10+](https://img.shields.io/badge/Android-10%2B-3DDC84?logo=android&logoColor=white)](#compatibility)
+  [![License: GPLv3](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE.md)
+
+  [Features](#features) · [Download](#download) · [Build from source](#build-from-source) · [Contributing](CONTRIBUTING.md)
+
+  <img src="docs/representative.png" width="640" alt="Halo app drawer, search, folders, media controls and weather forecast">
 </div>
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Java-ED8B00?style=flat&logo=openjdk&logoColor=white" alt="Java">
-  <img src="https://img.shields.io/badge/Android-3DDC84?style=flat&logo=android&logoColor=white" alt="Android">
-  <img src="https://img.shields.io/badge/Kotlin-0095D5?style=flat&logo=kotlin&logoColor=white" alt="Kotlin">
-  <img src="https://img.shields.io/badge/Docker-2496ED?style=flat&logo=docker&logoColor=white" alt="Docker">
-  <img src="https://img.shields.io/badge/Gradle-02303A?style=flat&logo=gradle&logoColor=white" alt="Gradle">
-</p>
+## About
 
-<div align="center">
-  <b><a href="#-overview">Overview</a></b> •
-  <b><a href="#-features">Features</a></b> •
-  <b><a href="#-download">Download</a></b> •
-  <b><a href="#-installation">Installation</a></b> •
-  <b><a href="#-compatibility">Compatibility</a></b> •
-  <b><a href="CONTRIBUTING.md">Contributing</a></b>
-</div>
+Halo is an independent fork of [Stario](https://github.com/yutila-org/stario). It keeps Stario's design and features, and goes its own way on the technical side:
 
-<br>
+- **Its own identity.** Halo uses the application ID `com.clyse.halo`, so it installs next to Stario instead of replacing it.
+- **A modern code base.** The app is being rewritten from Java and Android Views to Kotlin and Jetpack Compose, one screen at a time, without changing how it looks.
+- **An up-to-date toolchain.** Gradle, the Android Gradle Plugin, Kotlin and every library are kept on their latest stable versions.
+- **Automated releases.** Every build published here is produced and signed by the [CI pipeline](.github/workflows/ci.yml).
 
-## ![Icon](https://api.iconify.design/material-symbols/info-outline.svg?color=%230288D1&width=24&height=24) Overview
+## Features
 
-Stario is a minimalist Android launcher designed to organize applications efficiently without distractions. This codebase is an active fork maintained by [Yutila](https://github.com/yutila-org) for internal infrastructure alignment and continued development.
+- **A calm home screen.** A clock, a search shortcut, your pinned apps and an at-a-glance card with your calendar, the weather forecast and media controls. Long-press the home screen to rearrange it.
+- **Four pages, one swipe away.** The app drawer, an RSS/Atom feed reader, your widgets and a notes page each sit behind a screen edge of your choice.
+- **An organised app drawer.** Apps are sorted into categories you can rename. Hide the apps you do not need, rename the others and give them a custom icon.
+- **Search that goes further.** Find apps as you type, get web suggestions and send the query to one of ten search engines. Kagi results can be shown in the launcher with your own API key.
+- **Material You theming.** Dynamic colours from your wallpaper, or one of eleven fixed palettes, in light and dark.
+- **Icon packs and shapes.** Apply an icon pack and adjust the shape of adaptive icons.
+- **Notification dots.** Unread counters on app icons, in a colour you choose.
+- **Work profile support.** Personal and work apps live side by side.
+- **20 languages.**
 
-## ![Icon](https://api.iconify.design/material-symbols/star-outline.svg?color=%23FBC02D&width=24&height=24) Features
+## Download
 
-> **![Icon](https://api.iconify.design/material-symbols/palette-outline.svg?color=%23E91E63&width=18&height=18) Material You Support**<br>
-> Integrates seamlessly with Android’s Material You dynamic theming system, adapting colors based on your wallpaper and device settings.
+Builds are published on the [Releases](https://github.com/ItsMariusBC/Halo/releases) page, in two channels:
 
-> **![Icon](https://api.iconify.design/material-symbols/settings-outline.svg?color=%23607D8B&width=18&height=18) Application Customization**<br>
-> Customize your home screen with various icon packs and shapes to personalize your experience.
+| Channel | Release name | Installed as | For |
+| --- | --- | --- | --- |
+| Stable | `v<version>` | `com.clyse.halo` | Everyday use |
+| Canary | `c<timestamp>`, marked as pre-release | `com.clyse.halo.debug` | Trying the latest changes; installs next to the stable app |
 
-> **![Icon](https://api.iconify.design/material-symbols/partly-cloudy-day-outline.svg?color=%230288D1&width=18&height=18) Built-In Weather Widget**<br>
-> Check current weather conditions and forecasts right from your home screen.
+Each release contains `halo.apk`. Stable releases also provide `halo.aab` and a `SHA256SUMS` file to verify the downloads.
 
-> **![Icon](https://api.iconify.design/material-symbols/search.svg?color=%2343A047&width=18&height=18) Global Search Integration**<br>
-> Perform fast, privacy-respecting searches using Kagi directly from the launcher.
+### With Obtainium
 
-> **![Icon](https://api.iconify.design/material-symbols/play-circle-outline.svg?color=%23F44336&width=18&height=18) Minimalistic Media Player Controls**<br>
-> Manage your media playback easily with integrated controls.
+[Obtainium](https://github.com/ImranR98/Obtainium) installs Halo and keeps it updated straight from GitHub:
 
-> **![Icon](https://api.iconify.design/material-symbols/folder-outline.svg?color=%23FBC02D&width=18&height=18) Application Categories**<br>
-> Organize your app drawer with customizable categories for better app management.
+1. In Obtainium, select **Add App**.
+2. Enter `https://github.com/ItsMariusBC/Halo` as the source URL.
+3. Set **Filter APKs by name** to `halo.apk`. To follow the canary channel, also enable **Include prereleases**.
+4. Select **Add**.
 
-> **![Icon](https://api.iconify.design/material-symbols/rss-feed.svg?color=%23EF6C00&width=18&height=18) RSS/Atom Reader**<br>
-> Stay up-to-date with news and blog feeds via the integrated RSS/Atom reader.
+### Manually
 
-> **![Icon](https://api.iconify.design/material-symbols/sort.svg?color=%237E57C2&width=18&height=18) Page Sorting**<br>
-> Easily reorder your home screen pages to suit your workflow.
+1. Download `halo.apk` from the [Releases](https://github.com/ItsMariusBC/Halo/releases) page.
+2. Open it on your device and allow your browser or file manager to install unknown apps when asked.
 
-## ![Icon](https://api.iconify.design/mdi/download.svg?color=%2343A047&width=24&height=24) Download
-
-> [!TIP]
-> **Distribution:**  
-> Yutila designates the [GitHub Releases](https://github.com/yutila-org/stario/releases/latest) page as the sole authoritative distribution mechanism for compiled Stario APKs. All other distribution channels have been deprecated.
-
-## ![Icon](https://api.iconify.design/mdi/cellphone-arrow-down.svg?color=%23009688&width=24&height=24) Installation
-
-Yutila guarantees that Stario will remain a freely accessible, independent binary, distributed independently of the Google Play ecosystem and irrespective of future OS-level verification constraints.
-
-### Obtainium
-###### Direct Updates
-
-To preserve privacy and receive direct updates without telemetry tracking, configure [Obtainium](https://github.com/ImranR98/Obtainium):
-
-1. Install [Obtainium](https://github.com/ImranR98/Obtainium) on your device.
-2. Select **Add App** within Obtainium.
-3. Enter the official repository link: `https://github.com/yutila-org/stario`
-4. Set execution parameters:
-   - **Filter APKs by name:** `stario.apk`
-   - **Install automatically:** Enabled
-5. Select **Add** to track releases and fetch updates directly.
-
-### Releases
-###### Standard Installation
-
-1. Download the compiled `APK` directly from the [GitHub Releases](https://github.com/yutila-org/stario/releases/latest) page.
-2. Navigate to **Settings > Apps > Special app access > Install unknown apps** (path may vary by OEM).
-3. Grant installation permissions to your designated file manager or browser.
-4. Execute the APK package to initiate installation.
-
-
-### CLI
-
-For OEM builds or future OS versions that aggressively block on-device unverified package parsing, utilize the Android Debug Bridge (`adb`):
+Or from a computer, with USB debugging enabled on the device:
 
 ```bash
-# Verify device connection
-adb devices
-
-# Install the application package
-adb install /path/to/stario-release.apk
+adb install halo.apk
 ```
 
-## ![Icon](https://api.iconify.design/material-symbols/devices.svg?color=%237E57C2&width=24&height=24) Compatibility
+## Compatibility
 
-- Requires **Android SDK 29+** (Android 10.0 or later)
-- Compatible with AOSP and most major OEM devices
-- Should work with custom ROMs, though these are not officially tested — user feedback is welcome
+Halo requires Android 10 (API 29) or later.
 
-## ![Icon](https://api.iconify.design/material-symbols/handshake-outline.svg?color=%23009688&width=24&height=24) Contributing
+## Build from source
 
-For development environment setup, building instructions, and reproducible build verification, see [CONTRIBUTING.md](CONTRIBUTING.md).
+You need JDK 17 or later and the Android SDK (set `ANDROID_HOME`, or create a `local.properties` file containing `sdk.dir=<path>`).
 
-## ![Icon](https://api.iconify.design/mdi/heart-outline.svg?color=%23E91E63&width=24&height=24) Attribution
+```bash
+git clone https://github.com/ItsMariusBC/Halo.git
+cd Halo
+./gradlew assembleDebug
+```
 
-Original work and Stario concept developed by [Răzvan Albu](https://github.com/albu-razvan).
+The APK is written to `app/build/outputs/apk/debug/app-debug.apk`. [CONTRIBUTING.md](CONTRIBUTING.md) covers the Docker environment, signed builds and how to verify that a release is reproducible.
 
-### Support & Community
+## Contributing
 
-- Contact: https://yutila.com/contact
-- Discord: https://discord.com/invite/ndZdYbzVGP
-- YouTube: https://www.youtube.com/@yutila_org
-- Bluesky: https://bsky.app/profile/yutila.com
-- FairPlay: https://fairplay.video/channel/yutila
+Changes go through pull requests into `develop`; `main` only receives releases. The branch model, versioning rules and release procedure are described in [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License and credits
+
+Halo is free software, released under the [GNU General Public License v3.0](LICENSE.md).
+
+Stario was created by [Răzvan Albu](https://github.com/albu-razvan) and is maintained by [Yutila](https://github.com/yutila-org). Halo is not affiliated with or endorsed by them.
