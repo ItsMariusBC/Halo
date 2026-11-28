@@ -24,7 +24,6 @@ import android.view.View
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -45,7 +44,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
@@ -62,7 +60,6 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.slider.LabelFormatter
 import com.google.android.material.slider.Slider
 import com.stario.launcher.R
-import com.stario.launcher.activities.settings.DISABLED_ALPHA
 import com.stario.launcher.activities.settings.Label
 import com.stario.launcher.activities.settings.RowIcon
 import com.stario.launcher.activities.settings.Section
@@ -152,8 +149,7 @@ private fun ClockSettings(
             .padding(20.dp)
     ) {
         SectionTitle(R.string.clock_seconds, first = true)
-        // The 12-hour clock shows AM and PM where the seconds are
-        StylePicker(style, onStyle, enabled = !imperial)
+        StylePicker(style, onStyle)
 
         SectionTitle(R.string.clock)
         Section {
@@ -189,7 +185,7 @@ private fun ClockSettings(
 }
 
 @Composable
-private fun StylePicker(selected: SecondsStyle, onSelect: (SecondsStyle) -> Unit, enabled: Boolean) {
+private fun StylePicker(selected: SecondsStyle, onSelect: (SecondsStyle) -> Unit) {
     var uptime by remember { mutableLongStateOf(SystemClock.uptimeMillis()) }
 
     LaunchedEffect(Unit) {
@@ -205,7 +201,6 @@ private fun StylePicker(selected: SecondsStyle, onSelect: (SecondsStyle) -> Unit
                     StyleTile(
                         style = style,
                         selected = style == selected,
-                        enabled = enabled,
                         uptime = { uptime },
                         onClick = { onSelect(style) },
                         modifier = Modifier.weight(1f)
@@ -213,11 +208,7 @@ private fun StylePicker(selected: SecondsStyle, onSelect: (SecondsStyle) -> Unit
                 }
 
                 repeat(STYLES_PER_ROW - row.size) {
-                    Box(
-                        Modifier
-                            .weight(1f)
-                            .rowBackground(enabled)
-                    )
+                    Spacer(Modifier.weight(1f))
                 }
             }
         }
@@ -228,7 +219,6 @@ private fun StylePicker(selected: SecondsStyle, onSelect: (SecondsStyle) -> Unit
 private fun StyleTile(
     style: SecondsStyle,
     selected: Boolean,
-    enabled: Boolean,
     uptime: () -> Long,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -237,7 +227,7 @@ private fun StyleTile(
 
     Column(
         modifier = modifier
-            .rowBackground(enabled, onClick)
+            .rowBackground(onClick = onClick)
             .then(
                 if (selected) {
                     Modifier.border(2.dp, colors.primary, RoundedCornerShape(5.dp))

@@ -101,7 +101,7 @@ private val ViewCenterHorizontally = Alignment.Horizontal { size, space, _ -> (s
 
 // The header title shrinks by a third (30sp to 20sp) while it collapses
 private const val TITLE_SHRINK = 0.333f
-internal const val DISABLED_ALPHA = 0.6f
+private const val DISABLED_ALPHA = 0.6f
 
 @Stable
 class SettingsState {

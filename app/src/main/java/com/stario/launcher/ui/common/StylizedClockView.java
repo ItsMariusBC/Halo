@@ -56,10 +56,18 @@ public class StylizedClockView extends View implements SensorEventListener {
     private static final float TEST_HOUR_SIZE = 100f;
     private static final float BASE_GAP = 5f;
 
+    // 12-hour clock: shares of the pill taken by the AM/PM label, the gap under it,
+    // and of the label taken by its text
+    private static final float PERIOD_SHARE = 0.32f;
+    private static final float PERIOD_GAP = 0.07f;
+    private static final float PERIOD_TEXT = 0.55f;
+
     private RectF pillBackgroundRect;
     private RectF amContainerRect;
     private RectF pmContainerRect;
     private RectF contentRect;
+    private RectF periodRect;
+    private RectF secondsRect;
 
     private Paint backgroundPaint;
     private Paint outlinePaint;
@@ -76,10 +84,9 @@ public class StylizedClockView extends View implements SensorEventListener {
     private float minuteDrawY;
     private float hourDrawX;
     private float hourDrawY;
-    private float amTextX;
-    private float amTextY;
-    private float pmTextX;
-    private float pmTextY;
+    private float periodTextX;
+    private float periodTextY;
+    private float secondsRadius;
 
     private SensorManager sensorManager;
     private Sensor accelerometer;
@@ -121,6 +128,8 @@ public class StylizedClockView extends View implements SensorEventListener {
         amContainerRect = new RectF();
         pmContainerRect = new RectF();
         pillBackgroundRect = new RectF();
+        periodRect = new RectF();
+        secondsRect = new RectF();
 
         int textColor = Color.rgb(239, 223, 219);
         int outlineColor = Color.rgb(55, 46, 44);
@@ -500,12 +509,6 @@ public class StylizedClockView extends View implements SensorEventListener {
             }
         }
 
-        amTextX = amContainerRect.centerX();
-        amTextY = amContainerRect.centerY() - (amBounds.top + amBounds.bottom) / 2f;
-
-        pmTextX = pmContainerRect.centerX();
-        pmTextY = pmContainerRect.centerY() - (amBounds.top + amBounds.bottom) / 2f;
-
         outlinePaint.setStrokeWidth(Measurements.dpToPx(1.5f));
 
         pillBackgroundRect.set(
@@ -514,6 +517,25 @@ public class StylizedClockView extends View implements SensorEventListener {
                 amContainerRect.right,
                 pmContainerRect.bottom
         );
+
+        // 12-hour clock: the pill is split into a label for AM or PM and the seconds under it
+        float pillHeight = pillBackgroundRect.height();
+        float periodHeight = pillHeight * PERIOD_SHARE;
+
+        periodRect.set(pillBackgroundRect.left, pillBackgroundRect.top,
+                pillBackgroundRect.right, pillBackgroundRect.top + periodHeight);
+        secondsRect.set(pillBackgroundRect.left, periodRect.bottom + pillHeight * PERIOD_GAP,
+                pillBackgroundRect.right, pillBackgroundRect.bottom);
+        secondsRadius = containerRadius * secondsRect.height() / pillHeight;
+
+        if (amBounds.height() > 0) {
+            amPmPaint.setTextSize(amPmPaint.getTextSize()
+                    * periodHeight * PERIOD_TEXT / amBounds.height());
+            amPmPaint.getTextBounds("AM", 0, 2, amBounds);
+        }
+
+        periodTextX = periodRect.centerX();
+        periodTextY = periodRect.centerY() - (amBounds.top + amBounds.bottom) / 2f;
     }
 
     @Override
@@ -582,52 +604,42 @@ public class StylizedClockView extends View implements SensorEventListener {
         outlinePaint.setTextScaleX(minutePaint.getTextScaleX());
         canvas.drawText(minStr, minuteDrawX, minuteDrawY, outlinePaint);
 
-        // AM/PM or 24H pill
+        // Seconds, under the AM/PM label on a 12-hour clock
+        float progress = (second * 1000f + millisecond) / 60000f;
+
+        pillBgPaint.setAlpha(255);
+
         if (is24Hour) {
-            SecondsStyle style = SecondsStyle.from(
-                    preferences.getString(SecondsStyle.PREFERENCE, null));
-            if (style != secondsStyle) {
-                secondsStyle = style;
-                secondsRenderer = style.createRenderer();
-            }
-
-            pillBgPaint.setAlpha(255);
-
-            secondsFrame.getBounds().set(pillBackgroundRect);
-            secondsFrame.setCornerRadius(containerRadius);
-            secondsFrame.setProgress((second * 1000f + millisecond) / 60000f);
-            secondsFrame.setGravityAngle(gravityAngle);
-            secondsFrame.setUptimeMillis(SystemClock.uptimeMillis());
-            secondsFrame.setBackground(pillBgPaint);
-            secondsFrame.setForeground(pillFgPaint);
-
-            secondsRenderer.draw(canvas, secondsFrame);
+            drawSeconds(canvas, pillBackgroundRect, containerRadius, progress);
         } else {
+            float periodRadius = Math.min(periodRect.width(), periodRect.height()) / 2f;
             boolean isAm = calendar.get(Calendar.AM_PM) == Calendar.AM;
 
-            pillBgPaint.setAlpha(isAm ? 255 : 80);
-            amPmPaint.setAlpha(isAm ? 255 : 80);
-            
-            canvas.drawRoundRect(amContainerRect, containerRadius, containerRadius, pillBgPaint);
+            canvas.drawRoundRect(periodRect, periodRadius, periodRadius, pillBgPaint);
+            canvas.drawText(isAm ? "AM" : "PM", periodTextX, periodTextY, amPmPaint);
 
-            if (!isAm) {
-                canvas.drawRoundRect(amContainerRect, containerRadius, containerRadius, outlinePaint);
-            }
-
-            canvas.drawText("AM", amTextX, amTextY, amPmPaint);
-
-            pillBgPaint.setAlpha(!isAm ? 255 : 80);
-            amPmPaint.setAlpha(!isAm ? 255 : 80);
-
-            canvas.drawRoundRect(pmContainerRect, containerRadius, containerRadius, pillBgPaint);
-
-            if (isAm) {
-                canvas.drawRoundRect(pmContainerRect, containerRadius, containerRadius, outlinePaint);
-            }
-
-            canvas.drawText("PM", pmTextX, pmTextY, amPmPaint);
+            drawSeconds(canvas, secondsRect, secondsRadius, progress);
         }
 
         postInvalidateOnAnimation();
+    }
+
+    private void drawSeconds(Canvas canvas, RectF bounds, float cornerRadius, float progress) {
+        SecondsStyle style = SecondsStyle.from(
+                preferences.getString(SecondsStyle.PREFERENCE, null));
+        if (style != secondsStyle) {
+            secondsStyle = style;
+            secondsRenderer = style.createRenderer();
+        }
+
+        secondsFrame.getBounds().set(bounds);
+        secondsFrame.setCornerRadius(cornerRadius);
+        secondsFrame.setProgress(progress);
+        secondsFrame.setGravityAngle(gravityAngle);
+        secondsFrame.setUptimeMillis(SystemClock.uptimeMillis());
+        secondsFrame.setBackground(pillBgPaint);
+        secondsFrame.setForeground(pillFgPaint);
+
+        secondsRenderer.draw(canvas, secondsFrame);
     }
 }
