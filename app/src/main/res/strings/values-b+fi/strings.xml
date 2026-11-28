@@ -117,6 +117,7 @@
     <string name="finance">Rahoitus</string>
     <string name="smart_home">Älykoti</string>
     <string name="utilities">Työkalut</string>
+    <string name="category_bar">Luokkapalkki</string>
 
     <string name="uninstall">Poista asennus</string>
     <string name="hide">Piilota</string>

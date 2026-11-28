@@ -117,6 +117,7 @@
     <string name="finance">財務</string>
     <string name="smart_home">智慧家庭</string>
     <string name="utilities">工具</string>
+    <string name="category_bar">分類列</string>
 
     <string name="uninstall">解除安裝</string>
     <string name="hide">隱藏</string>

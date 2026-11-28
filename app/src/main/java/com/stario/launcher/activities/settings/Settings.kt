@@ -36,8 +36,10 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.core.app.ActivityOptionsCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.stario.launcher.BuildConfig
 import com.stario.launcher.R
+import com.stario.launcher.activities.launcher.sheets.LauncherSheets
 import com.stario.launcher.activities.pages.PageManager
 import com.stario.launcher.activities.settings.dialogs.HomeScreenDialog
 import com.stario.launcher.activities.settings.dialogs.hide.HideApplicationsDialog
@@ -53,6 +55,8 @@ import com.stario.launcher.apps.ProfileManager
 import com.stario.launcher.preferences.Entry
 import com.stario.launcher.preferences.NotificationDots
 import com.stario.launcher.preferences.Vibrations
+import com.stario.launcher.sheet.drawer.category.bar.CategoryBarPage
+import com.stario.launcher.sheet.drawer.dialog.ApplicationsDialog
 import com.stario.launcher.sheet.drawer.search.SearchEngine
 import com.stario.launcher.sheet.drawer.search.SearchFragment
 import com.stario.launcher.sheet.drawer.search.recyclers.adapters.WebAdapter
@@ -71,6 +75,7 @@ class Settings : ThemedActivity() {
 
     // Data
     private lateinit var settingsPrefs: SharedPreferences
+    private lateinit var drawerPrefs: SharedPreferences
     private lateinit var searchPrefs: SharedPreferences
     private lateinit var iconsPrefs: SharedPreferences
     private lateinit var themePrefs: SharedPreferences
@@ -103,6 +108,7 @@ class Settings : ThemedActivity() {
         updateEngineName()
         updateLowSpecState()
 
+        state.categoryBar = drawerPrefs.getBoolean(CategoryBarPage.ENABLED, false)
         state.searchResults = searchPrefs.getBoolean(WebAdapter.SEARCH_RESULTS, false)
         state.searchHiddenApps = searchPrefs.getBoolean(SearchFragment.SEARCH_HIDDEN_APPS, false)
         state.vibrations = settingsPrefs.getBoolean(Vibrations.PREFERENCE_ENTRY, true)
@@ -135,6 +141,7 @@ class Settings : ThemedActivity() {
         val stario = applicationContext
 
         settingsPrefs = stario.settings
+        drawerPrefs = stario.getSharedPreferences(Entry.DRAWER)
         iconsPrefs = stario.getSharedPreferences(Entry.ICONS)
         notificationDotsPrefs = stario.getSharedPreferences(Entry.NOTIFICATION_DOTS)
         searchPrefs = stario.getSharedPreferences(Entry.SEARCH)
@@ -190,18 +197,14 @@ class Settings : ThemedActivity() {
 
         return SettingsActions(
             onHomeScreen = showOnce({ HomeScreenDialog(this) }),
-            onPageManager = {
-                startActivity(
-                    Intent(this, PageManager::class.java),
-                    ActivityOptions.makeSceneTransitionAnimation(this).toBundle()
-                )
-            },
+            onPageManager = ::openPageManager,
             onTheme = showTheme(),
             onHiddenApps = showHiddenApps(),
             onIcons = showOnce({ IconsDialog(this) }, ::updateIconPackName),
             onNotificationDots = showOnce(
                 { NotificationDotsDialog(this) }, ::updateNotificationDotsStatus
             ),
+            onCategoryBarChange = ::setCategoryBar,
             onSearchEngine = showOnce({ SearchEngineDialog(this) }, ::updateEngineName),
             onSearchResults = searchResults,
             onSearchResultsChange = { checked ->
@@ -314,6 +317,26 @@ class Settings : ThemedActivity() {
                 showing = true
             }
         }
+    }
+
+    private fun openPageManager() {
+        startActivity(
+            Intent(this, PageManager::class.java),
+            ActivityOptions.makeSceneTransitionAnimation(this).toBundle()
+        )
+    }
+
+    private fun setCategoryBar(enabled: Boolean) {
+        drawerPrefs.edit()
+            .putBoolean(CategoryBarPage.ENABLED, enabled)
+            .apply()
+        state.categoryBar = enabled
+
+        // The application page is rebuilt to switch between folders and the category bar
+        LocalBroadcastManager.getInstance(this).sendBroadcast(
+            Intent(LauncherSheets.ACTION_MOVE_SHEET)
+                .putExtra(LauncherSheets.INTENT_SHEET_CLASS_EXTRA, ApplicationsDialog::class.java)
+        )
     }
 
     private fun setSearchResults(enabled: Boolean) {

@@ -117,6 +117,7 @@
     <string name="finance">Financie</string>
     <string name="smart_home">Inteligentná domácnosť</string>
     <string name="utilities">Nástroje</string>
+    <string name="category_bar">Panel kategórií</string>
 
     <string name="uninstall">Odinštalovať</string>
     <string name="hide">Skryť</string>

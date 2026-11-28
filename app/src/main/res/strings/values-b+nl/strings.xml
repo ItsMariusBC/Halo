@@ -117,6 +117,7 @@
     <string name="finance">Financiën</string>
     <string name="smart_home">Smart home</string>
     <string name="utilities">Hulpmiddelen</string>
+    <string name="category_bar">Categoriebalk</string>
 
     <string name="uninstall">Verwijderen</string>
     <string name="hide">Verbergen</string>

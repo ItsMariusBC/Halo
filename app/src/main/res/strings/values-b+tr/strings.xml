@@ -117,6 +117,7 @@
     <string name="finance">Finans</string>
     <string name="smart_home">Akıllı ev</string>
     <string name="utilities">Araçlar</string>
+    <string name="category_bar">Kategori çubuğu</string>
 
     <string name="uninstall">Kaldır</string>
     <string name="hide">Gizle</string>

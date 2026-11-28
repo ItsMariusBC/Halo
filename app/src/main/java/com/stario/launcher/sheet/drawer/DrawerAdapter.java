@@ -35,6 +35,7 @@ import com.stario.launcher.apps.ProfileApplicationManager;
 import com.stario.launcher.apps.ProfileManager;
 import com.stario.launcher.apps.interfaces.LauncherProfileListener;
 import com.stario.launcher.sheet.drawer.category.Categories;
+import com.stario.launcher.sheet.drawer.category.bar.CategoryBarPage;
 import com.stario.launcher.sheet.drawer.list.List;
 
 import java.util.ArrayList;
@@ -50,13 +51,18 @@ public class DrawerAdapter extends FragmentPagerAdapter {
 
     private final FragmentManager fragmentManager;
     private final ArrayList<Fragment> fragments;
+    private final boolean categoryBar;
 
     private FragmentTransaction transaction;
 
-    public DrawerAdapter(FragmentManager fragmentManager) {
+    /**
+     * @param categoryBar whether categories are browsed with a bar rather than as folders
+     */
+    public DrawerAdapter(FragmentManager fragmentManager, boolean categoryBar) {
         super(fragmentManager);
 
         this.fragmentManager = fragmentManager;
+        this.categoryBar = categoryBar;
         this.fragments = new ArrayList<>();
 
         LauncherProfileListener listener = new LauncherProfileListener() {
@@ -146,7 +152,7 @@ public class DrawerAdapter extends FragmentPagerAdapter {
             if (position == 0 || position == getCount() - 1) {
                 fragments.set(position, new Fragment());
             } else if (position == CATEGORIES_POSITION) {
-                fragments.set(position, new Categories());
+                fragments.set(position, categoryBar ? new CategoryBarPage() : new Categories());
             } else {
                 ProfileApplicationManager manager =
                         ProfileManager.getInstance().getProfile(position - 2);

@@ -117,6 +117,7 @@
     <string name="finance">Pénzügy</string>
     <string name="smart_home">Okosotthon</string>
     <string name="utilities">Segédprogramok</string>
+    <string name="category_bar">Kategóriasáv</string>
 
     <string name="uninstall">Eltávolítás</string>
     <string name="hide">Elrejtés</string>

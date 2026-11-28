@@ -117,6 +117,7 @@
     <string name="finance">Finanses</string>
     <string name="smart_home">Viedā māja</string>
     <string name="utilities">Rīki</string>
+    <string name="category_bar">Kategoriju josla</string>
 
     <string name="uninstall">Atinstalēt</string>
     <string name="hide">Paslēpt</string>

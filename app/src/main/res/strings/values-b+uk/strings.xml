@@ -134,6 +134,7 @@
     <string name="finance">Фінанси</string>
     <string name="smart_home">Розумний дім</string>
     <string name="utilities">Утиліти</string>
+    <string name="category_bar">Панель категорій</string>
 
     <!-- Applications -->
     <string name="uninstall">Видалити</string>

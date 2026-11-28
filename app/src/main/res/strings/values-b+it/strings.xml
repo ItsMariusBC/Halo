@@ -117,6 +117,7 @@
     <string name="finance">Finanza</string>
     <string name="smart_home">Domotica</string>
     <string name="utilities">Utilità</string>
+    <string name="category_bar">Barra delle categorie</string>
 
     <string name="uninstall">Disinstalla</string>
     <string name="hide">Nascondi</string>

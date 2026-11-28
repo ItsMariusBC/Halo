@@ -127,6 +127,13 @@ public final class CategoryManager {
         return instance;
     }
 
+    /**
+     * @return whether the identifier is the one of the work profile category
+     */
+    public static boolean isManaged(UUID identifier) {
+        return Utils.intToUUID(MANAGED_CATEGORY).equals(identifier);
+    }
+
     private void registerProfile(ProfileApplicationManager manager) {
         LauncherApplicationListener listener = new LauncherApplicationListener() {
             @Override

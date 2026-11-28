@@ -117,6 +117,7 @@
     <string name="finance">Finans</string>
     <string name="smart_home">Smart hjem</string>
     <string name="utilities">Værktøjer</string>
+    <string name="category_bar">Kategoribjælke</string>
 
     <string name="uninstall">Afinstaller</string>
     <string name="hide">Skjul</string>

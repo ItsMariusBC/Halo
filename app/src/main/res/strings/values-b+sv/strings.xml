@@ -117,6 +117,7 @@
     <string name="finance">Ekonomi</string>
     <string name="smart_home">Smarta hem</string>
     <string name="utilities">Verktyg</string>
+    <string name="category_bar">Kategorifält</string>
 
     <string name="uninstall">Avinstallera</string>
     <string name="hide">Dölj</string>

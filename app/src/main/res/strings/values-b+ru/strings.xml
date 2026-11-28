@@ -121,6 +121,7 @@
     <string name="finance">Финансы</string>
     <string name="smart_home">Умный дом</string>
     <string name="utilities">Утилиты</string>
+    <string name="category_bar">Панель категорий</string>
 
     <string name="uninstall">Удалить</string>
     <string name="hide">Скрыть</string>

@@ -159,6 +159,7 @@
     <string name="finance">Finance</string>
     <string name="smart_home">Smart home</string>
     <string name="utilities">Utilities</string>
+    <string name="category_bar">Category bar</string>
 
     <!-- Applications -->
     <string name="uninstall">Uninstall</string>
