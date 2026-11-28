@@ -26,13 +26,12 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.FrameLayout
-import android.view.animation.AccelerateInterpolator
 import android.view.animation.DecelerateInterpolator
+import android.widget.FrameLayout
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -57,6 +56,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -70,29 +70,37 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentPagerAdapter
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
+import androidx.viewpager.widget.PagerAdapter
+import androidx.viewpager.widget.ViewPager
 import com.stario.launcher.R
-import com.stario.launcher.apps.CategoryManager
 import com.stario.launcher.apps.Category
+import com.stario.launcher.apps.CategoryManager
 import com.stario.launcher.apps.families.AppFamily
 import com.stario.launcher.apps.families.AppFamilyResolver
+import com.stario.launcher.apps.popup.RenameCategoryDialog
 import com.stario.launcher.preferences.Entry
 import com.stario.launcher.sheet.drawer.category.Categories
-import com.stario.launcher.sheet.drawer.category.folder.Folder
 import com.stario.launcher.sheet.drawer.dialog.ApplicationsDialog
 import com.stario.launcher.themes.StarioTheme
 import com.stario.launcher.themes.ThemedActivity
 import com.stario.launcher.ui.Measurements
+import com.stario.launcher.ui.common.FadingEdgeLayout
+import com.stario.launcher.ui.common.text.WaveUnderlineTextView
 import java.util.UUID
 
 private class CategoryTab(val identifier: UUID, val name: String, @DrawableRes val icon: Int)
 
 /**
- * Application page showing the content of one category at a time, with a bar at the bottom
- * to switch between categories. An alternative to the grid of folders of [Categories].
+ * Application page showing one category at a time: a fixed header with its name, its
+ * applications, and a bar docked at the bottom to switch category. Categories can also be
+ * swiped through. An alternative to the grid of folders of [Categories].
  */
 class CategoryBarPage : Fragment() {
     private val tabs = mutableStateListOf<CategoryTab>()
@@ -100,23 +108,28 @@ class CategoryBarPage : Fragment() {
     private var statusBarHeight by mutableIntStateOf(0)
     private var navigationBarHeight by mutableIntStateOf(0)
 
+    // Position of the pager, between two pages while it is swiped
+    private var pagerPosition by mutableFloatStateOf(0f)
+    private var pagerMoving by mutableStateOf(false)
+
     private lateinit var preferences: SharedPreferences
     private var overlay: ComposeView? = null
+    private var pager: ViewPager? = null
+    private var list: View? = null
 
-    // One folder page per category, each in its own container. They are built ahead of time
-    // and kept, so that switching category only animates views that are ready to draw.
-    private val pages = LinkedHashMap<UUID, View>()
-    private var shown: UUID? = null
-    private var prewarming = false
+    // The categories the pager currently holds a page for
+    private var identifiers = emptyList<UUID>()
 
-    // Builds the pages that are not on screen one at a time, when the main thread is idle
+    // Pages are kept once built, so that no category has to be built when it is selected.
+    // They are built a few at a time, when the main thread is idle.
     private val prewarm = MessageQueue.IdleHandler {
-        if (view != null) {
-            tabs.firstOrNull { it.identifier !in pages }?.let { createPage(it.identifier) }
+        val pager = pager
+
+        if (pager != null && pager.offscreenPageLimit < identifiers.size) {
+            pager.offscreenPageLimit += 1
         }
 
-        prewarming = view != null && tabs.any { it.identifier !in pages }
-        prewarming
+        pager != null && pager.offscreenPageLimit < identifiers.size
     }
 
     private val categoryListener = object : CategoryManager.CategoryListener {
@@ -127,6 +140,20 @@ class CategoryBarPage : Fragment() {
         override fun onRemoved(category: Category) = scheduleRefresh()
     }
 
+    private val pageListener = object : ViewPager.SimpleOnPageChangeListener() {
+        override fun onPageScrolled(position: Int, offset: Float, offsetPixels: Int) {
+            pagerPosition = position + offset
+        }
+
+        override fun onPageSelected(position: Int) {
+            identifiers.getOrNull(position)?.let(::remember)
+        }
+
+        override fun onPageScrollStateChanged(state: Int) {
+            pagerMoving = state != ViewPager.SCROLL_STATE_IDLE
+        }
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -135,42 +162,81 @@ class CategoryBarPage : Fragment() {
         val activity = requireActivity() as ThemedActivity
         preferences = activity.applicationContext.getSharedPreferences(Entry.DRAWER)
 
-        // Pages of a previous view sit in containers that no longer exist
+        // Pages of a previous view belong to a pager that no longer exists
         if (childFragmentManager.fragments.isNotEmpty()) {
             val transaction = childFragmentManager.beginTransaction()
             childFragmentManager.fragments.forEach(transaction::remove)
             transaction.commitNowAllowingStateLoss()
         }
 
-        Measurements.addStatusBarListener { value -> statusBarHeight = value }
-        Measurements.addNavListener { value -> navigationBarHeight = value }
+        identifiers = emptyList()
 
-        // The bar is drawn in a view of the dialog, above the fading edges of the pager
+        val pager = ViewPager(activity).apply {
+            id = View.generateViewId()
+            overScrollMode = View.OVER_SCROLL_NEVER
+            adapter = PagesAdapter()
+            addOnPageChangeListener(pageListener)
+        }
+
+        // The list sits between the header and the bar, and fades towards both
+        val fade = Measurements.dpToPx(LIST_FADE_DP)
+        val list = FadingEdgeLayout(activity).apply {
+            setFadeEdges(true, false, true, false)
+            setFadeSizes(fade, 0, fade, 0)
+            addView(
+                pager,
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        }
+
+        this.pager = pager
+        this.list = list
+
+        val root = FrameLayout(activity)
+        root.addView(
+            list,
+            FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        )
+
+        Measurements.addStatusBarListener { value ->
+            statusBarHeight = value
+            updateListBounds()
+        }
+        Measurements.addNavListener { value ->
+            navigationBarHeight = value
+            updateListBounds()
+        }
+
+        // The header and the bar are drawn in a view of the dialog, over the pager
         overlay = container?.rootView?.findViewById(R.id.category_bar)
         overlay?.setContent {
             StarioTheme(activity) {
                 CategoryBarOverlay(
                     tabs = tabs,
                     selected = selected,
+                    pagerPosition = pagerPosition,
+                    pagerMoving = pagerMoving,
                     statusBarHeight = statusBarHeight,
                     navigationBarHeight = navigationBarHeight,
-                    onSelect = ::show,
-                    onSearch = ::launchSearch
+                    onSelect = { select(it, animate = true) },
+                    onSearch = ::launchSearch,
+                    onRename = ::rename
                 )
             }
         }
 
-        return FrameLayout(activity)
+        return root
     }
 
     override fun onDestroyView() {
         Looper.myQueue().removeIdleHandler(prewarm)
-        prewarming = false
 
         overlay?.setContent {}
         overlay = null
-        pages.clear()
-        shown = null
+        pager = null
+        list = null
 
         super.onDestroyView()
     }
@@ -189,13 +255,24 @@ class CategoryBarPage : Fragment() {
         super.onStop()
     }
 
+    private fun updateListBounds() {
+        val list = list ?: return
+        val params = list.layoutParams as ViewGroup.MarginLayoutParams
+
+        params.topMargin = statusBarHeight + Measurements.dpToPx(HEADER_HEIGHT_DP)
+        params.bottomMargin = navigationBarHeight + Measurements.dpToPx(BAR_ZONE_DP)
+        list.layoutParams = params
+    }
+
     // Category callbacks can come from any thread, and before the category list is updated
     private fun scheduleRefresh() {
         view?.post(::refresh)
     }
 
     private fun refresh() {
-        if (!isAdded || view == null) {
+        val pager = pager
+
+        if (!isAdded || pager == null) {
             return
         }
 
@@ -211,141 +288,63 @@ class CategoryBarPage : Fragment() {
         tabs.clear()
         tabs.addAll(current)
 
-        pages.keys
-            .filter { identifier -> current.none { it.identifier == identifier } }
-            .forEach(::removePage)
+        val currentIdentifiers = current.map { it.identifier }
+        if (currentIdentifiers != identifiers) {
+            identifiers = currentIdentifiers
+            pager.adapter?.notifyDataSetChanged()
+        }
 
-        fun UUID?.ifPresent() = takeIf { identifier -> current.any { it.identifier == identifier } }
+        val target = selected?.takeIf { it in identifiers }
+            ?: savedSelection()?.takeIf { it in identifiers }
+            ?: identifiers.firstOrNull()
 
-        val target = selected.ifPresent()
-            ?: savedSelection().ifPresent()
-            ?: current.firstOrNull()?.identifier
-            ?: return
+        if (target != null) {
+            select(target, animate = false)
 
-        show(target)
-
-        if (!prewarming && current.any { it.identifier !in pages }) {
-            prewarming = true
+            Looper.myQueue().removeIdleHandler(prewarm)
             Looper.myQueue().addIdleHandler(prewarm)
         }
     }
 
-    private fun show(identifier: UUID) {
+    private fun select(identifier: UUID, animate: Boolean) {
+        val pager = pager ?: return
+        val index = identifiers.indexOf(identifier)
+
+        if (index < 0) {
+            return
+        }
+
+        val previous = pager.currentItem
+        remember(identifier)
+
+        if (previous != index) {
+            // Jumps straight to the page, however far it is, then lets it settle in
+            pager.setCurrentItem(index, false)
+
+            if (animate) {
+                val shift = Measurements.dpToPx(SWITCH_SHIFT_DP) * if (index > previous) 1f else -1f
+
+                pager.animate().cancel()
+                pager.alpha = 0f
+                pager.translationX = shift
+                pager.animate()
+                    .alpha(1f)
+                    .translationX(0f)
+                    .setDuration(SWITCH_MS)
+                    .setInterpolator(DecelerateInterpolator(2f))
+                    .withLayer()
+            }
+        }
+    }
+
+    private fun remember(identifier: UUID) {
         if (identifier != selected) {
             selected = identifier
             preferences.edit()
                 .putString(SELECTED, identifier.toString())
                 .apply()
         }
-
-        val page = pages[identifier] ?: createPage(identifier)
-        val previous = shown
-
-        if (previous == identifier) {
-            return
-        }
-
-        shown = identifier
-
-        if (previous == null) {
-            page.alpha = 1f
-            page.visibility = View.VISIBLE
-
-            return
-        }
-
-        // The new page comes from the side of its tab, the others leave the opposite way.
-        // Every page runs its own animation, so a tap in the middle of a switch just redirects.
-        val towardsEnd = indexOf(identifier) > indexOf(previous)
-        val shift = Measurements.dpToPx(SWITCH_SHIFT_DP) * if (towardsEnd) 1f else -1f
-
-        pages.forEach { (other, view) ->
-            if (other != identifier && view.visibility == View.VISIBLE) {
-                leave(view, shift)
-            }
-        }
-
-        enter(page, shift)
     }
-
-    private fun enter(page: View, shift: Float) {
-        page.animate().cancel()
-
-        if (page.visibility != View.VISIBLE) {
-            page.alpha = 0f
-            page.translationX = shift
-            page.visibility = View.VISIBLE
-        }
-
-        // Above the pages that are leaving, for drawing and for touches
-        page.translationZ = 1f
-        page.animate()
-            .alpha(1f)
-            .translationX(0f)
-            .setDuration(SWITCH_IN_MS)
-            .setInterpolator(DecelerateInterpolator(2f))
-            .withLayer()
-    }
-
-    private fun leave(page: View, shift: Float) {
-        page.animate().cancel()
-
-        page.translationZ = 0f
-        page.animate()
-            .alpha(0f)
-            .translationX(-shift)
-            .setDuration(SWITCH_OUT_MS)
-            .setInterpolator(AccelerateInterpolator())
-            .withLayer()
-            .withEndAction {
-                // Still laid out while hidden, so it is ready when it comes back
-                page.visibility = View.INVISIBLE
-                page.translationX = 0f
-            }
-    }
-
-    private fun createPage(identifier: UUID): View {
-        val root = requireView() as ViewGroup
-        val container = FrameLayout(root.context).apply {
-            id = View.generateViewId()
-            alpha = 0f
-            visibility = View.INVISIBLE
-        }
-
-        root.addView(
-            container,
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
-        )
-
-        val folder = Folder()
-        childFragmentManager.beginTransaction()
-            .add(container.id, folder)
-            .commitAllowingStateLoss()
-
-        folder.updateCategory(identifier)
-        pages[identifier] = container
-
-        return container
-    }
-
-    private fun removePage(identifier: UUID) {
-        val container = pages.remove(identifier) ?: return
-
-        childFragmentManager.findFragmentById(container.id)?.let { folder ->
-            childFragmentManager.beginTransaction()
-                .remove(folder)
-                .commitAllowingStateLoss()
-        }
-
-        container.animate().cancel()
-        (view as? ViewGroup)?.removeView(container)
-
-        if (shown == identifier) {
-            shown = null
-        }
-    }
-
-    private fun indexOf(identifier: UUID?) = tabs.indexOfFirst { it.identifier == identifier }
 
     private fun savedSelection(): UUID? =
         try {
@@ -361,6 +360,12 @@ class CategoryBarPage : Fragment() {
             .sendBroadcast(Intent(ApplicationsDialog.INTENT_LAUNCH_SEARCH))
     }
 
+    private fun rename() {
+        val identifier = selected ?: return
+
+        RenameCategoryDialog(requireActivity() as ThemedActivity, identifier).show()
+    }
+
     @DrawableRes
     private fun iconOf(identifier: UUID): Int {
         val family = AppFamily.entries.firstOrNull {
@@ -374,6 +379,23 @@ class CategoryBarPage : Fragment() {
         }
     }
 
+    private inner class PagesAdapter : FragmentPagerAdapter(
+        childFragmentManager, BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT
+    ) {
+        override fun getCount() = identifiers.size
+
+        override fun getItem(position: Int): Fragment =
+            CategoryGridPage().also { it.show(identifiers[position]) }
+
+        // A category keeps its page when the others change around it
+        override fun getItemId(position: Int): Long =
+            identifiers[position].let { it.mostSignificantBits xor it.leastSignificantBits }
+
+        override fun getItemPosition(item: Any): Int =
+            identifiers.indexOf((item as? CategoryGridPage)?.category)
+                .takeIf { it >= 0 } ?: PagerAdapter.POSITION_NONE
+    }
+
     companion object {
         /** Boolean preference of [Entry.DRAWER] enabling this page. */
         const val ENABLED = "com.stario.CATEGORY_BAR"
@@ -382,8 +404,9 @@ class CategoryBarPage : Fragment() {
 
         // Same duration whatever the distance between the two categories
         private const val SWITCH_SHIFT_DP = 20f
-        private const val SWITCH_OUT_MS = 100L
-        private const val SWITCH_IN_MS = 160L
+        private const val SWITCH_MS = 160L
+
+        private const val LIST_FADE_DP = 14f
     }
 }
 
@@ -398,91 +421,166 @@ private val AppFamily.icon: Int
         AppFamily.UTILITIES -> R.drawable.ic_family_utilities
     }
 
-// Same footprint as the search bar this bar takes the place of
+// The header and the bar each keep a zone of the page to themselves
+private const val HEADER_HEIGHT_DP = 64f
+private const val BAR_HEIGHT_DP = 60f
+private const val BAR_MARGIN_DP = 16f
+private const val BAR_GAP_DP = 10f
+private const val BAR_ZONE_DP = BAR_HEIGHT_DP + BAR_MARGIN_DP + BAR_GAP_DP
+
 private val BarShape = RoundedCornerShape(30.dp)
-private val BarHeight = 60.dp
-private val BarMaxWidth = 460.dp
-private val BarMargin = 20.dp
+private val BarMaxWidth = 468.dp
 private val MinTabWidth = 44.dp
-private val IndicatorWidth = 18.dp
+private val IndicatorWidth = 22.dp
 private const val UNSELECTED_ALPHA = 0.55f
 
 @Composable
 private fun CategoryBarOverlay(
     tabs: List<CategoryTab>,
     selected: UUID?,
+    pagerPosition: Float,
+    pagerMoving: Boolean,
     statusBarHeight: Int,
     navigationBarHeight: Int,
     onSelect: (UUID) -> Unit,
-    onSearch: () -> Unit
+    onSearch: () -> Unit,
+    onRename: () -> Unit
 ) {
-    val colors = MaterialTheme.colorScheme
     val statusBar = with(LocalDensity.current) { statusBarHeight.toDp() }
     val navigationBar = with(LocalDensity.current) { navigationBarHeight.toDp() }
 
     Box(Modifier.fillMaxSize()) {
+        CategoryHeader(
+            title = tabs.firstOrNull { it.identifier == selected }?.name.orEmpty(),
+            onSearch = onSearch,
+            onRename = onRename,
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(top = statusBar)
+        )
+
+        CategoryBar(
+            tabs = tabs,
+            selected = selected,
+            pagerPosition = pagerPosition,
+            pagerMoving = pagerMoving,
+            onSelect = onSelect,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(
+                    start = BAR_MARGIN_DP.dp,
+                    end = BAR_MARGIN_DP.dp,
+                    bottom = navigationBar + BAR_MARGIN_DP.dp
+                )
+        )
+    }
+}
+
+@Composable
+private fun CategoryHeader(
+    title: String,
+    onSearch: () -> Unit,
+    onRename: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(HEADER_HEIGHT_DP.dp)
+            .padding(start = 24.dp, end = 16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        // The title of the launcher's pages, with its animated wave
+        AndroidView(
+            factory = { context ->
+                LayoutInflater.from(context).inflate(
+                    R.layout.drawer_category_title, FrameLayout(context), false
+                ) as WaveUnderlineTextView
+            },
+            update = { view ->
+                view.text = title
+                view.setOnClickListener { onRename() }
+            },
+            modifier = Modifier.weight(1f)
+        )
+
         Image(
             painter = painterResource(R.drawable.ic_search),
             contentDescription = stringResource(R.string.search),
             modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(top = statusBar + 12.dp, end = BarMargin)
                 .size(48.dp)
                 .clip(CircleShape)
-                .background(colors.secondaryContainer)
+                .background(MaterialTheme.colorScheme.secondaryContainer)
                 .clickable(onClick = onSearch)
                 .padding(9.dp)
         )
+    }
+}
 
-        BoxWithConstraints(
+@Composable
+private fun CategoryBar(
+    tabs: List<CategoryTab>,
+    selected: UUID?,
+    pagerPosition: Float,
+    pagerMoving: Boolean,
+    onSelect: (UUID) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = MaterialTheme.colorScheme
+
+    BoxWithConstraints(
+        modifier
+            .widthIn(max = BarMaxWidth)
+            .fillMaxWidth()
+            .height(BAR_HEIGHT_DP.dp)
+            .clip(BarShape)
+            .background(colors.surfaceContainer)
+            .border(1.dp, colors.surfaceContainerHigh, BarShape)
+    ) {
+        // Tabs share the bar evenly, and scroll once there are too many of them
+        val tabWidth = max(MinTabWidth, maxWidth / tabs.size.coerceAtLeast(1))
+
+        // Follows the finger while the pages are swiped. After a tap it moves in a fixed
+        // time, as quick between distant tabs as between neighbours.
+        val position = animateFloatAsState(
+            targetValue = pagerPosition,
+            animationSpec = if (pagerMoving) {
+                snap()
+            } else {
+                tween(durationMillis = 160, easing = FastOutSlowInEasing)
+            },
+            label = "indicator"
+        )
+
+        Box(
             Modifier
-                .align(Alignment.BottomCenter)
-                .padding(start = BarMargin, end = BarMargin, bottom = navigationBar + BarMargin)
-                .widthIn(max = BarMaxWidth)
-                .fillMaxWidth()
-                .height(BarHeight)
-                .clip(BarShape)
-                .background(colors.surfaceContainer)
-                .border(1.dp, colors.surfaceContainerHigh, BarShape)
+                .fillMaxHeight()
+                .horizontalScroll(rememberScrollState())
         ) {
-            // Tabs share the bar evenly, and scroll once there are too many of them
-            val tabWidth = max(MinTabWidth, maxWidth / tabs.size.coerceAtLeast(1))
-
-            val selectedIndex = tabs.indexOfFirst { it.identifier == selected }
-            // A fixed duration: the indicator is as quick between distant tabs as between
-            // neighbours
-            val indicatorOffset by animateDpAsState(
-                targetValue = tabWidth * selectedIndex.coerceAtLeast(0) +
-                        (tabWidth - IndicatorWidth) / 2,
-                animationSpec = tween(durationMillis = 160, easing = FastOutSlowInEasing),
-                label = "indicator"
-            )
-
-            Box(
-                Modifier
-                    .fillMaxHeight()
-                    .horizontalScroll(rememberScrollState())
-            ) {
-                Row(Modifier.fillMaxHeight()) {
-                    tabs.forEach { tab ->
-                        CategoryTabButton(tab, tab.identifier == selected, tabWidth) {
-                            onSelect(tab.identifier)
-                        }
+            Row(Modifier.fillMaxHeight()) {
+                tabs.forEach { tab ->
+                    CategoryTabButton(tab, tab.identifier == selected, tabWidth) {
+                        onSelect(tab.identifier)
                     }
                 }
+            }
 
-                if (selectedIndex >= 0) {
-                    // A single indicator that slides from tab to tab
-                    Box(
-                        Modifier
-                            .align(Alignment.BottomStart)
-                            .offset(x = indicatorOffset)
-                            .padding(bottom = 9.dp)
-                            .size(width = IndicatorWidth, height = 3.dp)
-                            .clip(CircleShape)
-                            .background(colors.primary)
-                    )
-                }
+            if (tabs.isNotEmpty()) {
+                // Rests on the lower edge of the bar. Its position is read while it is
+                // placed, so that following a swipe moves it without recomposing the bar.
+                Box(
+                    Modifier
+                        .align(Alignment.BottomStart)
+                        .offset {
+                            val x = tabWidth * position.value + (tabWidth - IndicatorWidth) / 2
+
+                            IntOffset(x.roundToPx(), 0)
+                        }
+                        .padding(bottom = 7.dp)
+                        .size(width = IndicatorWidth, height = 3.dp)
+                        .clip(CircleShape)
+                        .background(colors.primary)
+                )
             }
         }
     }

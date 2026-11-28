@@ -216,15 +216,11 @@ public class ApplicationsDialog extends SheetDialogFragment {
             searchContainer.setPadding(searchContainer.getPaddingLeft(), searchContainer.getPaddingTop(),
                     searchContainer.getPaddingRight(), value + Measurements.dpToPx(20));
 
-            fader.setFadeSizes(Measurements.isLandscape() ?
-                            Measurements.getSysUIHeight() : Measurements.dpToPx(Measurements.HEADER_SIZE_DP / 2f),
-                    0, value + Measurements.getDefaultPadding() + search.getMeasuredHeight(), 0);
+            updateFadeSizes();
         });
 
         search.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) ->
-                fader.setFadeSizes(Measurements.isLandscape() ?
-                                Measurements.getSysUIHeight() : Measurements.dpToPx(Measurements.HEADER_SIZE_DP / 2f),
-                        0, Measurements.getNavHeight() + Measurements.getDefaultPadding() + search.getMeasuredHeight(), 0));
+                updateFadeSizes());
 
         search.setInputType(0);
 
@@ -414,11 +410,27 @@ public class ApplicationsDialog extends SheetDialogFragment {
     // The category bar takes the place of the search bar on its page, which keeps its size
     // as the other pages lay themselves out around it
     private void updateSearchBarVisibility() {
-        boolean hidden = categoryBar &&
-                pager.getCurrentItem() == DrawerAdapter.CATEGORIES_POSITION;
+        boolean hidden = isCategoryBarShown();
 
         search.setVisibility(hidden ? View.INVISIBLE : View.VISIBLE);
         categoryBarView.setVisibility(hidden ? View.VISIBLE : View.GONE);
+
+        updateFadeSizes();
+    }
+
+    private boolean isCategoryBarShown() {
+        return categoryBar && pager.getCurrentItem() == DrawerAdapter.CATEGORIES_POSITION;
+    }
+
+    private void updateFadeSizes() {
+        if (isCategoryBarShown()) {
+            // That page keeps its list between its header and the bar, and fades it itself
+            fader.setFadeSizes(0, 0, 0, 0);
+        } else {
+            fader.setFadeSizes(Measurements.isLandscape() ?
+                            Measurements.getSysUIHeight() : Measurements.dpToPx(Measurements.HEADER_SIZE_DP / 2f),
+                    0, Measurements.getNavHeight() + Measurements.getDefaultPadding() + search.getMeasuredHeight(), 0);
+        }
     }
 
     private void notifySelection(boolean focused) {
