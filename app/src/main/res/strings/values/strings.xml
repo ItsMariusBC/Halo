@@ -87,6 +87,19 @@
     <string name="clock_style_marbles">Marbles</string>
     <string name="clock_style_bubbles">Bubbles</string>
     <string name="clock_style_dots">Dots</string>
+    <string name="wallpapers">Wallpapers</string>
+    <string name="themes">Themes</string>
+    <string name="blocks">Blocks</string>
+    <string name="coming_soon">Coming soon</string>
+    <string name="wallpapers_soon">A gallery of wallpapers for Halo will be here. Until then, the wallpaper is picked with the system.</string>
+    <string name="themes_soon">Themes that change the whole launcher, colours and icons together, will be here.</string>
+    <string name="block_glance">At a glance</string>
+    <string name="block_music">Music</string>
+    <string name="block_agenda">Agenda</string>
+    <string name="block_battery">Battery</string>
+    <string name="block_note">Note</string>
+    <string name="block_contacts">Favourite contacts</string>
+    <string name="block_timer">Timer</string>
     <string name="weather">Weather</string>
     <string name="lock">lock</string>
 

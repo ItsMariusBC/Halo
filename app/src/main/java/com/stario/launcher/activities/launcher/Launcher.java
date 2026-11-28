@@ -23,7 +23,6 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.content.res.Resources;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
@@ -33,7 +32,6 @@ import android.view.WindowManager;
 import android.view.animation.DecelerateInterpolator;
 
 import androidx.activity.OnBackPressedCallback;
-import androidx.core.content.res.ResourcesCompat;
 import androidx.core.math.MathUtils;
 
 import com.stario.launcher.R;
@@ -46,6 +44,8 @@ import com.stario.launcher.activities.launcher.widgets.glance.extensions.calenda
 import com.stario.launcher.activities.launcher.widgets.glance.extensions.media.Media;
 import com.stario.launcher.activities.launcher.widgets.glance.extensions.weather.Weather;
 import com.stario.launcher.activities.launcher.widgets.pins.PinnedCategory;
+import com.stario.launcher.activities.customize.Customize;
+import com.stario.launcher.activities.customize.CustomizePage;
 import com.stario.launcher.activities.settings.Settings;
 import com.stario.launcher.preferences.Vibrations;
 import com.stario.launcher.sheet.SheetsFocusController;
@@ -55,12 +55,13 @@ import com.stario.launcher.ui.back.BackEvent;
 import com.stario.launcher.ui.back.BackGestureEventBus;
 import com.stario.launcher.ui.common.grid.DynamicGridLayout;
 import com.stario.launcher.ui.common.lock.ClosingAnimationView;
-import com.stario.launcher.ui.popup.PopupMenu;
 import com.stario.launcher.ui.utils.HomeWatcher;
 import com.stario.launcher.ui.utils.UiUtils;
 import com.stario.launcher.ui.utils.animation.Animation;
 import com.stario.launcher.ui.utils.animation.WallpaperAnimator;
 import com.stario.launcher.utils.Utils;
+
+import java.util.List;
 
 public class Launcher extends ThemedActivity {
     public static final String INTENT_KILL_TASK_ID_EXTRA = "com.stario.launcher.INTENT_KILL_TASK_ID_EXTRA";
@@ -178,7 +179,7 @@ public class Launcher extends ThemedActivity {
         controller.setOnLongClickListener((v) -> {
             Vibrations.getInstance().vibrate();
 
-            displayLauncherOptions(this, controller);
+            displayLauncherOptions();
             return true;
         });
 
@@ -234,78 +235,74 @@ public class Launcher extends ThemedActivity {
         glance.attachDialogExtension(new Weather(), listener);
     }
 
-    public void displayLauncherOptions(Launcher activity, SheetsFocusController controller) {
-        PopupMenu menu = new PopupMenu(activity, false);
+    private void displayLauncherOptions() {
+        new LauncherMenuDialog(this, List.of(
+                new LauncherMenuDialog.Entry(R.string.settings, R.drawable.ic_settings,
+                        () -> open(Settings.class, new Intent(this, Settings.class))),
+                new LauncherMenuDialog.Entry(R.string.wallpapers, CustomizePage.WALLPAPERS.getIcon(),
+                        () -> open(CustomizePage.WALLPAPERS)),
+                new LauncherMenuDialog.Entry(R.string.themes, CustomizePage.THEMES.getIcon(),
+                        () -> open(CustomizePage.THEMES)),
+                new LauncherMenuDialog.Entry(R.string.blocks, CustomizePage.BLOCKS.getIcon(),
+                        () -> open(CustomizePage.BLOCKS)),
+                new LauncherMenuDialog.Entry(R.string.rearrange, R.drawable.ic_move,
+                        () -> setRearrangeable(true))
+        )).show();
+    }
 
-        Resources resources = activity.getResources();
+    private void open(CustomizePage page) {
+        open(Customize.class, new Intent(this, Customize.class)
+                .putExtra(Customize.PAGE, page.name()));
+    }
 
-        menu.add(new PopupMenu.Item(resources.getString(R.string.settings),
-                ResourcesCompat.getDrawable(resources, R.drawable.ic_settings, activity.getTheme()),
-                view -> view.post(() -> {
-                    Intent intent = new Intent(activity, Settings.class);
-                    intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK);
+    /**
+     * Opens a page of the launcher over the home screen, which follows the back gesture
+     * of that page.
+     */
+    private void open(Class<? extends ThemedActivity> page, Intent intent) {
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK);
 
-                    activity.startActivity(intent,
-                            ActivityOptions.makeSceneTransitionAnimation(activity).toBundle());
+        startActivity(intent, ActivityOptions.makeSceneTransitionAnimation(this).toBundle());
 
-                    backEventListener = new BackGestureEventBus.BackEventListener(Settings.class) {
-                        @Override
-                        public void onBackEvent(BackEvent event) {
-                            View root = getRoot();
-                            if (root == null) {
-                                return;
-                            }
+        if (backEventListener != null) {
+            BackGestureEventBus.getInstance().removeListener(backEventListener);
+        }
 
-                            switch (event.type) {
-                                case BACK_PROGRESS:
-                                    root.animate().cancel();
-                                    root.setVisibility(View.VISIBLE);
+        backEventListener = new BackGestureEventBus.BackEventListener(page) {
+            @Override
+            public void onBackEvent(BackEvent event) {
+                View root = getRoot();
+                if (root == null) {
+                    return;
+                }
 
-                                    root.setAlpha(event.progress);
-                                    root.setScaleX(0.9f + 0.1f * event.progress);
-                                    root.setScaleY(0.9f + 0.1f * event.progress);
+                switch (event.type) {
+                    case BACK_PROGRESS:
+                        root.animate().cancel();
+                        root.setVisibility(View.VISIBLE);
 
-                                    break;
-                                case BACK_CANCELLED:
-                                    root.setVisibility(View.INVISIBLE);
-                                    root.animate()
-                                            .alpha(0f)
-                                            .scaleY(0.9f)
-                                            .scaleX(0.9f)
-                                            .setDuration(Animation.SHORT.getDuration())
-                                            .withEndAction(() ->
-                                                    root.setVisibility(View.INVISIBLE));
+                        root.setAlpha(event.progress);
+                        root.setScaleX(0.9f + 0.1f * event.progress);
+                        root.setScaleY(0.9f + 0.1f * event.progress);
 
-                                    break;
-                            }
-                        }
-                    };
+                        break;
+                    case BACK_CANCELLED:
+                        root.setVisibility(View.INVISIBLE);
+                        root.animate()
+                                .alpha(0f)
+                                .scaleY(0.9f)
+                                .scaleX(0.9f)
+                                .setDuration(Animation.SHORT.getDuration())
+                                .withEndAction(() ->
+                                        root.setVisibility(View.INVISIBLE));
 
-                    BackGestureEventBus.getInstance()
-                            .addListener(backEventListener);
-                })));
+                        break;
+                }
+            }
+        };
 
-        menu.add(new PopupMenu.Item(resources.getString(R.string.rearrange),
-                ResourcesCompat.getDrawable(resources, R.drawable.ic_move, activity.getTheme()),
-                view -> view.post(() -> {
-                    setRearrangeable(true);
-                    menu.dismiss();
-                })));
-
-        menu.add(new PopupMenu.Item(resources.getString(R.string.wallpaper),
-                ResourcesCompat.getDrawable(resources, R.drawable.ic_palette, activity.getTheme()),
-                view -> view.post(() -> {
-                    Intent intent = new Intent(Intent.ACTION_SET_WALLPAPER)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                            .putExtra("com.android.wallpaper.LAUNCH_SOURCE", "app_launched_launcher");
-
-                    activity.startActivity(intent,
-                            ActivityOptions.makeScaleUpAnimation(view, 0, 0,
-                                    view.getWidth(), view.getHeight()).toBundle());
-                })));
-
-        menu.showAtLocation(activity, controller, controller.getLastX(),
-                controller.getLastY(), PopupMenu.PIVOT_CENTER_HORIZONTAL, false);
+        BackGestureEventBus.getInstance()
+                .addListener(backEventListener);
     }
 
     public SheetsFocusController getSheetsController() {

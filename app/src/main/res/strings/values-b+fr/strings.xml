@@ -61,6 +61,19 @@
     <string name="clock_style_marbles">Billes</string>
     <string name="clock_style_bubbles">Bulles</string>
     <string name="clock_style_dots">Points</string>
+    <string name="wallpapers">Fonds d’écran</string>
+    <string name="themes">Thèmes</string>
+    <string name="blocks">Blocs</string>
+    <string name="coming_soon">Bientôt</string>
+    <string name="wallpapers_soon">Une galerie de fonds d’écran pour Halo arrivera ici. En attendant, le fond d’écran se choisit avec le système.</string>
+    <string name="themes_soon">Des thèmes qui changent tout le launcher, couleurs et icônes ensemble, arriveront ici.</string>
+    <string name="block_glance">Coup d’œil</string>
+    <string name="block_music">Musique</string>
+    <string name="block_agenda">Agenda</string>
+    <string name="block_battery">Batterie</string>
+    <string name="block_note">Note</string>
+    <string name="block_contacts">Contacts favoris</string>
+    <string name="block_timer">Minuteur</string>
     <string name="weather">Météo</string>
     <string name="lock">verrouiller</string>
 

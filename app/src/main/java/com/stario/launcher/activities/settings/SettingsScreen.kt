@@ -186,7 +186,7 @@ fun SettingsScreen(state: SettingsState, actions: SettingsActions) {
  * before the content scrolls, and snaps to either state when the scroll ends.
  */
 @Composable
-private fun CollapsingHeaderLayout(title: String, content: @Composable ColumnScope.() -> Unit) {
+internal fun CollapsingHeaderLayout(title: String, content: @Composable ColumnScope.() -> Unit) {
     val context = LocalContext.current
     val resources = LocalResources.current
     val expandedHeight = Measurements.dpToPx(Measurements.HEADER_SIZE_DP.toFloat())
@@ -451,7 +451,7 @@ internal fun Label(
 }
 
 @Composable
-private fun ActionRow(@DrawableRes icon: Int, title: String, onClick: () -> Unit) {
+internal fun ActionRow(@DrawableRes icon: Int, title: String, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .rowBackground(onClick = onClick)
