@@ -428,7 +428,10 @@ private const val BAR_MARGIN_DP = 16f
 private const val BAR_GAP_DP = 10f
 private const val BAR_ZONE_DP = BAR_HEIGHT_DP + BAR_MARGIN_DP + BAR_GAP_DP
 
-private val BarShape = RoundedCornerShape(30.dp)
+// Corners tight enough, and tabs far enough from them, for the lower edge of the bar to be
+// straight under the first and last tabs: the indicator then looks the same under every tab
+private val BarShape = RoundedCornerShape(22.dp)
+private val BarInnerPadding = 12.dp
 private val BarMaxWidth = 468.dp
 private val MinTabWidth = 44.dp
 private val IndicatorWidth = 22.dp
@@ -536,6 +539,7 @@ private fun CategoryBar(
             .clip(BarShape)
             .background(colors.surfaceContainer)
             .border(1.dp, colors.surfaceContainerHigh, BarShape)
+            .padding(horizontal = BarInnerPadding)
     ) {
         // Tabs share the bar evenly, and scroll once there are too many of them
         val tabWidth = max(MinTabWidth, maxWidth / tabs.size.coerceAtLeast(1))
