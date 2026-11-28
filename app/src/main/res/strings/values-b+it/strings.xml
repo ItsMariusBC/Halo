@@ -52,6 +52,15 @@
     <string name="search_shortcut">Scorciatoia di ricerca</string>
     <string name="clock">Orologio</string>
     <string name="background">Sfondo</string>
+    <string name="clock_settings">Impostazioni orologio</string>
+    <string name="clock_seconds">Secondi</string>
+    <string name="clock_style_liquid">Liquido</string>
+    <string name="clock_style_wave">Onda</string>
+    <string name="clock_style_hourglass">Clessidra</string>
+    <string name="clock_style_sand">Sabbia</string>
+    <string name="clock_style_marbles">Biglie</string>
+    <string name="clock_style_bubbles">Bolle</string>
+    <string name="clock_style_dots">Punti</string>
     <string name="weather">Meteo</string>
     <string name="lock">blocca</string>
 

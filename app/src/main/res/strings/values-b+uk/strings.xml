@@ -57,6 +57,15 @@
     <string name="search_shortcut">Ярлик пошуку</string>
     <string name="clock">Годинник</string>
     <string name="background">Тло</string>
+    <string name="clock_settings">Налаштування годинника</string>
+    <string name="clock_seconds">Секунди</string>
+    <string name="clock_style_liquid">Рідина</string>
+    <string name="clock_style_wave">Хвиля</string>
+    <string name="clock_style_hourglass">Пісковий годинник</string>
+    <string name="clock_style_sand">Пісок</string>
+    <string name="clock_style_marbles">Кульки</string>
+    <string name="clock_style_bubbles">Бульбашки</string>
+    <string name="clock_style_dots">Крапки</string>
     <string name="weather">Погода</string>
     <string name="lock">Блокування</string>
 

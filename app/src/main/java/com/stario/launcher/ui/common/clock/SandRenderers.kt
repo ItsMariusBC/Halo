@@ -1,0 +1,230 @@
+/*
+ * Copyright (C) 2026 Yutila
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <http://www.gnu.org/licenses/>
+ */
+
+package com.stario.launcher.ui.common.clock
+
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Path
+import androidx.core.graphics.withSave
+import kotlin.math.cos
+import kotlin.math.min
+import kotlin.math.sin
+
+private const val HEAP_SLOPE = 0.55f
+private const val TRIANGLE = 3
+
+private fun Canvas.drawPolygon(points: FloatArray, count: Int, path: Path, paint: Paint) {
+    if (count < TRIANGLE) {
+        return
+    }
+
+    path.rewind()
+    path.moveTo(points[0], points[1])
+    for (i in 1 until count) {
+        path.lineTo(points[2 * i], points[2 * i + 1])
+    }
+    path.close()
+
+    drawPath(path, paint)
+}
+
+private fun streamPaint() = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    style = Paint.Style.STROKE
+    strokeCap = Paint.Cap.ROUND
+}
+
+/**
+ * An hourglass drawn in place of the pill. The sand of the upper bulb runs into the lower one
+ * over the minute, both settle where the phone leans, and the glass turns over when the minute ends.
+ */
+internal class HourglassRenderer : SecondsRenderer() {
+    private val upper = FloatArray(2 * POINTS)
+    private val lower = FloatArray(2 * POINTS)
+    private val upperSand = SandPile(POINTS)
+    private val lowerSand = SandPile(POINTS)
+    private val path = Path()
+    private val lowerPath = Path()
+    private val stream = streamPaint()
+    private val glass = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL_AND_STROKE
+        strokeJoin = Paint.Join.ROUND
+    }
+
+    override fun draw(canvas: Canvas, frame: SecondsFrame) {
+        val height = frame.bounds.height()
+        val wall = height * WALL
+        val halfHeight = height / 2 - wall
+        val halfWidth = min(frame.bounds.width() / 2, height * WIDTH) - wall
+        val neck = height * NECK
+        if (halfHeight <= 0 || halfWidth <= neck) {
+            return
+        }
+
+        shape(halfWidth, halfHeight, neck)
+
+        // Upside down when the minute starts, then back on its feet
+        val turned = 1 - (frame.progress * MINUTE_MILLIS / TURN_MILLIS).coerceIn(0f, 1f)
+        val rotation = HALF_TURN * turned * turned * (SMOOTH_STEP - 2 * turned)
+
+        // Gravity as the glass sees it
+        val angle = Math.toRadians((frame.gravityAngle - rotation).toDouble())
+        val gravityX = -sin(angle).toFloat()
+        val gravityY = cos(angle).toFloat()
+
+        glass.color = frame.background.color
+        glass.strokeWidth = 2 * wall
+        upperSand.settle(upper, POINTS, 0f, 0f, gravityX, gravityY, 0f, 1 - frame.progress)
+        lowerSand.settle(lower, POINTS, 0f, 0f, gravityX, gravityY, HEAP_SLOPE, frame.progress)
+
+        canvas.withSave {
+            translate(frame.bounds.centerX(), frame.bounds.centerY())
+            rotate(rotation)
+
+            drawPolygon(upper, POINTS, path, glass)
+            drawPolygon(lower, POINTS, lowerPath, glass)
+            drawPolygon(upperSand.points, upperSand.count, path, frame.foreground)
+            drawPolygon(lowerSand.points, lowerSand.count, path, frame.foreground)
+
+            // Sand only runs while the upper bulb is above the lower one
+            if (gravityY > RUNNING_TILT && lowerSand.depth > 0 && frame.progress < 1) {
+                stream.color = frame.foreground.color
+                stream.strokeWidth = neck
+
+                clipPath(lowerPath)
+                drawLine(0f, 0f, lowerSand.apexX, lowerSand.apexY, stream)
+            }
+        }
+    }
+
+    // Each bulb is a convex outline: a flat end, straight sides, then a curve into the neck
+    private fun shape(halfWidth: Float, halfHeight: Float, neck: Float) {
+        var index = 0
+        upper[index++] = -halfWidth
+        upper[index++] = -halfHeight
+        upper[index++] = halfWidth
+        upper[index] = -halfHeight
+
+        for (i in 0 until CURVE_POINTS) {
+            val t = i / (CURVE_POINTS - 1f)
+            val keep = (1 - t) * (1 - t)
+            val bend = 2 * t * (1 - t)
+
+            val x = (keep + bend) * halfWidth + t * t * neck
+            val y = -halfHeight * (keep * SHOULDER + bend * BELLY)
+
+            // Down the right side, and mirrored up the left side
+            val right = 2 + i
+            val left = POINTS - 1 - i
+
+            upper[2 * right] = x
+            upper[2 * right + 1] = y
+            upper[2 * left] = -x
+            upper[2 * left + 1] = y
+        }
+
+        for (i in 0 until POINTS) {
+            lower[2 * i] = upper[2 * i]
+            lower[2 * i + 1] = -upper[2 * i + 1]
+        }
+    }
+
+    private companion object {
+        const val CURVE_POINTS = 9
+        const val POINTS = 2 + 2 * CURVE_POINTS
+
+        // Shares of the height of the pill
+        const val WALL = 0.045f
+        const val WIDTH = 0.34f
+        const val NECK = 0.035f
+
+        // Where the straight side ends and how far the curve bellies out, as shares of a bulb
+        const val SHOULDER = 0.7f
+        const val BELLY = 0.2f
+
+        const val HALF_TURN = 180f
+        const val MINUTE_MILLIS = 60_000f
+        const val TURN_MILLIS = 700f
+
+        // Eases the turn in and out: 3t² - 2t³
+        const val SMOOTH_STEP = 3f
+        const val RUNNING_TILT = 0.25f
+    }
+}
+
+/** Sand running from the top of the pill and heaping up where the phone leans. */
+internal class SandRenderer : SecondsRenderer() {
+    private val container = FloatArray(2 * POINTS)
+    private val pile = SandPile(POINTS)
+    private val path = Path()
+    private val stream = streamPaint()
+
+    override fun draw(canvas: Canvas, frame: SecondsFrame) {
+        drawPill(canvas, frame)
+
+        val inset = inset(frame)
+        val halfWidth = frame.bounds.width() / 2 - inset
+        val halfHeight = frame.bounds.height() / 2 - inset
+        if (halfWidth <= 0 || halfHeight <= 0) {
+            return
+        }
+
+        shape(halfWidth, halfHeight, min(frame.cornerRadius - inset, min(halfWidth, halfHeight)))
+
+        // The sand comes in through the middle of the top edge
+        pile.settle(
+            container, POINTS, 0f, -halfHeight, frame.gravityX, frame.gravityY, HEAP_SLOPE, frame.progress
+        )
+
+        canvas.withSave {
+            clipToInside(this, frame)
+            translate(frame.bounds.centerX(), frame.bounds.centerY())
+            drawPolygon(pile.points, pile.count, path, frame.foreground)
+
+            if (pile.depth > 0 && frame.progress < 1) {
+                stream.color = frame.foreground.color
+                stream.strokeWidth = frame.bounds.height() * STREAM
+                drawLine(0f, -halfHeight, pile.apexX, pile.apexY, stream)
+            }
+        }
+    }
+
+    private fun shape(halfWidth: Float, halfHeight: Float, corner: Float) {
+        var index = 0
+
+        // Clockwise from the top right corner; angles are measured from the x axis
+        for (quarter in 0 until QUARTERS) {
+            val centerX = if (quarter < 2) halfWidth - corner else corner - halfWidth
+            val centerY = if (quarter == 0 || quarter == QUARTERS - 1) corner - halfHeight else halfHeight - corner
+
+            for (step in 0..ARC_STEPS) {
+                val angle = (quarter - 1 + step / ARC_STEPS.toFloat()) * QUARTER_TURN
+
+                container[index++] = centerX + corner * cos(angle)
+                container[index++] = centerY + corner * sin(angle)
+            }
+        }
+    }
+
+    private companion object {
+        const val QUARTERS = 4
+        const val ARC_STEPS = 5
+        const val POINTS = QUARTERS * (ARC_STEPS + 1)
+        const val QUARTER_TURN = (Math.PI / 2).toFloat()
+        const val STREAM = 0.035f
+    }
+}

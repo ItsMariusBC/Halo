@@ -52,6 +52,15 @@
     <string name="search_shortcut">Raccourci de recherche</string>
     <string name="clock">Horloge</string>
     <string name="background">Arrière-plan</string>
+    <string name="clock_settings">Paramètres de l\'horloge</string>
+    <string name="clock_seconds">Secondes</string>
+    <string name="clock_style_liquid">Liquide</string>
+    <string name="clock_style_wave">Vague</string>
+    <string name="clock_style_hourglass">Sablier</string>
+    <string name="clock_style_sand">Sable</string>
+    <string name="clock_style_marbles">Billes</string>
+    <string name="clock_style_bubbles">Bulles</string>
+    <string name="clock_style_dots">Points</string>
     <string name="weather">Météo</string>
     <string name="lock">verrouiller</string>
 

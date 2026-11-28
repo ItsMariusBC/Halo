@@ -52,6 +52,15 @@
     <string name="search_shortcut">Zoeksnelkoppeling</string>
     <string name="clock">Klok</string>
     <string name="background">Achtergrond</string>
+    <string name="clock_settings">Klokinstellingen</string>
+    <string name="clock_seconds">Seconden</string>
+    <string name="clock_style_liquid">Vloeistof</string>
+    <string name="clock_style_wave">Golf</string>
+    <string name="clock_style_hourglass">Zandloper</string>
+    <string name="clock_style_sand">Zand</string>
+    <string name="clock_style_marbles">Knikkers</string>
+    <string name="clock_style_bubbles">Bubbels</string>
+    <string name="clock_style_dots">Stippen</string>
     <string name="weather">Weer</string>
     <string name="lock">vergrendelen</string>
 

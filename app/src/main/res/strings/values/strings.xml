@@ -78,6 +78,15 @@
     <string name="search_shortcut">Search shortcut</string>
     <string name="clock">Clock</string>
     <string name="background">Background</string>
+    <string name="clock_settings">Clock settings</string>
+    <string name="clock_seconds">Seconds</string>
+    <string name="clock_style_liquid">Liquid</string>
+    <string name="clock_style_wave">Wave</string>
+    <string name="clock_style_hourglass">Hourglass</string>
+    <string name="clock_style_sand">Sand</string>
+    <string name="clock_style_marbles">Marbles</string>
+    <string name="clock_style_bubbles">Bubbles</string>
+    <string name="clock_style_dots">Dots</string>
     <string name="weather">Weather</string>
     <string name="lock">lock</string>
 

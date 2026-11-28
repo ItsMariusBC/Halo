@@ -52,6 +52,15 @@
     <string name="search_shortcut">Meklēšanas īsceļš</string>
     <string name="clock">Pulkstenis</string>
     <string name="background">Fons</string>
+    <string name="clock_settings">Pulksteņa iestatījumi</string>
+    <string name="clock_seconds">Sekundes</string>
+    <string name="clock_style_liquid">Šķidrums</string>
+    <string name="clock_style_wave">Vilnis</string>
+    <string name="clock_style_hourglass">Smilšu pulkstenis</string>
+    <string name="clock_style_sand">Smiltis</string>
+    <string name="clock_style_marbles">Bumbiņas</string>
+    <string name="clock_style_bubbles">Burbuļi</string>
+    <string name="clock_style_dots">Punkti</string>
     <string name="weather">Laikapstākļi</string>
     <string name="lock">bloķēt</string>
 

@@ -52,6 +52,15 @@
     <string name="search_shortcut">Sökgenväg</string>
     <string name="clock">Klocka</string>
     <string name="background">Bakgrund</string>
+    <string name="clock_settings">Klockinställningar</string>
+    <string name="clock_seconds">Sekunder</string>
+    <string name="clock_style_liquid">Vätska</string>
+    <string name="clock_style_wave">Våg</string>
+    <string name="clock_style_hourglass">Timglas</string>
+    <string name="clock_style_sand">Sand</string>
+    <string name="clock_style_marbles">Kulor</string>
+    <string name="clock_style_bubbles">Bubblor</string>
+    <string name="clock_style_dots">Prickar</string>
     <string name="weather">Väder</string>
     <string name="lock">lås</string>
 

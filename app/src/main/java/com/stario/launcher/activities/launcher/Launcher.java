@@ -212,7 +212,7 @@ public class Launcher extends ThemedActivity {
     }
 
     private void attachClock(DynamicGridLayout container) {
-        clockWidget = new ClockWidget(this);
+        clockWidget = new ClockWidget(this, () -> setRearrangeable(true));
         clockWidget.attach(container);
     }
 

@@ -52,6 +52,15 @@
     <string name="search_shortcut">Keresési parancsikon</string>
     <string name="clock">Óra</string>
     <string name="background">Háttér</string>
+    <string name="clock_settings">Óra beállításai</string>
+    <string name="clock_seconds">Másodpercek</string>
+    <string name="clock_style_liquid">Folyadék</string>
+    <string name="clock_style_wave">Hullám</string>
+    <string name="clock_style_hourglass">Homokóra</string>
+    <string name="clock_style_sand">Homok</string>
+    <string name="clock_style_marbles">Golyók</string>
+    <string name="clock_style_bubbles">Buborékok</string>
+    <string name="clock_style_dots">Pontok</string>
     <string name="weather">Időjárás</string>
     <string name="lock">lezárás</string>
 

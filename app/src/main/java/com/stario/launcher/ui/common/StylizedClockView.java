@@ -16,7 +16,6 @@ import android.content.res.TypedArray;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
-import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Typeface;
@@ -24,6 +23,7 @@ import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
+import android.os.SystemClock;
 import android.util.AttributeSet;
 import android.view.Surface;
 import android.view.View;
@@ -37,6 +37,9 @@ import com.stario.launcher.R;
 import com.stario.launcher.Stario;
 import com.stario.launcher.preferences.Entry;
 import com.stario.launcher.ui.Measurements;
+import com.stario.launcher.ui.common.clock.SecondsFrame;
+import com.stario.launcher.ui.common.clock.SecondsRenderer;
+import com.stario.launcher.ui.common.clock.SecondsStyle;
 import com.stario.launcher.utils.Utils;
 
 import java.util.Calendar;
@@ -82,6 +85,10 @@ public class StylizedClockView extends View implements SensorEventListener {
     private Sensor accelerometer;
     private float gravityAngle;
 
+    private SecondsRenderer secondsRenderer;
+    private SecondsStyle secondsStyle;
+    private SecondsFrame secondsFrame;
+
     private SharedPreferences preferences;
     private Calendar calendar;
     private Stario stario;
@@ -108,6 +115,7 @@ public class StylizedClockView extends View implements SensorEventListener {
         this.stario = (Stario) context.getApplicationContext();
         this.preferences = stario.getSharedPreferences(Entry.CLOCK);
         this.calendar = Calendar.getInstance();
+        this.secondsFrame = new SecondsFrame();
 
         contentRect = new RectF();
         amContainerRect = new RectF();
@@ -576,41 +584,24 @@ public class StylizedClockView extends View implements SensorEventListener {
 
         // AM/PM or 24H pill
         if (is24Hour) {
-            float centerX = pillBackgroundRect.centerX();
-            float centerY = pillBackgroundRect.centerY();
-            float width = pillBackgroundRect.width();
-            float height = pillBackgroundRect.height();
-            float diagonal = (float) Math.sqrt(width * width + height * height);
-            float radius = diagonal / 2f;
+            SecondsStyle style = SecondsStyle.from(
+                    preferences.getString(SecondsStyle.PREFERENCE, null));
+            if (style != secondsStyle) {
+                secondsStyle = style;
+                secondsRenderer = style.createRenderer();
+            }
 
             pillBgPaint.setAlpha(255);
-            canvas.drawRoundRect(pillBackgroundRect, containerRadius, containerRadius, pillBgPaint);
 
-            canvas.save();
+            secondsFrame.getBounds().set(pillBackgroundRect);
+            secondsFrame.setCornerRadius(containerRadius);
+            secondsFrame.setProgress((second * 1000f + millisecond) / 60000f);
+            secondsFrame.setGravityAngle(gravityAngle);
+            secondsFrame.setUptimeMillis(SystemClock.uptimeMillis());
+            secondsFrame.setBackground(pillBgPaint);
+            secondsFrame.setForeground(pillFgPaint);
 
-            Path clipPath = new Path();
-            float padding = containerRadius / 3f;
-            clipPath.addRoundRect(
-                    pillBackgroundRect.left + padding,
-                    pillBackgroundRect.top + padding,
-                    pillBackgroundRect.right - padding,
-                    pillBackgroundRect.bottom - padding,
-                    containerRadius - padding,
-                    containerRadius - padding,
-                    Path.Direction.CW
-            );
-
-            canvas.clipPath(clipPath);
-            canvas.translate(centerX, centerY);
-            canvas.rotate(gravityAngle);
-
-            float progress = (second * 1000f + millisecond) / 60000f;
-            float liquidLevel = radius - (diagonal * progress);
-
-            RectF fillRect = new RectF(-radius, liquidLevel, radius, radius + 100f);
-            canvas.drawRect(fillRect, pillFgPaint);
-
-            canvas.restore();
+            secondsRenderer.draw(canvas, secondsFrame);
         } else {
             boolean isAm = calendar.get(Calendar.AM_PM) == Calendar.AM;
 
