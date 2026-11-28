@@ -217,12 +217,12 @@ public class Launcher extends ThemedActivity {
     }
 
     private void attachSearch(DynamicGridLayout container) {
-        searchWidget = new SearchWidget(this);
+        searchWidget = new SearchWidget(this, () -> setRearrangeable(true));
         searchWidget.attach(container);
     }
 
     private void attachGlance(DynamicGridLayout container) {
-        glance = new Glance(this);
+        glance = new Glance(this, () -> setRearrangeable(true));
         glance.attach(container);
 
         GlanceDialogExtension.TransitionListener listener =

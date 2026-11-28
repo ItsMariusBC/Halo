@@ -78,7 +78,7 @@ public class PopupMenu {
     private static final float INSET_FRACTION = 0.2f;
     private static final int ICON_SIZE = 64;
     private static final int SCREEN_MARGIN_DP = 20;
-    private static final int PADDING = 9;
+    public static final int PADDING = 9;
     private static final int WIDTH = 220;
 
     private final PopupWindow.OnDismissListener dismissListener;
@@ -379,13 +379,30 @@ public class PopupMenu {
     }
 
     /**
-     * Shows the menu centred under, or above, a part of a view.
+     * Height the menu will take once shown.
+     */
+    public int measureHeight() {
+        int width = View.MeasureSpec.makeMeasureSpec(
+                Measurements.dpToPx(WIDTH), View.MeasureSpec.EXACTLY);
+        int height = 0;
+
+        for (Map.Entry<RecyclerView, RecyclerAdapter> entry : recyclers.values()) {
+            entry.getKey().measure(width, View.MeasureSpec.UNSPECIFIED);
+            height += entry.getKey().getMeasuredHeight();
+        }
+
+        return height;
+    }
+
+    /**
+     * Shows the menu under, or above, a part of a view. The menu is centred on that part,
+     * as far as the edges of the screen allow.
      *
      * @param anchor the part of <code>parent</code> to point at, in its coordinates
      * @param below  whether the menu goes under the anchor
      */
-    public PopupWindow showCentered(Activity activity, View parent, RectF anchor,
-                                    boolean below, short pivotAxis) {
+    public PopupWindow showCentered(Activity activity, View parent, RectF anchor, boolean below,
+                                    short pivotAxis, boolean interceptTouches) {
         Window window = activity.getWindow();
 
         if (window == null) {
@@ -395,7 +412,12 @@ public class PopupMenu {
         int[] location = new int[2];
         parent.getLocationInWindow(location);
 
-        location[0] += (int) anchor.centerX() - Measurements.dpToPx(WIDTH) / 2;
+        int width = Measurements.dpToPx(WIDTH);
+        int margin = Measurements.dpToPx(SCREEN_MARGIN_DP);
+        int farthest = Math.max(window.getDecorView().getWidth() - width - margin, margin);
+
+        location[0] = Math.max(margin, Math.min(farthest,
+                location[0] + (int) anchor.centerX() - width / 2));
 
         if (below) {
             location[1] += (int) anchor.bottom + Measurements.dpToPx(PADDING);
@@ -405,7 +427,7 @@ public class PopupMenu {
         }
 
         return showAtLocation(parent, location,
-                Gravity.LEFT | (below ? Gravity.TOP : Gravity.BOTTOM), pivotAxis, false);
+                Gravity.LEFT | (below ? Gravity.TOP : Gravity.BOTTOM), pivotAxis, interceptTouches);
     }
 
     public PopupWindow showAtLocation(Activity activity, View parent,

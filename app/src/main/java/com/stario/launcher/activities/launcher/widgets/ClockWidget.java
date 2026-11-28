@@ -21,6 +21,8 @@ import android.app.ActivityOptions;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Resources;
+import android.graphics.Path;
+import android.graphics.RectF;
 import android.provider.AlarmClock;
 import android.view.View;
 
@@ -29,9 +31,10 @@ import androidx.core.content.res.ResourcesCompat;
 import com.stario.launcher.R;
 import com.stario.launcher.activities.settings.dialogs.ClockDialog;
 import com.stario.launcher.preferences.Vibrations;
-import com.stario.launcher.sheet.SheetsFocusController;
 import com.stario.launcher.themes.ThemedActivity;
 import com.stario.launcher.ui.common.StylizedClockView;
+import com.stario.launcher.ui.common.frame.FramedMenu;
+import com.stario.launcher.ui.common.frame.MenuFrame;
 import com.stario.launcher.ui.common.grid.DraggableGridItem;
 import com.stario.launcher.ui.common.grid.DynamicGridLayout;
 import com.stario.launcher.ui.popup.PopupMenu;
@@ -50,7 +53,6 @@ public class ClockWidget {
     private DynamicGridLayout.ItemLayoutData layoutData;
     private DraggableGridItem gridItem;
     private boolean isAttached;
-    private boolean menuRequested;
 
     /**
      * @param rearrange puts the home screen in rearrange mode
@@ -79,7 +81,24 @@ public class ClockWidget {
         StylizedClockView root = (StylizedClockView) activity.getLayoutInflater()
                 .inflate(R.layout.home_clock, gridItem, false);
         root.setHapticFeedbackEnabled(false);
-        root.setOnTouchListener(SheetsFocusController.createClickTouchListener(view -> {
+        // The frame follows the card of the clock and keeps its arrow inside it. It is drawn
+        // on the grid item: the clock view draws itself without its overlay.
+        FramedMenu menu = new FramedMenu(activity, gridItem, (path, arrowBelow) -> {
+            RectF content = root.getContentBounds();
+            float inset = MenuFrame.STROKE / 2f;
+            float left = root.getLeft() + content.left + inset;
+            float top = root.getTop() + content.top + inset
+                    + (arrowBelow ? 0 : MenuFrame.ARROW_HEIGHT);
+            float right = root.getLeft() + content.right - inset;
+            float bottom = root.getTop() + content.bottom - inset
+                    - (arrowBelow ? MenuFrame.ARROW_HEIGHT : 0);
+            float radius = Math.min(Math.min(content.width(), content.height()) * 0.1f,
+                    Math.min(right - left, bottom - top) / 2f);
+
+            path.addRoundRect(left, top, right, bottom, radius, radius, Path.Direction.CW);
+        });
+
+        root.setOnTouchListener(menu.touchListener(view -> {
             Vibrations.getInstance().vibrate();
 
             Intent intent = new Intent(AlarmClock.ACTION_SHOW_ALARMS);
@@ -87,27 +106,7 @@ public class ClockWidget {
                 activity.startActivity(intent, ActivityOptions.makeScaleUpAnimation(root,
                         0, 0, root.getMeasuredWidth(), root.getMeasuredHeight()).toBundle());
             }
-        }, view -> {
-            Vibrations.getInstance().vibrate();
-
-            menuRequested = true;
-            showOptions(root);
-            return true;
-        }, new SheetsFocusController.OnLongClickEventListener() {
-            @Override
-            public void onDown(long duration) {
-                menuRequested = false;
-                root.formFrame(duration, isMenuBelow(root));
-            }
-
-            @Override
-            public void onFinished() {
-                // Released before the long press: the frame stays only while the menu is open
-                if (!menuRequested) {
-                    root.hideFrame();
-                }
-            }
-        }));
+        }, this::createMenu));
 
         gridItem.addView(root);
 
@@ -122,16 +121,7 @@ public class ClockWidget {
         updateContainerState(container, preferences.getBoolean(CLOCK_WIDGET_KEY, true));
     }
 
-    // The menu opens under the clock, unless the clock is in the lower half of the screen
-    private boolean isMenuBelow(StylizedClockView clock) {
-        int[] location = new int[2];
-        clock.getLocationInWindow(location);
-
-        return location[1] + clock.getContentBounds().centerY()
-                < activity.getWindow().getDecorView().getHeight() / 2f;
-    }
-
-    private void showOptions(StylizedClockView clock) {
+    private PopupMenu createMenu() {
         PopupMenu menu = new PopupMenu(activity);
         Resources resources = activity.getResources();
 
@@ -143,12 +133,7 @@ public class ClockWidget {
                 ResourcesCompat.getDrawable(resources, R.drawable.ic_move, activity.getTheme()),
                 view -> view.post(rearrange)));
 
-        menu.setOnDismissListener(clock::hideFrame);
-
-        // The frame grows an arrow, and the menu opens where it points
-        boolean below = isMenuBelow(clock);
-        clock.pointFrame(() -> menu.showCentered(activity, clock, clock.getContentBounds(),
-                below, PopupMenu.PIVOT_CENTER_HORIZONTAL));
+        return menu;
     }
 
     private void updateContainerState(DynamicGridLayout container, boolean shouldBeVisible) {
