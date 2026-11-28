@@ -298,11 +298,11 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: c${{ env.CANARY_TIME }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk stario.apk
+          cp app/build/outputs/apk/debug/app-debug.apk halo.apk
 
           # A re-run for the same commit replaces its pre-release
           gh release delete "${TAG}" --cleanup-tag --yes 2> /dev/null || true
-          gh release create "${TAG}" stario.apk \
+          gh release create "${TAG}" halo.apk \
             --prerelease \
             --target "${GITHUB_SHA}" \
             --title "Canary ${TAG}" \
@@ -374,13 +374,13 @@ jobs:
 
       - name: Collect and verify the artifacts
         run: |
-          cp app/build/outputs/apk/release/app-release.apk stario.apk
-          cp app/build/outputs/bundle/release/app-release.aab stario.aab
+          cp app/build/outputs/apk/release/app-release.apk halo.apk
+          cp app/build/outputs/bundle/release/app-release.aab halo.aab
 
           apksigner="$(find "${ANDROID_HOME}/build-tools" -name apksigner | sort -V | tail -n 1)"
-          "${apksigner}" verify --print-certs stario.apk
+          "${apksigner}" verify --print-certs halo.apk
 
-          sha256sum stario.apk stario.aab > SHA256SUMS
+          sha256sum halo.apk halo.aab > SHA256SUMS
           cat SHA256SUMS
 
       - name: Publish the release
@@ -389,7 +389,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: v${{ needs.version.outputs.name }}
         run: |
-          gh release create "${TAG}" stario.apk stario.aab SHA256SUMS \
+          gh release create "${TAG}" halo.apk halo.aab SHA256SUMS \
             --target "${GITHUB_SHA}" \
             --title "${TAG}" \
             --generate-notes
