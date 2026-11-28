@@ -66,12 +66,12 @@
     <string name="proceed_button">Jatka</string>
 
     <string name="read_notifications">Lue ilmoitukset</string>
-    <string name="notifications_access">Stario tarvitsee pääsyn ilmoituksiin, jotta tämä ominaisuus toimii.</string>
+    <string name="notifications_access">Halo tarvitsee pääsyn ilmoituksiin, jotta tämä ominaisuus toimii.</string>
 
     <string name="location_reasoning">Salli sijainnin käyttö järjestelmäasetuksista.</string>
 
     <string name="use_accessibility">Käytä helppokäyttöisyyttä</string>
-    <string name="accessibility_notice">Stario tarvitsee pääsyn helppokäyttöisyyspalveluihin, jotta tämä ominaisuus toimii.</string>
+    <string name="accessibility_notice">Halo tarvitsee pääsyn helppokäyttöisyyspalveluihin, jotta tämä ominaisuus toimii.</string>
 
     <string name="dynamic">Dynaaminen</string>
     <string name="monochrome">Mustavalkoinen</string>
@@ -156,7 +156,7 @@
     <string name="search_hidden_apps">Hae piilotetuista sovelluksista</string>
     <string name="unauthorized">Kagi-palvelimet ilmoittivat luvattomasta käytöstä. Onko API-avaimesi voimassa?</string>
     <string name="to_search">hakeaksesi Kagilla</string>
-    <string name="kagi_dependency">Stario tukeutuu Kagin toimittamiin tietoihin hakutulosten tarjoamiseksi.</string>
+    <string name="kagi_dependency">Halo tukeutuu Kagin toimittamiin tietoihin hakutulosten tarjoamiseksi.</string>
     <string name="kagi_api_key">Kagi API-avain</string>
     <string name="api_key">API-avain</string>
 

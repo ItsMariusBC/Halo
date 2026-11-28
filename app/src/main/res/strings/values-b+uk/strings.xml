@@ -74,14 +74,14 @@
 
     <!-- Notifications pop-up -->
     <string name="read_notifications">Читання сповіщень</string>
-    <string name="notifications_access">Stario потребує доступу до сповіщень для роботи цієї функції.</string>
+    <string name="notifications_access">Halo потребує доступу до сповіщень для роботи цієї функції.</string>
 
     <!-- Location pop-up -->
     <string name="location_reasoning">Дозвольте доступ до розташування в системних налаштуваннях.</string>
 
     <!-- Accessibility pop-up -->
     <string name="use_accessibility">Використання спеціальних можливостей</string>
-    <string name="accessibility_notice">Stario потребує доступу до служб спеціальних можливостей для роботи цієї функції.</string>
+    <string name="accessibility_notice">Halo потребує доступу до служб спеціальних можливостей для роботи цієї функції.</string>
 
     <!-- Theme pop-up -->
     <string name="dynamic">Динамічна</string>
@@ -177,7 +177,7 @@
     <string name="search_hidden_apps">Шукати приховані застосунки</string>
     <string name="unauthorized">Сервери Kagi повідомили про неавторизований доступ. Чи дійсний ваш API-ключ?</string>
     <string name="to_search">для пошуку з Kagi</string>
-    <string name="kagi_dependency">Stario використовує дані з Kagi для надання результатів пошуку.</string>
+    <string name="kagi_dependency">Halo використовує дані з Kagi для надання результатів пошуку.</string>
     <string name="kagi_api_key">API-ключ Kagi</string>
     <string name="api_key">API-ключ</string>
 

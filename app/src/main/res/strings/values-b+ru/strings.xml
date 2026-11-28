@@ -66,12 +66,12 @@
     <string name="proceed_button">Продолжить</string>
 
     <string name="read_notifications">Чтение уведомлений</string>
-    <string name="notifications_access">Для работы этой функции Stario требуется доступ к уведомлениям.</string>
+    <string name="notifications_access">Для работы этой функции Halo требуется доступ к уведомлениям.</string>
 
     <string name="location_reasoning">Разрешите доступ к местоположению в системных настройках.</string>
 
     <string name="use_accessibility">Использовать специальные возможности</string>
-    <string name="accessibility_notice">Для работы этой функции Stario требуется доступ к службам специальных возможностей.</string>
+    <string name="accessibility_notice">Для работы этой функции Halo требуется доступ к службам специальных возможностей.</string>
 
     <string name="dynamic">Динамическая</string>
     <string name="monochrome">Монохромная</string>
@@ -161,7 +161,7 @@
     <string name="search_hidden_apps">Поиск в скрытых приложениях</string>
     <string name="unauthorized">Серверы Kagi сообщили о несанкционированном доступе. Ваш API-ключ действителен?</string>
     <string name="to_search">для поиска с Kagi</string>
-    <string name="kagi_dependency">Stario полагается на данные, предоставляемые Kagi, для предоставления результатов поиска.</string>
+    <string name="kagi_dependency">Halo полагается на данные, предоставляемые Kagi, для предоставления результатов поиска.</string>
     <string name="kagi_api_key">API-ключ Kagi</string>
     <string name="api_key">API-ключ</string>
 

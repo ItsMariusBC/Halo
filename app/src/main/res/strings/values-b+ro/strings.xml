@@ -66,12 +66,12 @@
     <string name="proceed_button">Continuă</string>
 
     <string name="read_notifications">Citește notificările</string>
-    <string name="notifications_access">Stario are nevoie de acces la notificări pentru ca această funcție să funcționeze.</string>
+    <string name="notifications_access">Halo are nevoie de acces la notificări pentru ca această funcție să funcționeze.</string>
 
     <string name="location_reasoning">Permite accesul la locație din setările sistemului.</string>
 
     <string name="use_accessibility">Utilizează accesibilitatea</string>
-    <string name="accessibility_notice">Stario are nevoie de acces la serviciile de accesibilitate pentru ca această funcție să funcționeze.</string>
+    <string name="accessibility_notice">Halo are nevoie de acces la serviciile de accesibilitate pentru ca această funcție să funcționeze.</string>
 
     <string name="dynamic">Dinamic</string>
     <string name="monochrome">Monocrom</string>
@@ -157,7 +157,7 @@
     <string name="search_hidden_apps">Caută în aplicațiile ascunse</string>
     <string name="unauthorized">Serverele Kagi au raportat acces neautorizat. Cheia API este validă?</string>
     <string name="to_search">pentru a căuta cu Kagi</string>
-    <string name="kagi_dependency">Stario se bazează pe datele furnizate de Kagi pentru rezultatele căutării.</string>
+    <string name="kagi_dependency">Halo se bazează pe datele furnizate de Kagi pentru rezultatele căutării.</string>
     <string name="kagi_api_key">Cheie API Kagi</string>
     <string name="api_key">Cheie API</string>
 
