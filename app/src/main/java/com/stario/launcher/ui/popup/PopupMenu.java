@@ -27,6 +27,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Rect;
+import android.graphics.RectF;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
@@ -375,6 +376,36 @@ public class PopupMenu {
         root.post(() -> root.setPadding(0, 0, 0, 0));
 
         return showAtLocation(parent, location, gravity, pivotAxis, interceptTouches);
+    }
+
+    /**
+     * Shows the menu centred under, or above, a part of a view.
+     *
+     * @param anchor the part of <code>parent</code> to point at, in its coordinates
+     * @param below  whether the menu goes under the anchor
+     */
+    public PopupWindow showCentered(Activity activity, View parent, RectF anchor,
+                                    boolean below, short pivotAxis) {
+        Window window = activity.getWindow();
+
+        if (window == null) {
+            return null;
+        }
+
+        int[] location = new int[2];
+        parent.getLocationInWindow(location);
+
+        location[0] += (int) anchor.centerX() - Measurements.dpToPx(WIDTH) / 2;
+
+        if (below) {
+            location[1] += (int) anchor.bottom + Measurements.dpToPx(PADDING);
+        } else {
+            location[1] = window.getDecorView().getHeight() - location[1]
+                    - (int) anchor.top + Measurements.dpToPx(PADDING);
+        }
+
+        return showAtLocation(parent, location,
+                Gravity.LEFT | (below ? Gravity.TOP : Gravity.BOTTOM), pivotAxis, false);
     }
 
     public PopupWindow showAtLocation(Activity activity, View parent,

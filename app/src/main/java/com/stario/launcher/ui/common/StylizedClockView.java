@@ -9,6 +9,9 @@
 
 package com.stario.launcher.ui.common;
 
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
+import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -16,6 +19,8 @@ import android.content.res.TypedArray;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.PathMeasure;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Typeface;
@@ -28,6 +33,7 @@ import android.util.AttributeSet;
 import android.view.Surface;
 import android.view.View;
 import android.view.WindowManager;
+import android.view.animation.DecelerateInterpolator;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -62,6 +68,15 @@ public class StylizedClockView extends View implements SensorEventListener {
     private static final float PERIOD_GAP = 0.07f;
     private static final float PERIOD_TEXT = 0.55f;
 
+    // Frame shown around the clock while it is pressed and while its menu is open
+    private static final float FRAME_STROKE_DP = 2f;
+    private static final float FRAME_ARROW_HEIGHT_DP = 8f;
+    private static final float FRAME_ARROW_HALF_WIDTH_DP = 9f;
+    // A tap ends before the frame starts to show
+    private static final long FRAME_DELAY = 120;
+    private static final long FRAME_ARROW_DURATION = 140;
+    private static final long FRAME_FADE_DURATION = 180;
+
     private RectF pillBackgroundRect;
     private RectF amContainerRect;
     private RectF pmContainerRect;
@@ -91,6 +106,16 @@ public class StylizedClockView extends View implements SensorEventListener {
     private SensorManager sensorManager;
     private Sensor accelerometer;
     private float gravityAngle;
+
+    private final Path framePath = new Path();
+    private final Path frameSegment = new Path();
+    private final PathMeasure frameMeasure = new PathMeasure();
+    private ValueAnimator frameAnimator;
+    private Paint framePaint;
+    private boolean frameArrowBelow;
+    private float frameProgress;
+    private float frameArrow;
+    private float frameAlpha;
 
     private SecondsRenderer secondsRenderer;
     private SecondsStyle secondsStyle;
@@ -186,6 +211,12 @@ public class StylizedClockView extends View implements SensorEventListener {
         pillFgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         pillFgPaint.setColor(pillFgColor);
         pillFgPaint.setStyle(Paint.Style.FILL);
+
+        framePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        framePaint.setColor(pillFgColor);
+        framePaint.setStyle(Paint.Style.STROKE);
+        framePaint.setStrokeCap(Paint.Cap.ROUND);
+        framePaint.setStrokeJoin(Paint.Join.ROUND);
 
         gravityAngle = 0f;
         sensorManager = (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);
@@ -621,7 +652,132 @@ public class StylizedClockView extends View implements SensorEventListener {
             drawSeconds(canvas, secondsRect, secondsRadius, progress);
         }
 
+        drawFrame(canvas);
+
         postInvalidateOnAnimation();
+    }
+
+    /**
+     * The part of the view the clock is drawn in.
+     */
+    public RectF getContentBounds() {
+        return contentRect;
+    }
+
+    /**
+     * Draws a frame around the clock, from the side opposite its arrow to where the arrow will be.
+     *
+     * @param duration time the frame takes to close
+     */
+    public void formFrame(long duration, boolean arrowBelow) {
+        frameArrowBelow = arrowBelow;
+        frameArrow = 0;
+        frameAlpha = 1;
+
+        animateFrame(0, 1, Math.max(duration - FRAME_DELAY, 0), FRAME_DELAY,
+                value -> frameProgress = value, null);
+    }
+
+    /**
+     * Closes the frame if needed, then grows the arrow out of it.
+     *
+     * @param onPointed called once the arrow is drawn
+     */
+    public void pointFrame(Runnable onPointed) {
+        frameProgress = 1;
+        frameAlpha = 1;
+
+        animateFrame(0, 1, FRAME_ARROW_DURATION, 0, value -> frameArrow = value, onPointed);
+    }
+
+    public void hideFrame() {
+        animateFrame(frameAlpha, 0, FRAME_FADE_DURATION, 0, value -> frameAlpha = value,
+                () -> frameProgress = 0);
+    }
+
+    private interface FrameValue {
+        void set(float value);
+    }
+
+    // The view redraws itself on every frame, so the animations only have to update the values
+    private void animateFrame(float from, float to, long duration, long delay,
+                              FrameValue target, @Nullable Runnable onEnd) {
+        if (frameAnimator != null) {
+            frameAnimator.cancel();
+        }
+
+        frameAnimator = ValueAnimator.ofFloat(from, to);
+        frameAnimator.setDuration(duration);
+        frameAnimator.setStartDelay(delay);
+        frameAnimator.setInterpolator(new DecelerateInterpolator());
+        frameAnimator.addUpdateListener(animation ->
+                target.set((float) animation.getAnimatedValue()));
+        frameAnimator.addListener(new AnimatorListenerAdapter() {
+            private boolean canceled;
+
+            @Override
+            public void onAnimationCancel(Animator animation) {
+                canceled = true;
+            }
+
+            @Override
+            public void onAnimationEnd(Animator animation) {
+                if (!canceled && onEnd != null) {
+                    onEnd.run();
+                }
+            }
+        });
+        frameAnimator.start();
+    }
+
+    private void drawFrame(Canvas canvas) {
+        if (frameProgress <= 0 || frameAlpha <= 0) {
+            return;
+        }
+
+        float stroke = Measurements.dpToPx(FRAME_STROKE_DP);
+        float arrowHeight = Measurements.dpToPx(FRAME_ARROW_HEIGHT_DP);
+        float arrowHalfWidth = Measurements.dpToPx(FRAME_ARROW_HALF_WIDTH_DP);
+
+        // Drawn with the arrow at the bottom, and flipped when the menu opens above the clock.
+        // The arrow stays inside the bounds of the clock.
+        float left = contentRect.left + stroke / 2f;
+        float top = contentRect.top + stroke / 2f;
+        float right = contentRect.right - stroke / 2f;
+        float bottom = contentRect.bottom - stroke / 2f - arrowHeight;
+        float centerX = contentRect.centerX();
+        float radius = Math.min(Math.min(contentRect.width(), contentRect.height()) * 0.1f,
+                Math.min(right - left, bottom - top) / 2f);
+
+        // Clockwise from the middle of the top edge: the arrow is halfway round
+        framePath.rewind();
+        framePath.moveTo(centerX, top);
+        framePath.arcTo(right - 2 * radius, top, right, top + 2 * radius, -90, 90, false);
+        framePath.arcTo(right - 2 * radius, bottom - 2 * radius, right, bottom, 0, 90, false);
+        framePath.lineTo(centerX + arrowHalfWidth, bottom);
+        framePath.lineTo(centerX, bottom + arrowHeight * frameArrow);
+        framePath.lineTo(centerX - arrowHalfWidth, bottom);
+        framePath.arcTo(left, bottom - 2 * radius, left + 2 * radius, bottom, 90, 90, false);
+        framePath.arcTo(left, top, left + 2 * radius, top + 2 * radius, 180, 90, false);
+        framePath.close();
+
+        frameMeasure.setPath(framePath, false);
+        float length = frameMeasure.getLength();
+        float drawn = length / 2f * frameProgress;
+
+        frameSegment.rewind();
+        frameMeasure.getSegment(0, drawn, frameSegment, true);
+        frameMeasure.getSegment(length - drawn, length, frameSegment, true);
+
+        framePaint.setStrokeWidth(stroke);
+        framePaint.setAlpha((int) (255 * frameAlpha));
+
+        canvas.save();
+        if (!frameArrowBelow) {
+            canvas.scale(1, -1, centerX, contentRect.centerY());
+        }
+        canvas.drawPath(frameSegment, framePaint);
+        canvas.restore();
     }
 
     private void drawSeconds(Canvas canvas, RectF bounds, float cornerRadius, float progress) {
