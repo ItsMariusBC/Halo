@@ -1,0 +1,15 @@
+# Applied on top of Detekt's default configuration (--build-upon-default-config).
+# Adjustments for Jetpack Compose, following https://detekt.dev/docs/introduction/compose
+
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+
+complexity:
+  LongMethod:
+    ignoreAnnotated: ['Composable']
+  LongParameterList:
+    ignoreDefaultParameters: true
+    ignoreAnnotated: ['Composable']
+  TooManyFunctions:
+    ignorePrivate: true

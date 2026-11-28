@@ -68,6 +68,10 @@ android {
             debuggable true
             applicationIdSuffix ".debug"
             buildConfigField "String", "DISPLAY_VERSION", "\"c${canaryTime}\""
+            // Canary builds need a stable signature to update in place
+            if (hasSigningConfig) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 
