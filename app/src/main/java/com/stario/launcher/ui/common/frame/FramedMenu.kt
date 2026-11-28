@@ -23,12 +23,17 @@ import com.stario.launcher.preferences.Vibrations
 import com.stario.launcher.sheet.SheetsFocusController
 import com.stario.launcher.themes.ThemedActivity
 import com.stario.launcher.ui.Measurements
+import com.stario.launcher.ui.common.frame.MenuFrame.Side
 import com.stario.launcher.ui.popup.PopupMenu
+import java.lang.ref.WeakReference
+import kotlin.math.abs
 
 /**
  * Gives a block its long-press menu: a [MenuFrame] is traced around the block while it is
- * held, and the menu opens where the arrow of the frame points, under the block when there is
- * room and above it otherwise.
+ * held, and the menu opens where the arrow of the frame points.
+ *
+ * The menu goes on the side of the block where it covers the least of the other blocks:
+ * under it, above it, to its left or to its right.
  *
  * @param host the view the frame is drawn on.
  * @param outline the shape of the block, in the coordinates of the host.
@@ -42,12 +47,29 @@ class FramedMenu(
         fun create(): PopupMenu
     }
 
+    fun interface FramedListener {
+        /** @param framed whether the frame is around the block, from the press to the end. */
+        fun onFramedChanged(framed: Boolean)
+    }
+
+    /** Told when the frame comes and goes, for a block that has to hold still meanwhile. */
+    var framedListener: FramedListener? = null
+
     private val frame = MenuFrame(
         host, activity.getAttributeData(androidx.appcompat.R.attr.colorPrimary), outline
     )
     private val anchor = RectF()
+    private val menuBounds = RectF()
+    private val candidate = RectF()
+    private val overlap = RectF()
+    private val screen = RectF()
+    private val obstacles = ArrayList<RectF>()
     private val location = IntArray(2)
     private var opening = false
+
+    init {
+        all.add(WeakReference(this))
+    }
 
     /**
      * Touch listener for a view that sits in a [SheetsFocusController]. The frame starts to
@@ -63,13 +85,15 @@ class FramedMenu(
             object : SheetsFocusController.OnLongClickEventListener {
                 override fun onDown(duration: Long) {
                     opening = false
-                    frame.form(duration, isMenuBelow(Measurements.dpToPx(TYPICAL_MENU_HEIGHT_DP.toFloat())))
+                    framedListener?.onFramedChanged(true)
+                    frame.form(duration, place(Measurements.dpToPx(TYPICAL_MENU_HEIGHT_DP.toFloat())))
                 }
 
                 override fun onFinished() {
                     // Released before the long press: the frame only stays for the menu
                     if (!opening) {
                         frame.hide()
+                        framedListener?.onFramedChanged(false)
                     }
                 }
             }
@@ -85,38 +109,184 @@ class FramedMenu(
         Vibrations.getInstance().vibrate()
 
         opening = true
+        framedListener?.onFramedChanged(true)
 
-        val below = isMenuBelow(menu.measureHeight())
+        // Leaves the place of the menu in menuBounds
+        val side = place(menu.measureHeight())
 
         menu.setOnDismissListener {
             frame.hide()
+            framedListener?.onFramedChanged(false)
             onDismiss?.run()
         }
-        frame.point(below) {
-            frame.anchor(below, anchor)
-            menu.showCentered(
-                activity, host, anchor, below, PopupMenu.PIVOT_CENTER_HORIZONTAL, interceptTouches
+        frame.point(side) {
+            menu.showAt(
+                activity, host, menuBounds.left.toInt(), menuBounds.top.toInt(),
+                PopupMenu.PIVOT_CENTER_HORIZONTAL, interceptTouches
             )
         }
     }
 
-    // Under the block if the menu fits there; otherwise on the side with the most room
-    private fun isMenuBelow(menuHeight: Int): Boolean {
-        frame.anchor(true, anchor)
+    /**
+     * Picks the side the menu opens on, and leaves its place in [menuBounds].
+     *
+     * Each side is tried with the menu centred on the arrow, then slid along the block just
+     * enough to clear the other blocks. The place that covers the least of them wins; among
+     * equals, the one closest to centred, then the first side in the order of [Side].
+     */
+    private fun place(menuHeight: Int): Side {
+        val margin = Measurements.dpToPx(PopupMenu.SCREEN_MARGIN_DP.toFloat()).toFloat()
+        val decor = activity.window.decorView
+
+        screen.set(
+            margin,
+            Measurements.getSysUIHeight() + margin,
+            decor.width - margin,
+            decor.height - Measurements.getNavHeight() - margin
+        )
+        collectObstacles()
+
+        var bestSide = Side.BELOW
+        var bestSlide = 0f
+        var bestCovered = Float.MAX_VALUE
+        var found = false
+
+        for (side in Side.entries) {
+            locate(side, menuHeight)
+
+            for (slide in slides(side)) {
+                candidate.set(menuBounds)
+                candidate.offset(slide * abs(side.y), slide * abs(side.x))
+
+                if (!screen.contains(candidate)) {
+                    continue
+                }
+
+                val covered = covered(candidate)
+                val better = covered < bestCovered - 1 ||
+                        (covered < bestCovered + 1 && abs(slide) < abs(bestSlide) - 1)
+
+                if (!found || better) {
+                    found = true
+                    bestSide = side
+                    bestSlide = slide
+                    bestCovered = covered
+                }
+            }
+        }
+
+        locate(bestSide, menuHeight)
+
+        if (found) {
+            menuBounds.offset(bestSlide * abs(bestSide.y), bestSlide * abs(bestSide.x))
+        } else {
+            // Nowhere fits: under the block, pushed back into the screen
+            menuBounds.offsetTo(
+                menuBounds.left.coerceIn(screen.left, maxOf(screen.left, screen.right - menuBounds.width())),
+                menuBounds.top.coerceIn(screen.top, maxOf(screen.top, screen.bottom - menuBounds.height()))
+            )
+        }
+
+        return bestSide
+    }
+
+    /**
+     * How far the menu, now centred in [menuBounds], may be moved along the block: not at all,
+     * or just past each end of the screen and of the blocks in its way. The arrow keeps
+     * pointing at the menu.
+     */
+    private fun slides(side: Side): List<Float> {
+        val along = side.x == 0
+        val start = if (along) menuBounds.left else menuBounds.top
+        val end = if (along) menuBounds.right else menuBounds.bottom
+        val limit = (end - start) / 2 - Measurements.dpToPx(ARROW_KEEP_DP.toFloat())
+        val gap = Measurements.dpToPx(PopupMenu.PADDING.toFloat()).toFloat()
+
+        val slides = arrayListOf(0f)
+
+        fun consider(slide: Float) {
+            if (abs(slide) <= limit) {
+                slides.add(slide)
+            }
+        }
+
+        consider((if (along) screen.left else screen.top) - start)
+        consider((if (along) screen.right else screen.bottom) - end)
+
+        for (obstacle in obstacles) {
+            if (RectF.intersects(obstacle, menuBounds)) {
+                consider((if (along) obstacle.left else obstacle.top) - gap - end)
+                consider((if (along) obstacle.right else obstacle.bottom) + gap - start)
+            }
+        }
+
+        return slides
+    }
+
+    private fun covered(place: RectF): Float {
+        var area = 0f
+
+        for (obstacle in obstacles) {
+            if (overlap.setIntersect(obstacle, place)) {
+                area += overlap.width() * overlap.height()
+            }
+        }
+
+        return area
+    }
+
+    // The other blocks of the same window, in window coordinates
+    private fun collectObstacles() {
+        obstacles.clear()
+
+        val iterator = all.iterator()
+        while (iterator.hasNext()) {
+            val other = iterator.next().get()
+
+            if (other == null) {
+                iterator.remove()
+            } else if (other !== this && other.host.isShown && other.host.rootView === host.rootView) {
+                val bounds = RectF()
+
+                other.frame.blockBounds(bounds)
+                other.host.getLocationInWindow(location)
+                bounds.offset(location[0].toFloat(), location[1].toFloat())
+                obstacles.add(bounds)
+            }
+        }
+    }
+
+    /** Where the menu goes on a side, centred on the arrow, in window coordinates. */
+    private fun locate(side: Side, menuHeight: Int) {
+        frame.anchor(side, anchor)
         host.getLocationInWindow(location)
+        anchor.offset(location[0].toFloat(), location[1].toFloat())
 
-        val gap = Measurements.dpToPx(PopupMenu.PADDING.toFloat())
-        val roomBelow = activity.window.decorView.height - Measurements.getNavHeight() -
-                (location[1] + anchor.bottom) - gap
+        val width = Measurements.dpToPx(PopupMenu.WIDTH.toFloat()).toFloat()
+        val gap = Measurements.dpToPx(PopupMenu.PADDING.toFloat()).toFloat()
 
-        frame.anchor(false, anchor)
-        val roomAbove = location[1] + anchor.top - Measurements.getSysUIHeight() - gap
+        val left = when (side) {
+            Side.LEFT -> anchor.left - gap - width
+            Side.RIGHT -> anchor.right + gap
+            else -> anchor.centerX() - width / 2
+        }
+        val top = when (side) {
+            Side.BELOW -> anchor.bottom + gap
+            Side.ABOVE -> anchor.top - gap - menuHeight
+            else -> anchor.centerY() - menuHeight / 2f
+        }
 
-        return roomBelow >= menuHeight || roomBelow >= roomAbove
+        menuBounds.set(left, top, left + width, top + menuHeight)
     }
 
     private companion object {
         // Used to pick a side before the menu exists; a menu of two or three entries
         const val TYPICAL_MENU_HEIGHT_DP = 150
+
+        // How close to an end of the menu the arrow may point
+        const val ARROW_KEEP_DP = 32
+
+        // Every block with a framed menu: they keep out of the way of each other's menus
+        val all = ArrayList<WeakReference<FramedMenu>>()
     }
 }

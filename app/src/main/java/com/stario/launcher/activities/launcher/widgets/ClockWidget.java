@@ -21,7 +21,6 @@ import android.app.ActivityOptions;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Resources;
-import android.graphics.Path;
 import android.graphics.RectF;
 import android.provider.AlarmClock;
 import android.view.View;
@@ -83,19 +82,13 @@ public class ClockWidget {
         root.setHapticFeedbackEnabled(false);
         // The frame follows the card of the clock and keeps its arrow inside it. It is drawn
         // on the grid item: the clock view draws itself without its overlay.
-        FramedMenu menu = new FramedMenu(activity, gridItem, (path, arrowBelow) -> {
+        FramedMenu menu = new FramedMenu(activity, gridItem, (path, side) -> {
             RectF content = root.getContentBounds();
-            float inset = MenuFrame.STROKE / 2f;
-            float left = root.getLeft() + content.left + inset;
-            float top = root.getTop() + content.top + inset
-                    + (arrowBelow ? 0 : MenuFrame.ARROW_HEIGHT);
-            float right = root.getLeft() + content.right - inset;
-            float bottom = root.getTop() + content.bottom - inset
-                    - (arrowBelow ? MenuFrame.ARROW_HEIGHT : 0);
-            float radius = Math.min(Math.min(content.width(), content.height()) * 0.1f,
-                    Math.min(right - left, bottom - top) / 2f);
 
-            path.addRoundRect(left, top, right, bottom, radius, radius, Path.Direction.CW);
+            MenuFrame.roundRect(path,
+                    root.getLeft() + content.left, root.getTop() + content.top,
+                    root.getLeft() + content.right, root.getTop() + content.bottom,
+                    Math.min(content.width(), content.height()) * 0.1f, side);
         });
 
         root.setOnTouchListener(menu.touchListener(view -> {

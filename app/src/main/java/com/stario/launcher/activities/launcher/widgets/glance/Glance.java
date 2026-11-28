@@ -87,7 +87,7 @@ public class Glance {
         gridItem.addView(root);
 
         // Drawn on the grid item, which leaves room around the pill
-        menu = new FramedMenu(activity, gridItem, (path, arrowBelow) -> {
+        menu = new FramedMenu(activity, gridItem, (path, side) -> {
             float gap = Measurements.dpToPx(FRAME_GAP_DP);
             float radius = Math.min(root.getWidth(), root.getHeight()) / 2f + gap;
 

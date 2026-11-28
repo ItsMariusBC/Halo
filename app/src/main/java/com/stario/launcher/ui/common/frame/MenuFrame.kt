@@ -47,10 +47,18 @@ class MenuFrame(
     @ColorInt color: Int,
     private val outline: Outline
 ) : Drawable() {
+    /** The side of the block the arrow points from, which is where the menu opens. */
+    enum class Side(val x: Int, val y: Int) {
+        BELOW(x = 0, y = 1),
+        ABOVE(x = 0, y = -1),
+        LEFT(x = -1, y = 0),
+        RIGHT(x = 1, y = 0)
+    }
+
     /** The shape to draw around, as a closed path in the coordinates of the host. */
     fun interface Outline {
-        /** @param arrowBelow where the arrow will be, for outlines that keep room for it. */
-        fun trace(path: Path, arrowBelow: Boolean)
+        /** @param side where the arrow will be, for outlines that keep room for it. */
+        fun trace(path: Path, side: Side)
     }
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -68,7 +76,7 @@ class MenuFrame(
     private val point = FloatArray(2)
 
     private var animator: ValueAnimator? = null
-    private var arrowBelow = true
+    private var side = Side.BELOW
     private var progress = 0f
     private var arrow = 0f
     private var fade = 1f
@@ -78,8 +86,8 @@ class MenuFrame(
     }
 
     /** Traces the frame over [duration], the time left before the press becomes a long press. */
-    fun form(duration: Long, arrowBelow: Boolean) {
-        this.arrowBelow = arrowBelow
+    fun form(duration: Long, side: Side) {
+        this.side = side
         arrow = 0f
         fade = 1f
 
@@ -87,8 +95,8 @@ class MenuFrame(
     }
 
     /** Closes the frame if it is not yet, grows the arrow, then calls [onPointed]. */
-    fun point(arrowBelow: Boolean, onPointed: Runnable) {
-        this.arrowBelow = arrowBelow
+    fun point(side: Side, onPointed: Runnable) {
+        this.side = side
         fade = 1f
 
         val growArrow = Runnable {
@@ -109,16 +117,24 @@ class MenuFrame(
         }
     }
 
-    /** Bounds of the frame with its arrow, in the coordinates of the host. */
-    fun anchor(arrowBelow: Boolean, bounds: RectF) {
+    /** Bounds of the block the frame goes around, in the coordinates of the host. */
+    fun blockBounds(bounds: RectF) {
         shape.rewind()
-        outline.trace(shape, arrowBelow)
+        outline.trace(shape, side)
+        shape.computeBounds(bounds, true)
+    }
+
+    /** Bounds of the frame with its arrow, in the coordinates of the host. */
+    fun anchor(side: Side, bounds: RectF) {
+        shape.rewind()
+        outline.trace(shape, side)
         shape.computeBounds(bounds, true)
 
-        if (arrowBelow) {
-            bounds.bottom += ARROW_HEIGHT
-        } else {
-            bounds.top -= ARROW_HEIGHT
+        when (side) {
+            Side.BELOW -> bounds.bottom += ARROW_HEIGHT
+            Side.ABOVE -> bounds.top -= ARROW_HEIGHT
+            Side.LEFT -> bounds.left -= ARROW_HEIGHT
+            Side.RIGHT -> bounds.right += ARROW_HEIGHT
         }
     }
 
@@ -166,7 +182,7 @@ class MenuFrame(
         }
 
         shape.rewind()
-        outline.trace(shape, arrowBelow)
+        outline.trace(shape, side)
         shape.computeBounds(shapeBounds, true)
         measure.setPath(shape, true)
 
@@ -179,24 +195,27 @@ class MenuFrame(
         // on the other side, half an outline away, and stops short of the base of the arrow.
         val tip = tipDistance(length)
         val halfBase = min(ARROW_HALF_WIDTH, length * MAX_BASE)
-        val side = length / 2 - halfBase
+        val branch = length / 2 - halfBase
         val reach = length / 2 * progress
         // Once both sides reach the base, they turn towards the tip
-        val closing = ((reach - side) / halfBase).coerceIn(0f, 1f)
+        val closing = ((reach - branch) / halfBase).coerceIn(0f, 1f)
 
         measure.getPosTan(tip, point, null)
-        val tipX = point[0]
-        val tipY = point[1] + (if (arrowBelow) ARROW_HEIGHT else -ARROW_HEIGHT) * arrow
+        val tipX = point[0] + side.x * ARROW_HEIGHT * arrow
+        val tipY = point[1] + side.y * ARROW_HEIGHT * arrow
 
         drawn.rewind()
 
         if (closing > 0f) {
             measure.getPosTan(wrap(tip + halfBase, length), point, null)
             drawn.moveTo(lerp(point[0], tipX, closing), lerp(point[1], tipY, closing))
+            // A segment that does not start with a move is drawn from the current point,
+            // which has to be where the segment starts
+            drawn.lineTo(point[0], point[1])
         }
 
         val start = tip + length / 2
-        appendSegment(start - min(reach, side), start + min(reach, side), length, closing <= 0f)
+        appendSegment(start - min(reach, branch), start + min(reach, branch), length, closing <= 0f)
 
         if (closing > 0f) {
             measure.getPosTan(wrap(tip - halfBase, length), point, null)
@@ -213,12 +232,9 @@ class MenuFrame(
 
     // The point of the outline closest to the middle of the side the arrow is on
     private fun tipDistance(length: Float): Float {
-        val targetX = shapeBounds.centerX()
-        val targetY = if (arrowBelow) {
-            shapeBounds.bottom + shapeBounds.height()
-        } else {
-            shapeBounds.top - shapeBounds.height()
-        }
+        // A point well outside the outline, straight out of the middle of that side
+        val targetX = shapeBounds.centerX() + side.x * shapeBounds.width() * FAR
+        val targetY = shapeBounds.centerY() + side.y * shapeBounds.height() * FAR
 
         fun offTarget(distance: Float): Float {
             measure.getPosTan(wrap(distance, length), point, null)
@@ -292,14 +308,34 @@ class MenuFrame(
          * for a block whose surroundings may clip what is drawn outside of it.
          */
         @JvmStatic
-        fun inside(view: View, cornerRadius: Float) = Outline { path, arrowBelow ->
+        fun inside(view: View, cornerRadius: Float) = Outline { path, side ->
+            roundRect(path, 0f, 0f, view.width.toFloat(), view.height.toFloat(), cornerRadius, side)
+        }
+
+        /**
+         * Adds to [path] the largest rounded rectangle that fits in the given bounds with
+         * the line of the frame and the arrow on [side].
+         */
+        @JvmStatic
+        @Suppress("LongParameterList")
+        fun roundRect(
+            path: Path,
+            left: Float,
+            top: Float,
+            right: Float,
+            bottom: Float,
+            cornerRadius: Float,
+            side: Side
+        ) {
             val inset = STROKE / 2
-            val top = inset + if (arrowBelow) 0f else ARROW_HEIGHT
-            val bottom = view.height - inset - if (arrowBelow) ARROW_HEIGHT else 0f
-            val radius = min(cornerRadius, min(view.width - STROKE, bottom - top) / 2)
+            val insideLeft = left + inset + if (side == Side.LEFT) ARROW_HEIGHT else 0f
+            val insideTop = top + inset + if (side == Side.ABOVE) ARROW_HEIGHT else 0f
+            val insideRight = right - inset - if (side == Side.RIGHT) ARROW_HEIGHT else 0f
+            val insideBottom = bottom - inset - if (side == Side.BELOW) ARROW_HEIGHT else 0f
+            val radius = min(cornerRadius, min(insideRight - insideLeft, insideBottom - insideTop) / 2)
 
             path.addRoundRect(
-                inset, top, view.width - inset, bottom, radius, radius, Path.Direction.CW
+                insideLeft, insideTop, insideRight, insideBottom, radius, radius, Path.Direction.CW
             )
         }
 
@@ -324,6 +360,7 @@ class MenuFrame(
 
         private const val OPAQUE = 255
         private const val SAMPLES = 64
+        private const val FAR = 1.5f
         private const val REFINEMENTS = 24
         private const val THIRDS = 3
     }

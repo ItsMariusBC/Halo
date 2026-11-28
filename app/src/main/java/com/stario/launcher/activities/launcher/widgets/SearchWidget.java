@@ -50,6 +50,9 @@ public class SearchWidget {
     private static final String SEARCH_TAG = "SearchWidget";
     private static final int FRAME_GAP_DP = 4;
 
+    // How far the lobes of the button reach, as a share of half its view
+    private static final float BUTTON_REACH = 1.08f;
+
     private final SharedPreferences preferences;
     private final ThemedActivity activity;
     private final Runnable rearrange;
@@ -104,15 +107,24 @@ public class SearchWidget {
         rotate.setInterpolator(new LinearInterpolator());
         rotate.start();
 
-        // The button turns on itself, so the frame is a circle around it
+        // A circle around the button, wide enough for its lobes. Drawn on the grid item,
+        // which is not clipped: the circle is wider than this view.
         Rect button = new Rect();
-        FramedMenu menu = new FramedMenu(activity, root, (path, arrowBelow) -> {
+        FramedMenu menu = new FramedMenu(activity, gridItem, (path, side) -> {
             button.set(0, 0, background.getWidth(), background.getHeight());
-            root.offsetDescendantRectToMyCoords(background, button);
+            gridItem.offsetDescendantRectToMyCoords(background, button);
 
             path.addCircle(button.exactCenterX(), button.exactCenterY(),
-                    Math.min(button.width(), button.height()) / 2f
+                    Math.min(button.width(), button.height()) / 2f * BUTTON_REACH
                             + Measurements.dpToPx(FRAME_GAP_DP), Path.Direction.CW);
+        });
+        // The button stops turning while it is framed
+        menu.setFramedListener(framed -> {
+            if (framed) {
+                rotate.pause();
+            } else {
+                rotate.resume();
+            }
         });
 
         root.setOnTouchListener(menu.touchListener(

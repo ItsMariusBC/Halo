@@ -27,7 +27,6 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Rect;
-import android.graphics.RectF;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
@@ -77,9 +76,9 @@ public class PopupMenu {
     private static final int MAX_SHORTCUT_COUNT = 4;
     private static final float INSET_FRACTION = 0.2f;
     private static final int ICON_SIZE = 64;
-    private static final int SCREEN_MARGIN_DP = 20;
+    public static final int SCREEN_MARGIN_DP = 20;
     public static final int PADDING = 9;
-    private static final int WIDTH = 220;
+    public static final int WIDTH = 220;
 
     private final PopupWindow.OnDismissListener dismissListener;
     private final HashMap<Integer,
@@ -395,39 +394,18 @@ public class PopupMenu {
     }
 
     /**
-     * Shows the menu under, or above, a part of a view. The menu is centred on that part,
-     * as far as the edges of the screen allow.
+     * Shows the menu with its top left corner at a position of the window.
      *
-     * @param anchor the part of <code>parent</code> to point at, in its coordinates
-     * @param below  whether the menu goes under the anchor
+     * @param parent a view of the window to show the menu in
      */
-    public PopupWindow showCentered(Activity activity, View parent, RectF anchor, boolean below,
-                                    short pivotAxis, boolean interceptTouches) {
-        Window window = activity.getWindow();
-
-        if (window == null) {
+    public PopupWindow showAt(Activity activity, View parent, int x, int y,
+                              short pivotAxis, boolean interceptTouches) {
+        if (activity.getWindow() == null) {
             return null;
         }
 
-        int[] location = new int[2];
-        parent.getLocationInWindow(location);
-
-        int width = Measurements.dpToPx(WIDTH);
-        int margin = Measurements.dpToPx(SCREEN_MARGIN_DP);
-        int farthest = Math.max(window.getDecorView().getWidth() - width - margin, margin);
-
-        location[0] = Math.max(margin, Math.min(farthest,
-                location[0] + (int) anchor.centerX() - width / 2));
-
-        if (below) {
-            location[1] += (int) anchor.bottom + Measurements.dpToPx(PADDING);
-        } else {
-            location[1] = window.getDecorView().getHeight() - location[1]
-                    - (int) anchor.top + Measurements.dpToPx(PADDING);
-        }
-
-        return showAtLocation(parent, location,
-                Gravity.LEFT | (below ? Gravity.TOP : Gravity.BOTTOM), pivotAxis, interceptTouches);
+        return showAtLocation(parent, new int[]{x, y},
+                Gravity.LEFT | Gravity.TOP, pivotAxis, interceptTouches);
     }
 
     public PopupWindow showAtLocation(Activity activity, View parent,
