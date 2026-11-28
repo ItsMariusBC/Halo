@@ -20,17 +20,19 @@ package com.stario.launcher.sheet.drawer.category.bar
 import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Bundle
+import android.os.Looper
+import android.os.MessageQueue
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.view.animation.AccelerateInterpolator
 import android.view.animation.DecelerateInterpolator
 import androidx.annotation.DrawableRes
-import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -70,9 +72,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
-import androidx.core.view.OneShotPreDrawListener
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.FragmentContainerView
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.stario.launcher.R
 import com.stario.launcher.apps.CategoryManager
@@ -103,9 +103,21 @@ class CategoryBarPage : Fragment() {
     private lateinit var preferences: SharedPreferences
     private var overlay: ComposeView? = null
 
-    // The category the folder page shows, which trails the selection while it animates
-    private var displayed: UUID? = null
-    private var switching = false
+    // One folder page per category, each in its own container. They are built ahead of time
+    // and kept, so that switching category only animates views that are ready to draw.
+    private val pages = LinkedHashMap<UUID, View>()
+    private var shown: UUID? = null
+    private var prewarming = false
+
+    // Builds the pages that are not on screen one at a time, when the main thread is idle
+    private val prewarm = MessageQueue.IdleHandler {
+        if (view != null) {
+            tabs.firstOrNull { it.identifier !in pages }?.let { createPage(it.identifier) }
+        }
+
+        prewarming = view != null && tabs.any { it.identifier !in pages }
+        prewarming
+    }
 
     private val categoryListener = object : CategoryManager.CategoryListener {
         override fun onCreated(category: Category) = scheduleRefresh()
@@ -122,6 +134,13 @@ class CategoryBarPage : Fragment() {
     ): View {
         val activity = requireActivity() as ThemedActivity
         preferences = activity.applicationContext.getSharedPreferences(Entry.DRAWER)
+
+        // Pages of a previous view sit in containers that no longer exist
+        if (childFragmentManager.fragments.isNotEmpty()) {
+            val transaction = childFragmentManager.beginTransaction()
+            childFragmentManager.fragments.forEach(transaction::remove)
+            transaction.commitNowAllowingStateLoss()
+        }
 
         Measurements.addStatusBarListener { value -> statusBarHeight = value }
         Measurements.addNavListener { value -> navigationBarHeight = value }
@@ -141,15 +160,17 @@ class CategoryBarPage : Fragment() {
             }
         }
 
-        // Hosts the Folder page of the selected category
-        return FragmentContainerView(activity).apply { id = R.id.categories }
+        return FrameLayout(activity)
     }
 
     override fun onDestroyView() {
+        Looper.myQueue().removeIdleHandler(prewarm)
+        prewarming = false
+
         overlay?.setContent {}
         overlay = null
-        switching = false
-        displayed = null
+        pages.clear()
+        shown = null
 
         super.onDestroyView()
     }
@@ -190,6 +211,10 @@ class CategoryBarPage : Fragment() {
         tabs.clear()
         tabs.addAll(current)
 
+        pages.keys
+            .filter { identifier -> current.none { it.identifier == identifier } }
+            .forEach(::removePage)
+
         fun UUID?.ifPresent() = takeIf { identifier -> current.any { it.identifier == identifier } }
 
         val target = selected.ifPresent()
@@ -198,6 +223,11 @@ class CategoryBarPage : Fragment() {
             ?: return
 
         show(target)
+
+        if (!prewarming && current.any { it.identifier !in pages }) {
+            prewarming = true
+            Looper.myQueue().addIdleHandler(prewarm)
+        }
     }
 
     private fun show(identifier: UUID) {
@@ -208,74 +238,110 @@ class CategoryBarPage : Fragment() {
                 .apply()
         }
 
-        displaySelection()
-    }
+        val page = pages[identifier] ?: createPage(identifier)
+        val previous = shown
 
-    // Brings the folder page in line with the selection. The page is created once, then
-    // its content is swapped in place: recreating it for every category was slow.
-    private fun displaySelection() {
-        val target = selected ?: return
-        val folder = childFragmentManager.findFragmentById(R.id.categories) as? Folder
-        val content = folder?.view
-
-        when {
-            folder == null || content == null || displayed == null -> createFolder(target)
-            !switching && displayed != target -> switchContent(folder, content, target)
+        if (previous == identifier) {
+            return
         }
-    }
 
-    private fun createFolder(target: UUID) {
-        val folder = Folder()
-        childFragmentManager.beginTransaction()
-            .replace(R.id.categories, folder)
-            .commitAllowingStateLoss()
+        shown = identifier
 
-        folder.updateCategory(target)
-        displayed = target
-    }
+        if (previous == null) {
+            page.alpha = 1f
+            page.visibility = View.VISIBLE
 
-    private fun switchContent(folder: Folder, content: View, target: UUID) {
-        switching = true
+            return
+        }
 
-        // The new content comes from the side of its tab
-        val towardsEnd = indexOf(target) > indexOf(displayed)
+        // The new page comes from the side of its tab, the others leave the opposite way.
+        // Every page runs its own animation, so a tap in the middle of a switch just redirects.
+        val towardsEnd = indexOf(identifier) > indexOf(previous)
         val shift = Measurements.dpToPx(SWITCH_SHIFT_DP) * if (towardsEnd) 1f else -1f
 
-        content.animate()
+        pages.forEach { (other, view) ->
+            if (other != identifier && view.visibility == View.VISIBLE) {
+                leave(view, shift)
+            }
+        }
+
+        enter(page, shift)
+    }
+
+    private fun enter(page: View, shift: Float) {
+        page.animate().cancel()
+
+        if (page.visibility != View.VISIBLE) {
+            page.alpha = 0f
+            page.translationX = shift
+            page.visibility = View.VISIBLE
+        }
+
+        // Above the pages that are leaving, for drawing and for touches
+        page.translationZ = 1f
+        page.animate()
+            .alpha(1f)
+            .translationX(0f)
+            .setDuration(SWITCH_IN_MS)
+            .setInterpolator(DecelerateInterpolator(2f))
+            .withLayer()
+    }
+
+    private fun leave(page: View, shift: Float) {
+        page.animate().cancel()
+
+        page.translationZ = 0f
+        page.animate()
             .alpha(0f)
             .translationX(-shift)
             .setDuration(SWITCH_OUT_MS)
             .setInterpolator(AccelerateInterpolator())
             .withLayer()
             .withEndAction {
-                if (folder.view == null) {
-                    switching = false
-                } else {
-                    // Taps received meanwhile are honoured here, skipping the categories between
-                    val latest = selected ?: target
-                    folder.showCategory(latest)
-                    displayed = latest
-
-                    content.translationX = shift
-                    slideIn(content)
-                }
+                // Still laid out while hidden, so it is ready when it comes back
+                page.visibility = View.INVISIBLE
+                page.translationX = 0f
             }
     }
 
-    // Starts once the new items are laid out, so the first frames of the slide are not lost
-    private fun slideIn(content: View) {
-        OneShotPreDrawListener.add(content) {
-            content.animate()
-                .alpha(1f)
-                .translationX(0f)
-                .setDuration(SWITCH_IN_MS)
-                .setInterpolator(DecelerateInterpolator(2f))
-                .withLayer()
-                .withEndAction {
-                    switching = false
+    private fun createPage(identifier: UUID): View {
+        val root = requireView() as ViewGroup
+        val container = FrameLayout(root.context).apply {
+            id = View.generateViewId()
+            alpha = 0f
+            visibility = View.INVISIBLE
+        }
 
-                    displaySelection()
-                }
+        root.addView(
+            container,
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+        )
+
+        val folder = Folder()
+        childFragmentManager.beginTransaction()
+            .add(container.id, folder)
+            .commitAllowingStateLoss()
+
+        folder.updateCategory(identifier)
+        pages[identifier] = container
+
+        return container
+    }
+
+    private fun removePage(identifier: UUID) {
+        val container = pages.remove(identifier) ?: return
+
+        childFragmentManager.findFragmentById(container.id)?.let { folder ->
+            childFragmentManager.beginTransaction()
+                .remove(folder)
+                .commitAllowingStateLoss()
+        }
+
+        container.animate().cancel()
+        (view as? ViewGroup)?.removeView(container)
+
+        if (shown == identifier) {
+            shown = null
         }
     }
 
@@ -314,9 +380,10 @@ class CategoryBarPage : Fragment() {
         private const val SELECTED = "com.stario.CATEGORY_BAR_SELECTED"
         private const val TAG = "CategoryBarPage"
 
-        private const val SWITCH_SHIFT_DP = 24f
-        private const val SWITCH_OUT_MS = 80L
-        private const val SWITCH_IN_MS = 180L
+        // Same duration whatever the distance between the two categories
+        private const val SWITCH_SHIFT_DP = 20f
+        private const val SWITCH_OUT_MS = 100L
+        private const val SWITCH_IN_MS = 160L
     }
 }
 
@@ -382,10 +449,12 @@ private fun CategoryBarOverlay(
             val tabWidth = max(MinTabWidth, maxWidth / tabs.size.coerceAtLeast(1))
 
             val selectedIndex = tabs.indexOfFirst { it.identifier == selected }
+            // A fixed duration: the indicator is as quick between distant tabs as between
+            // neighbours
             val indicatorOffset by animateDpAsState(
                 targetValue = tabWidth * selectedIndex.coerceAtLeast(0) +
                         (tabWidth - IndicatorWidth) / 2,
-                animationSpec = spring(Spring.DampingRatioLowBouncy, Spring.StiffnessMediumLow),
+                animationSpec = tween(durationMillis = 160, easing = FastOutSlowInEasing),
                 label = "indicator"
             )
 
@@ -428,7 +497,7 @@ private fun CategoryTabButton(
 ) {
     val iconAlpha by animateFloatAsState(
         targetValue = if (selected) 1f else UNSELECTED_ALPHA,
-        animationSpec = tween(durationMillis = 150),
+        animationSpec = tween(durationMillis = 120),
         label = "icon"
     )
 
