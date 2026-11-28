@@ -646,6 +646,8 @@ public class Media extends GlanceDialogExtension {
         return false;
     }
 
+    // Bitmap.sameAs() is @WorkerThread but is compared here on the UI thread
+    @SuppressLint("ThreadConstraint")
     public void updateCover(Bitmap bitmap) {
         if (bitmap == null && lastCover == null) {
             return;
