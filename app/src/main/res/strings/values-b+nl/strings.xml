@@ -66,12 +66,12 @@
     <string name="proceed_button">Doorgaan</string>
 
     <string name="read_notifications">Meldingen lezen</string>
-    <string name="notifications_access">Stario heeft toegang tot meldingen nodig om deze functie te laten werken.</string>
+    <string name="notifications_access">Halo heeft toegang tot meldingen nodig om deze functie te laten werken.</string>
 
     <string name="location_reasoning">Sta locatietoegang toe in de systeeminstellingen.</string>
 
     <string name="use_accessibility">Toegankelijkheid gebruiken</string>
-    <string name="accessibility_notice">Stario heeft toegang tot toegankelijkheidsservices nodig om deze functie te laten werken.</string>
+    <string name="accessibility_notice">Halo heeft toegang tot toegankelijkheidsservices nodig om deze functie te laten werken.</string>
 
     <string name="dynamic">Dynamisch</string>
     <string name="monochrome">Monochroom</string>
@@ -157,7 +157,7 @@
     <string name="search_hidden_apps">Verborgen apps doorzoeken</string>
     <string name="unauthorized">Kagi-servers melden ongeoorloofde toegang. Is je API-sleutel geldig?</string>
     <string name="to_search">om te zoeken met Kagi</string>
-    <string name="kagi_dependency">Stario vertrouwt op gegevens van Kagi om zoekresultaten te tonen.</string>
+    <string name="kagi_dependency">Halo vertrouwt op gegevens van Kagi om zoekresultaten te tonen.</string>
     <string name="kagi_api_key">Kagi API-sleutel</string>
     <string name="api_key">API-sleutel</string>
 

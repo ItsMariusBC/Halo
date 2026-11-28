@@ -66,12 +66,12 @@
     <string name="proceed_button">Turpināt</string>
 
     <string name="read_notifications">Lasīt paziņojumus</string>
-    <string name="notifications_access">Stario nepieciešama piekļuve paziņojumiem, lai šī funkcija darbotos.</string>
+    <string name="notifications_access">Halo nepieciešama piekļuve paziņojumiem, lai šī funkcija darbotos.</string>
 
     <string name="location_reasoning">Atļaujiet piekļuvi atrašanās vietai sistēmas iestatījumos.</string>
 
     <string name="use_accessibility">Izmantot pieejamību</string>
-    <string name="accessibility_notice">Stario nepieciešama piekļuve pieejamības pakalpojumiem, lai šī funkcija darbotos.</string>
+    <string name="accessibility_notice">Halo nepieciešama piekļuve pieejamības pakalpojumiem, lai šī funkcija darbotos.</string>
 
     <string name="dynamic">Dinamisks</string>
     <string name="monochrome">Melnbalts</string>
@@ -157,7 +157,7 @@
     <string name="search_hidden_apps">Meklēt slēptās lietotnes</string>
     <string name="unauthorized">Kagi serveri ziņoja par neautorizētu piekļuvi. Vai API atslēga ir derīga?</string>
     <string name="to_search">lai meklētu ar Kagi</string>
-    <string name="kagi_dependency">Stario meklēšanas rezultāti ir atkarīgi no Kagi sniegtajiem datiem.</string>
+    <string name="kagi_dependency">Halo meklēšanas rezultāti ir atkarīgi no Kagi sniegtajiem datiem.</string>
     <string name="kagi_api_key">Kagi API atslēga</string>
     <string name="api_key">API atslēga</string>
 

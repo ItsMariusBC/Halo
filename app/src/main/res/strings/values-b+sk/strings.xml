@@ -66,12 +66,12 @@
     <string name="proceed_button">Pokračovať</string>
 
     <string name="read_notifications">Čítať upozornenia</string>
-    <string name="notifications_access">Na fungovanie tejto funkcie potrebuje Stario prístup k upozorneniam.</string>
+    <string name="notifications_access">Na fungovanie tejto funkcie potrebuje Halo prístup k upozorneniam.</string>
 
     <string name="location_reasoning">Povoľte prístup k polohe v nastaveniach systému.</string>
 
     <string name="use_accessibility">Použiť zjednodušenie ovládania</string>
-    <string name="accessibility_notice">Na fungovanie tejto funkcie potrebuje Stario prístup k službám zjednodušenia ovládania.</string>
+    <string name="accessibility_notice">Na fungovanie tejto funkcie potrebuje Halo prístup k službám zjednodušenia ovládania.</string>
 
     <string name="dynamic">Dynamická</string>
     <string name="monochrome">Monochromatická</string>
@@ -157,7 +157,7 @@
     <string name="search_hidden_apps">Hľadať skryté aplikácie</string>
     <string name="unauthorized">Servery Kagi nahlásili neoprávnený prístup. Je váš kľúč API platný?</string>
     <string name="to_search">na vyhľadávanie pomocou Kagi</string>
-    <string name="kagi_dependency">Stario sa pri poskytovaní výsledkov vyhľadávania spolieha na údaje dodávané spoločnosťou Kagi.</string>
+    <string name="kagi_dependency">Halo sa pri poskytovaní výsledkov vyhľadávania spolieha na údaje dodávané spoločnosťou Kagi.</string>
     <string name="kagi_api_key">Kľúč API Kagi</string>
     <string name="api_key">Kľúč API</string>
 

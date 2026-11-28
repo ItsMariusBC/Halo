@@ -66,12 +66,12 @@
     <string name="proceed_button">Continua</string>
 
     <string name="read_notifications">Leggi notifiche</string>
-    <string name="notifications_access">Stario richiede l’accesso alle notifiche per funzionare.</string>
+    <string name="notifications_access">Halo richiede l’accesso alle notifiche per funzionare.</string>
 
     <string name="location_reasoning">Consenti l’accesso alla posizione nelle impostazioni di sistema.</string>
 
     <string name="use_accessibility">Usa accessibilità</string>
-    <string name="accessibility_notice">Stario richiede l’accesso ai servizi di accessibilità per funzionare.</string>
+    <string name="accessibility_notice">Halo richiede l’accesso ai servizi di accessibilità per funzionare.</string>
 
     <string name="dynamic">Dinamico</string>
     <string name="monochrome">Monocromatico</string>
@@ -157,7 +157,7 @@
     <string name="search_hidden_apps">Cerca tra le app nascoste</string>
     <string name="unauthorized">I server Kagi hanno segnalato un accesso non autorizzato. La tua chiave API è valida?</string>
     <string name="to_search">per cercare con Kagi</string>
-    <string name="kagi_dependency">Stario si affida ai dati forniti da Kagi per i risultati di ricerca.</string>
+    <string name="kagi_dependency">Halo si affida ai dati forniti da Kagi per i risultati di ricerca.</string>
     <string name="kagi_api_key">Chiave API Kagi</string>
     <string name="api_key">Chiave API</string>
 

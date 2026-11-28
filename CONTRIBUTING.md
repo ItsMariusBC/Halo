@@ -70,7 +70,7 @@ Two branches are permanent and only change through pull requests:
 | Branch | Role | What CI publishes |
 | --- | --- | --- |
 | `develop` | Integration branch. Every change starts here. | A canary pre-release `c<commit time>` (debug build, installs next to the stable app). The five most recent are kept. |
-| `main` | Production. Always the latest released code. | A signed release `v<versionName>` with `stario.apk`, `stario.aab` and their checksums. |
+| `main` | Production. Always the latest released code. | A signed release `v<versionName>` with `halo.apk`, `halo.aab` and their checksums. |
 
 Work happens on short-lived branches created from `develop` and named after their purpose: `feature/<topic>`, `fix/<topic>` or `chore/<topic>`. An urgent production fix can branch from `main` as `hotfix/<topic>`; merge it back into `develop` afterwards.
 

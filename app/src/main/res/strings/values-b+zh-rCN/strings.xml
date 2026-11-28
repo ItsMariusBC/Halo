@@ -66,12 +66,12 @@
     <string name="proceed_button">继续</string>
 
     <string name="read_notifications">读取通知</string>
-    <string name="notifications_access">Stario 需要通知访问权限才能运行。</string>
+    <string name="notifications_access">Halo 需要通知访问权限才能运行。</string>
 
     <string name="location_reasoning">请在系统设置中允许位置访问。</string>
 
     <string name="use_accessibility">使用无障碍服务</string>
-    <string name="accessibility_notice">Stario 需要无障碍服务权限才能运行。</string>
+    <string name="accessibility_notice">Halo 需要无障碍服务权限才能运行。</string>
 
     <string name="dynamic">动态</string>
     <string name="monochrome">单色</string>
@@ -157,7 +157,7 @@
     <string name="search_hidden_apps">搜索隐藏应用</string>
     <string name="unauthorized">Kagi 服务器报告未经授权。您的 API 密钥是否有效？</string>
     <string name="to_search">以使用 Kagi 搜索</string>
-    <string name="kagi_dependency">Stario 依赖 Kagi 提供的数据获取搜索结果。</string>
+    <string name="kagi_dependency">Halo 依赖 Kagi 提供的数据获取搜索结果。</string>
     <string name="kagi_api_key">Kagi API 密钥</string>
     <string name="api_key">API 密钥</string>
 

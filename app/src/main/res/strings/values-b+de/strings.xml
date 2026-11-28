@@ -66,12 +66,12 @@
     <string name="proceed_button">Fortfahren</string>
 
     <string name="read_notifications">Benachrichtigungen lesen</string>
-    <string name="notifications_access">Stario benötigt Zugriff auf Benachrichtigungen, damit diese Funktion funktioniert.</string>
+    <string name="notifications_access">Halo benötigt Zugriff auf Benachrichtigungen, damit diese Funktion funktioniert.</string>
 
     <string name="location_reasoning">Erlaube den Standortzugriff in den Systemeinstellungen.</string>
 
     <string name="use_accessibility">Eingabehilfe nutzen</string>
-    <string name="accessibility_notice">Stario benötigt Zugriff auf die Barrierefreiheitsdienste, damit diese Funktion funktioniert.</string>
+    <string name="accessibility_notice">Halo benötigt Zugriff auf die Barrierefreiheitsdienste, damit diese Funktion funktioniert.</string>
 
     <string name="dynamic">Dynamisch</string>
     <string name="monochrome">Monochrom</string>
@@ -157,7 +157,7 @@
     <string name="search_hidden_apps">Versteckte Apps durchsuchen</string>
     <string name="unauthorized">Kagi-Server meldete unbefugten Zugriff. Ist dein API-Key gültig?</string>
     <string name="to_search">um mit Kagi zu suchen</string>
-    <string name="kagi_dependency">Stario verlässt sich auf die von Kagi bereitgestellten Daten für Suchergebnisse.</string>
+    <string name="kagi_dependency">Halo verlässt sich auf die von Kagi bereitgestellten Daten für Suchergebnisse.</string>
     <string name="kagi_api_key">Kagi API-Key</string>
     <string name="api_key">API-Key</string>
 

@@ -66,12 +66,12 @@
     <string name="proceed_button">Fortsæt</string>
 
     <string name="read_notifications">Læs notifikationer</string>
-    <string name="notifications_access">Stario skal have adgang til notifikationer for at denne funktion kan virke.</string>
+    <string name="notifications_access">Halo skal have adgang til notifikationer for at denne funktion kan virke.</string>
 
     <string name="location_reasoning">Tillad adgang til lokation i systemindstillingerne.</string>
 
     <string name="use_accessibility">Brug tilgængelighed</string>
-    <string name="accessibility_notice">Stario skal have adgang til tilgængelighedstjenester for at denne funktion kan virke.</string>
+    <string name="accessibility_notice">Halo skal have adgang til tilgængelighedstjenester for at denne funktion kan virke.</string>
 
     <string name="dynamic">Dynamisk</string>
     <string name="monochrome">Monokrom</string>
@@ -157,7 +157,7 @@
     <string name="search_hidden_apps">Søg i skjulte apps</string>
     <string name="unauthorized">Kagi-servere rapporterede uautoriseret adgang. Er din API-nøgle gyldig?</string>
     <string name="to_search">for at søge med Kagi</string>
-    <string name="kagi_dependency">Stario er afhængig af data leveret af Kagi for at vise søgeresultater.</string>
+    <string name="kagi_dependency">Halo er afhængig af data leveret af Kagi for at vise søgeresultater.</string>
     <string name="kagi_api_key">Kagi API-nøgle</string>
     <string name="api_key">API-nøgle</string>
 

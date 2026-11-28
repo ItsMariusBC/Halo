@@ -66,12 +66,12 @@
     <string name="proceed_button">Folytatás</string>
 
     <string name="read_notifications">Értesítések olvasása</string>
-    <string name="notifications_access">A funkció működéséhez a Starionak hozzá kell férnie az értesítésekhez.</string>
+    <string name="notifications_access">A funkció működéséhez a Halonak hozzá kell férnie az értesítésekhez.</string>
 
     <string name="location_reasoning">Engedélyezze a helyhozzáférést a rendszerbeállításokban.</string>
 
     <string name="use_accessibility">Kisegítő lehetőségek használata</string>
-    <string name="accessibility_notice">A funkció működéséhez a Starionak hozzá kell férnie a kisegítő szolgáltatásokhoz.</string>
+    <string name="accessibility_notice">A funkció működéséhez a Halonak hozzá kell férnie a kisegítő szolgáltatásokhoz.</string>
 
     <string name="dynamic">Dinamikus</string>
     <string name="monochrome">Monokróm</string>
@@ -157,7 +157,7 @@
     <string name="search_hidden_apps">Keresés a rejtett alkalmazásokban</string>
     <string name="unauthorized">A Kagi szerverek jogosulatlan hozzáférést jeleztek. Érvényes az API-kulcsod?</string>
     <string name="to_search">a Kagi kereséshez</string>
-    <string name="kagi_dependency">A Stario a Kagi által szolgáltatott adatokra támaszkodik a találatok megjelenítéséhez.</string>
+    <string name="kagi_dependency">A Halo a Kagi által szolgáltatott adatokra támaszkodik a találatok megjelenítéséhez.</string>
     <string name="kagi_api_key">Kagi API-kulcs</string>
     <string name="api_key">API-kulcs</string>
 
