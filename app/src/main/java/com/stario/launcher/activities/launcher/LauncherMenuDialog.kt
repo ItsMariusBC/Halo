@@ -136,7 +136,9 @@ private fun LauncherMenu(
                 ) as WaveUnderlineTextView
             },
             update = { view -> view.setText(R.string.home) },
-            modifier = Modifier.padding(start = 10.dp, bottom = 14.dp)
+            modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .padding(bottom = 14.dp)
         )
 
         // The blocks of the home screen
