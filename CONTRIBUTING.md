@@ -94,7 +94,7 @@ Every pull request runs the same checks (build and lint, Detekt, Trivy, Gitleaks
 
 1. On a branch from `develop`, run `./bump-version.sh` and merge the result into `develop`.
 2. Open a pull request from `develop` into `main`. CI refuses it if that version has already been released.
-3. Merge it. CI builds, signs and publishes the release, and creates the `v<versionName>` tag.
+3. Merge it with a merge commit, the only method allowed on `main`, so both branches keep a common history. CI builds, signs and publishes the release, and creates the `v<versionName>` tag.
 
 Releases are signed with the keystore stored in the repository secrets `SIGNING_KEYSTORE_BASE64` (the `.jks` file encoded with `base64`), `SIGNING_KEYSTORE_PASSWORD`, `SIGNING_KEY_ALIAS` and `SIGNING_KEY_PASSWORD`. The release job runs in the `production` environment, where a required reviewer can be added to approve each release.
 
