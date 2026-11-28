@@ -100,6 +100,11 @@
     <string name="block_note">Note</string>
     <string name="block_contacts">Favourite contacts</string>
     <string name="block_timer">Timer</string>
+    <string name="show_on_home">Shown on the home screen</string>
+    <string name="add_block">Add a block</string>
+    <string name="blocks_hint">Music, weather, agenda and more</string>
+    <string name="wallpapers_hint">Gallery and system wallpaper</string>
+    <string name="themes_hint">Colours and icons of the whole launcher</string>
     <string name="weather">Weather</string>
     <string name="lock">lock</string>
 

@@ -31,6 +31,7 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.view.animation.DecelerateInterpolator;
 
+import androidx.annotation.NonNull;
 import androidx.activity.OnBackPressedCallback;
 import androidx.core.math.MathUtils;
 
@@ -61,7 +62,6 @@ import com.stario.launcher.ui.utils.animation.Animation;
 import com.stario.launcher.ui.utils.animation.WallpaperAnimator;
 import com.stario.launcher.utils.Utils;
 
-import java.util.List;
 
 public class Launcher extends ThemedActivity {
     public static final String INTENT_KILL_TASK_ID_EXTRA = "com.stario.launcher.INTENT_KILL_TASK_ID_EXTRA";
@@ -236,18 +236,22 @@ public class Launcher extends ThemedActivity {
     }
 
     private void displayLauncherOptions() {
-        new LauncherMenuDialog(this, List.of(
-                new LauncherMenuDialog.Entry(R.string.settings, R.drawable.ic_settings,
-                        () -> open(Settings.class, new Intent(this, Settings.class))),
-                new LauncherMenuDialog.Entry(R.string.wallpapers, CustomizePage.WALLPAPERS.getIcon(),
-                        () -> open(CustomizePage.WALLPAPERS)),
-                new LauncherMenuDialog.Entry(R.string.themes, CustomizePage.THEMES.getIcon(),
-                        () -> open(CustomizePage.THEMES)),
-                new LauncherMenuDialog.Entry(R.string.blocks, CustomizePage.BLOCKS.getIcon(),
-                        () -> open(CustomizePage.BLOCKS)),
-                new LauncherMenuDialog.Entry(R.string.rearrange, R.drawable.ic_move,
-                        () -> setRearrangeable(true))
-        )).show();
+        new LauncherMenuDialog(this, new LauncherMenuDialog.Actions() {
+            @Override
+            public void openSettings() {
+                open(Settings.class, new Intent(Launcher.this, Settings.class));
+            }
+
+            @Override
+            public void openPage(@NonNull CustomizePage page) {
+                open(page);
+            }
+
+            @Override
+            public void rearrange() {
+                setRearrangeable(true);
+            }
+        }).show();
     }
 
     private void open(CustomizePage page) {
