@@ -150,7 +150,11 @@ fun ThemesPage() {
 }
 
 @Composable
-fun BlocksPage(visible: Map<Block, Boolean>, onVisibleChange: (Block, Boolean) -> Unit) {
+fun BlocksPage(
+    visible: Map<Block, Boolean>,
+    onVisibleChange: (Block, Boolean) -> Unit,
+    onClockSettings: () -> Unit
+) {
     SectionTitle(R.string.home, first = true)
     Section {
         Block.entries.filter { it.available }.forEach { block ->
@@ -162,6 +166,11 @@ fun BlocksPage(visible: Map<Block, Boolean>, onVisibleChange: (Block, Boolean) -
                 BlockRow(block, enabled = true)
             }
         }
+    }
+
+    SectionTitle(R.string.clock)
+    Section {
+        ActionRow(R.drawable.ic_watch, stringResource(R.string.clock_settings), onClockSettings)
     }
 
     SectionTitle(R.string.coming_soon)

@@ -74,7 +74,8 @@
     <string name="block_note">Note</string>
     <string name="block_contacts">Contacts favoris</string>
     <string name="block_timer">Minuteur</string>
-    <string name="show_on_home">Affiché sur l’écran d’accueil</string>
+    <string name="rearrange_hint">Déplacer et redimensionner les blocs</string>
+    <string name="settings_hint">Applications, recherche, pages et plus</string>
     <string name="add_block">Ajouter un bloc</string>
     <string name="blocks_hint">Musique, météo, agenda et plus</string>
     <string name="wallpapers_hint">Galerie et fond d’écran du système</string>

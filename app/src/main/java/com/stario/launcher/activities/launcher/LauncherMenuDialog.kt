@@ -19,8 +19,14 @@ package com.stario.launcher.activities.launcher
 
 import android.view.LayoutInflater
 import android.view.View
+import android.widget.FrameLayout
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -31,16 +37,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
@@ -48,34 +55,35 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.edit
+import androidx.compose.ui.viewinterop.AndroidView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.stario.launcher.R
 import com.stario.launcher.activities.customize.CustomizePage
-import com.stario.launcher.activities.launcher.widgets.ClockWidget
-import com.stario.launcher.activities.launcher.widgets.SearchWidget
 import com.stario.launcher.activities.settings.Label
-import com.stario.launcher.activities.settings.RowIcon
 import com.stario.launcher.activities.settings.Section
 import com.stario.launcher.activities.settings.ViewCenterVertically
-import com.stario.launcher.activities.settings.dialogs.ClockDialog
 import com.stario.launcher.activities.settings.rowBackground
-import com.stario.launcher.themes.DmSansMedium
 import com.stario.launcher.themes.DmSansRegular
 import com.stario.launcher.themes.StarioTheme
 import com.stario.launcher.themes.ThemedActivity
 import com.stario.launcher.themes.viewTextStyle
+import com.stario.launcher.ui.common.text.WaveUnderlineTextView
 import com.stario.launcher.ui.dialogs.ActionDialog
 
+// Each line comes in a little after the one above it
+private const val ENTRANCE_MILLIS = 320
+private const val ENTRANCE_STAGGER_MILLIS = 45
+private val EntranceOffset = 18.dp
+
 /**
- * The menu of the home screen: a sheet that slides up from the bottom of the screen, with
- * the settings of the home screen at hand and the way to the pages of the launcher.
+ * The menu of the home screen: a sheet that slides up from the bottom of the screen and
+ * leads to the pages where the launcher is set up.
  */
 class LauncherMenuDialog(
     activity: ThemedActivity,
     private val actions: Actions
 ) : ActionDialog(activity) {
-    /** What the launcher does for the entries that leave the sheet. */
+    /** What the launcher does when an entry is picked. */
     interface Actions {
         fun openSettings()
 
@@ -84,31 +92,11 @@ class LauncherMenuDialog(
         fun rearrange()
     }
 
-    override fun inflateContent(inflater: LayoutInflater): View {
-        val settings = activity.applicationContext.settings
-
-        return ComposeView(activity).apply {
+    override fun inflateContent(inflater: LayoutInflater): View =
+        ComposeView(activity).apply {
             setContent {
                 StarioTheme(activity) {
-                    var clock by remember {
-                        mutableStateOf(settings.getBoolean(ClockWidget.CLOCK_WIDGET_KEY, true))
-                    }
-                    var search by remember {
-                        mutableStateOf(settings.getBoolean(SearchWidget.SEARCH_WIDGET_KEY, true))
-                    }
-
                     LauncherMenu(
-                        clock = clock,
-                        onClock = {
-                            clock = it
-                            settings.edit { putBoolean(ClockWidget.CLOCK_WIDGET_KEY, it) }
-                        },
-                        search = search,
-                        onSearch = {
-                            search = it
-                            settings.edit { putBoolean(SearchWidget.SEARCH_WIDGET_KEY, it) }
-                        },
-                        onClockSettings = { leave { ClockDialog(activity).show() } },
                         onRearrange = { leave(actions::rearrange) },
                         onPage = { page -> leave { actions.openPage(page) } },
                         onSettings = { leave(actions::openSettings) }
@@ -116,7 +104,6 @@ class LauncherMenuDialog(
                 }
             }
         }
-    }
 
     // Closes the sheet, then acts once it is on its way out
     private fun leave(action: () -> Unit) {
@@ -130,13 +117,7 @@ class LauncherMenuDialog(
 }
 
 @Composable
-@Suppress("LongParameterList")
 private fun LauncherMenu(
-    clock: Boolean,
-    onClock: (Boolean) -> Unit,
-    search: Boolean,
-    onSearch: (Boolean) -> Unit,
-    onClockSettings: () -> Unit,
     onRearrange: () -> Unit,
     onPage: (CustomizePage) -> Unit,
     onSettings: () -> Unit
@@ -145,90 +126,114 @@ private fun LauncherMenu(
         Modifier
             .nestedScroll(rememberNestedScrollInteropConnection())
             .verticalScroll(rememberScrollState())
-            .padding(20.dp)
+            .padding(start = 20.dp, top = 6.dp, end = 20.dp, bottom = 20.dp)
     ) {
-        BasicText(
-            text = stringResource(R.string.home),
-            style = viewTextStyle(26.sp, DmSansMedium, MaterialTheme.colorScheme.onSurface, true),
-            modifier = Modifier.padding(start = 10.dp, top = 4.dp, bottom = 20.dp)
+        // The title with its wave, as on the application page
+        AndroidView(
+            factory = { context ->
+                LayoutInflater.from(context).inflate(
+                    R.layout.drawer_category_title, FrameLayout(context), false
+                ) as WaveUnderlineTextView
+            },
+            update = { view -> view.setText(R.string.home) },
+            modifier = Modifier.padding(start = 10.dp, bottom = 14.dp)
         )
 
-        // What is on the home screen
+        // The blocks of the home screen
         Section {
-            MenuRow(R.drawable.ic_watch, stringResource(R.string.clock_settings), onClick = onClockSettings)
             MenuRow(
-                R.drawable.ic_watch, stringResource(R.string.clock),
-                stringResource(R.string.show_on_home), checked = clock, onClick = { onClock(!clock) }
-            )
+                position = 0, CustomizePage.BLOCKS.icon, stringResource(R.string.add_block),
+                stringResource(R.string.blocks_hint)
+            ) { onPage(CustomizePage.BLOCKS) }
             MenuRow(
-                R.drawable.ic_search, stringResource(R.string.search),
-                stringResource(R.string.show_on_home), checked = search, onClick = { onSearch(!search) }
+                position = 1, R.drawable.ic_move, stringResource(R.string.rearrange),
+                stringResource(R.string.rearrange_hint), onRearrange
             )
-            MenuRow(
-                CustomizePage.BLOCKS.icon, stringResource(R.string.add_block),
-                stringResource(R.string.blocks_hint), onClick = { onPage(CustomizePage.BLOCKS) }
-            )
-            MenuRow(R.drawable.ic_move, stringResource(R.string.rearrange), onClick = onRearrange)
         }
 
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(14.dp))
 
         // How the launcher looks
         Section {
             MenuRow(
-                CustomizePage.WALLPAPERS.icon, stringResource(R.string.wallpapers),
-                stringResource(R.string.wallpapers_hint), onClick = { onPage(CustomizePage.WALLPAPERS) }
-            )
+                position = 2, CustomizePage.WALLPAPERS.icon, stringResource(R.string.wallpapers),
+                stringResource(R.string.wallpapers_hint)
+            ) { onPage(CustomizePage.WALLPAPERS) }
             MenuRow(
-                CustomizePage.THEMES.icon, stringResource(R.string.themes),
-                stringResource(R.string.themes_hint), onClick = { onPage(CustomizePage.THEMES) }
-            )
+                position = 3, CustomizePage.THEMES.icon, stringResource(R.string.themes),
+                stringResource(R.string.themes_hint)
+            ) { onPage(CustomizePage.THEMES) }
         }
 
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(14.dp))
 
         Section {
-            MenuRow(R.drawable.ic_settings, stringResource(R.string.settings), onClick = onSettings)
+            MenuRow(
+                position = 4, R.drawable.ic_settings, stringResource(R.string.settings),
+                stringResource(R.string.settings_hint), onSettings
+            )
         }
     }
 }
 
 /**
- * A line of the menu: what it is about, then a switch when [checked] is given, or an arrow
- * when the line leads somewhere.
+ * A line of the menu: its icon in a badge, what it leads to, and an arrow.
+ *
+ * @param position place of the line in the menu, which sets when it comes in.
  */
 @Composable
 private fun MenuRow(
+    position: Int,
     @DrawableRes icon: Int,
     title: String,
-    detail: String? = null,
-    checked: Boolean? = null,
+    detail: String,
     onClick: () -> Unit
 ) {
+    val colors = MaterialTheme.colorScheme
+    val entrance = remember { Animatable(0f) }
+
+    LaunchedEffect(Unit) {
+        entrance.animateTo(
+            1f,
+            tween(ENTRANCE_MILLIS, position * ENTRANCE_STAGGER_MILLIS, FastOutSlowInEasing)
+        )
+    }
+
     Row(
         modifier = Modifier
+            .graphicsLayer {
+                alpha = entrance.value
+                translationY = (1 - entrance.value) * EntranceOffset.toPx()
+            }
             .rowBackground(onClick = onClick)
-            .heightIn(min = 62.dp)
-            .padding(horizontal = 15.dp, vertical = 8.dp),
+            .heightIn(min = 72.dp)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = ViewCenterVertically
     ) {
-        RowIcon(icon)
-        Spacer(Modifier.width(4.dp))
+        Box(
+            Modifier
+                .size(44.dp)
+                .background(colors.primaryContainer, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Image(
+                painterResource(icon), null, Modifier.size(22.dp),
+                colorFilter = ColorFilter.tint(colors.onPrimaryContainer)
+            )
+        }
+
+        Spacer(Modifier.width(14.dp))
 
         Column(Modifier.weight(1f)) {
-            Label(title, Modifier.fillMaxWidth())
-
-            if (detail != null) {
-                Label(detail, Modifier.fillMaxWidth(), size = 15.sp, font = DmSansRegular, tight = false)
-            }
+            Label(title, Modifier.fillMaxWidth(), size = 19.sp)
+            BasicText(
+                text = detail,
+                style = viewTextStyle(14.sp, DmSansRegular, colors.secondary),
+                modifier = Modifier.fillMaxWidth()
+            )
         }
 
         Spacer(Modifier.width(10.dp))
-
-        if (checked != null) {
-            Switch(checked, null)
-        } else {
-            Image(painterResource(R.drawable.ic_chevron), null, Modifier.size(24.dp))
-        }
+        Image(painterResource(R.drawable.ic_chevron), null, Modifier.size(22.dp))
     }
 }

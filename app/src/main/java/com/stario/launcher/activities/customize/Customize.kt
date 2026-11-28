@@ -29,6 +29,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.content.edit
+import com.stario.launcher.activities.settings.dialogs.ClockDialog
 import com.stario.launcher.blocks.Block
 import com.stario.launcher.themes.StarioTheme
 import com.stario.launcher.themes.ThemedActivity
@@ -73,7 +74,9 @@ class Customize : ThemedActivity() {
                     when (page) {
                         CustomizePage.WALLPAPERS -> WallpapersPage(::openSystemWallpapers)
                         CustomizePage.THEMES -> ThemesPage()
-                        CustomizePage.BLOCKS -> BlocksPage(blocks, ::setBlockVisible)
+                        CustomizePage.BLOCKS -> BlocksPage(blocks, ::setBlockVisible) {
+                            ClockDialog(this@Customize).show()
+                        }
                     }
                 }
             }
