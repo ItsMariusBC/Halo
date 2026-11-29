@@ -41,6 +41,8 @@ import com.stario.launcher.preferences.Entry;
 import com.stario.launcher.ui.Measurements;
 import com.stario.launcher.ui.common.clock.ClockEvent;
 import com.stario.launcher.ui.common.clock.ClockGravity;
+import com.stario.launcher.ui.common.clock.ClockMorph;
+import com.stario.launcher.ui.common.clock.MorphScene;
 import com.stario.launcher.ui.common.clock.SecondsFrame;
 import com.stario.launcher.ui.common.clock.SecondsRenderer;
 import com.stario.launcher.ui.common.clock.SecondsStyle;
@@ -89,6 +91,12 @@ public class StylizedClockView extends View implements SensorEventListener {
     private static final float EVENT_TIME_ALPHA = 0.7f;
 
     // Room around what can be touched, so a finger does not have to be exact
+    // The new minute fills in this long after the old minutes start flowing into the hours
+    private static final long HOUR_TO_MINUTE_MILLIS = 650L;
+    // The full seconds of the minute that ended fade out over this share of the morph
+    private static final float GHOST_FADE = 0.45f;
+    private static final float GHOST_PROGRESS = 0.9999f;
+
     private static final int TOUCH_SLOP_DP = 8;
 
     // 12-hour clock: shares of the pill taken by the AM/PM label, the gap under it,
@@ -165,6 +173,15 @@ public class StylizedClockView extends View implements SensorEventListener {
     private SecondsRenderer secondsRenderer;
     private SecondsStyle secondsStyle;
     private SecondsFrame secondsFrame;
+
+    // The seconds becoming the minute, and the minutes the hour, while they play
+    private ClockMorph minuteMorph;
+    private ClockMorph hourMorph;
+    // The seconds of the minute that just ended, full, fading as their matter flies off
+    private SecondsRenderer ghostRenderer;
+    private final SecondsFrame ghostFrame = new SecondsFrame();
+    private String lastHourText;
+    private String lastMinuteText;
 
     private SharedPreferences preferences;
     private Calendar calendar;
@@ -642,20 +659,38 @@ public class StylizedClockView extends View implements SensorEventListener {
         String hourStr = String.format(Locale.US, "%02d", hour);
         String minStr = String.format(Locale.US, "%02d", minute);
 
+        // A new minute: the seconds become it, and a new hour takes the minutes along
+        if (lastMinuteText != null && !minStr.equals(lastMinuteText)) {
+            startMorphs(secondsStyleSetting(), lastHourText, hourStr, lastMinuteText, minStr,
+                    !hourStr.equals(lastHourText), is24Hour);
+        }
+        lastHourText = hourStr;
+        lastMinuteText = minStr;
+
+        long now = SystemClock.uptimeMillis();
+
         // Time drawing
         outlinePaint.setAlpha(120);
 
-        canvas.drawText(hourStr, hourDrawX, hourDrawY, hourPaint);
-        outlinePaint.setTextSize(hourPaint.getTextSize());
-        outlinePaint.setTypeface(hourPaint.getTypeface());
-        outlinePaint.setTextScaleX(hourPaint.getTextScaleX());
-        canvas.drawText(hourStr, hourDrawX, hourDrawY, outlinePaint);
+        if (hourMorph == null || !hourMorph.draw(canvas, now)) {
+            hourMorph = null;
 
-        canvas.drawText(minStr, minuteDrawX, minuteDrawY, minutePaint);
-        outlinePaint.setTextSize(minutePaint.getTextSize());
-        outlinePaint.setTypeface(minutePaint.getTypeface());
-        outlinePaint.setTextScaleX(minutePaint.getTextScaleX());
-        canvas.drawText(minStr, minuteDrawX, minuteDrawY, outlinePaint);
+            canvas.drawText(hourStr, hourDrawX, hourDrawY, hourPaint);
+            outlinePaint.setTextSize(hourPaint.getTextSize());
+            outlinePaint.setTypeface(hourPaint.getTypeface());
+            outlinePaint.setTextScaleX(hourPaint.getTextScaleX());
+            canvas.drawText(hourStr, hourDrawX, hourDrawY, outlinePaint);
+        }
+
+        if (minuteMorph == null || !minuteMorph.draw(canvas, now)) {
+            minuteMorph = null;
+
+            canvas.drawText(minStr, minuteDrawX, minuteDrawY, minutePaint);
+            outlinePaint.setTextSize(minutePaint.getTextSize());
+            outlinePaint.setTypeface(minutePaint.getTypeface());
+            outlinePaint.setTextScaleX(minutePaint.getTextScaleX());
+            canvas.drawText(minStr, minuteDrawX, minuteDrawY, outlinePaint);
+        }
 
         if (!chipRect.isEmpty()) {
             // A new day can make the date wider or narrower
@@ -915,9 +950,96 @@ public class StylizedClockView extends View implements SensorEventListener {
         invalidate();
     }
 
+    private SecondsStyle secondsStyleSetting() {
+        return SecondsStyle.from(preferences.getString(SecondsStyle.PREFERENCE, null));
+    }
+
+    /**
+     * Plays a morph now, from the minute (and the hour, with {@code toHours}) before the current
+     * one, to try it out.
+     */
+    public void demo(SecondsStyle style, boolean toHours) {
+        calendar.setTimeInMillis(System.currentTimeMillis());
+        boolean is24Hour = !preferences.getBoolean(IMPERIAL_KEY, Utils.isSystemUsingImperial(stario));
+
+        int hour = is24Hour ? calendar.get(Calendar.HOUR_OF_DAY) : calendar.get(Calendar.HOUR);
+        if (!is24Hour && hour == 0) {
+            hour = 12;
+        }
+
+        int minute = calendar.get(Calendar.MINUTE);
+        int previousHour = is24Hour ? (hour + 23) % 24 : (hour == 1 ? 12 : hour - 1);
+
+        startMorphs(style,
+                String.format(Locale.US, "%02d", toHours ? previousHour : hour),
+                String.format(Locale.US, "%02d", hour),
+                String.format(Locale.US, "%02d", (minute + 59) % 60),
+                String.format(Locale.US, "%02d", minute),
+                toHours, is24Hour);
+        invalidate();
+    }
+
+    private void startMorphs(SecondsStyle style, String oldHour, String newHour, String oldMinute,
+                             String newMinute, boolean hourChanged, boolean is24Hour) {
+        long now = SystemClock.uptimeMillis();
+
+        MorphScene minutes = new MorphScene();
+        minutes.source.set(is24Hour ? pillBackgroundRect : secondsRect);
+        minutes.digitColor = minutePaint.getColor();
+        minutes.matterColor = pillFgPaint.getColor();
+        minutePaint.getTextPath(oldMinute, 0, 2, minuteDrawX, minuteDrawY, minutes.oldDigits);
+        minutePaint.getTextPath(newMinute, 0, 2, minuteDrawX, minuteDrawY, minutes.newDigits);
+
+        long minuteStart = now;
+        if (hourChanged) {
+            // The old minutes flow into the hours first; the new minute fills in a moment later
+            MorphScene hours = new MorphScene();
+            hours.sourceDigits.set(minutes.oldDigits);
+            hours.digitColor = hourPaint.getColor();
+            hours.matterColor = pillFgPaint.getColor();
+            hourPaint.getTextPath(oldHour, 0, 2, hourDrawX, hourDrawY, hours.oldDigits);
+            hourPaint.getTextPath(newHour, 0, 2, hourDrawX, hourDrawY, hours.newDigits);
+
+            hourMorph = ClockMorph.toHours(style, hours, now);
+            minuteStart = now + HOUR_TO_MINUTE_MILLIS;
+        }
+
+        minuteMorph = ClockMorph.toMinutes(style, minutes, minuteStart, !hourChanged);
+
+        // The hourglass shows its own turn over; the other styles fade from full as they empty
+        ghostRenderer = style == SecondsStyle.HOURGLASS ? null : style.createRenderer();
+    }
+
+    private void drawGhost(Canvas canvas, RectF bounds, float cornerRadius, long now) {
+        if (ghostRenderer == null || minuteMorph == null) {
+            ghostRenderer = null;
+            return;
+        }
+
+        float time = Math.max(0f, Math.min(1f, minuteMorph.time(now) / GHOST_FADE));
+        float left = 1f - time * time * (3f - 2f * time);
+        if (left <= 0f) {
+            ghostRenderer = null;
+            return;
+        }
+
+        ghostFrame.getBounds().set(bounds);
+        ghostFrame.setCornerRadius(cornerRadius);
+        ghostFrame.setProgress(GHOST_PROGRESS);
+        ghostFrame.setGravityAngle(gravityAngle);
+        ghostFrame.setShakeX(shakeX);
+        ghostFrame.setShakeY(shakeY);
+        ghostFrame.setUptimeMillis(now);
+        ghostFrame.setBackground(pillBgPaint);
+        ghostFrame.setForeground(pillFgPaint);
+
+        canvas.saveLayerAlpha(bounds, Math.round(255 * left));
+        ghostRenderer.draw(canvas, ghostFrame);
+        canvas.restore();
+    }
+
     private void drawSeconds(Canvas canvas, RectF bounds, float cornerRadius, float progress) {
-        SecondsStyle style = SecondsStyle.from(
-                preferences.getString(SecondsStyle.PREFERENCE, null));
+        SecondsStyle style = secondsStyleSetting();
         if (style != secondsStyle) {
             secondsStyle = style;
             secondsRenderer = style.createRenderer();
@@ -934,5 +1056,6 @@ public class StylizedClockView extends View implements SensorEventListener {
         secondsFrame.setForeground(pillFgPaint);
 
         secondsRenderer.draw(canvas, secondsFrame);
+        drawGhost(canvas, bounds, cornerRadius, secondsFrame.getUptimeMillis());
     }
 }

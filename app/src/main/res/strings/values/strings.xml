@@ -77,6 +77,9 @@
     <string name="clock">Clock</string>
     <string name="background">Background</string>
     <string name="clock_settings">Clock settings</string>
+    <string name="morph_demo">Animation demo</string>
+    <string name="morph_to_minute">Seconds → minute</string>
+    <string name="morph_to_hour">Minutes → hour</string>
     <string name="pinned_category_settings">Block settings</string>
     <string name="clock_seconds">Seconds</string>
     <string name="clock_include_date">Include the date</string>
