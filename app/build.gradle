@@ -36,8 +36,8 @@ android {
         applicationId 'com.clyse.halo'
         minSdkVersion 29
         targetSdkVersion 36
-        versionCode 99
-        versionName '3.1'
+        versionCode 100
+        versionName '0.1.0'
     }
 
     signingConfigs {
