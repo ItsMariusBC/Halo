@@ -66,13 +66,13 @@ public class StylizedClockView extends View implements SensorEventListener {
     public static final int TARGET_DATE = -2;
     public static final int TARGET_WEATHER = -3;
 
-    private static final float MIN_SCALING_RATIO_THRESHOLD = 0.2f;
     private static final float TEST_HOUR_SIZE = 100f;
     private static final float BASE_GAP = 5f;
 
     // The date under the time, written as in the Glance: its size and the gap above it
     // follow the size of the hours
     private static final float DATE_SIZE = 0.12f;
+    private static final float DATE_MAX_SP = 16f;
     private static final float DATE_GAP = 6f;
     private static final float DATE_LETTER_SPACING = -0.03f;
     private static final float CHIP_PADDING_X = 0.5f;
@@ -390,8 +390,8 @@ public class StylizedClockView extends View implements SensorEventListener {
         float testMinuteSize;
         float minWidth;
 
-        float totalMaxWidth;
-        float totalMaxHeight;
+        float digitsWidth;
+        float digitsHeight;
 
         if (isWideMode) {
             minutePaint.setFontVariationSettings("'VTCL' 0");
@@ -415,8 +415,8 @@ public class StylizedClockView extends View implements SensorEventListener {
 
             containerWidth = containerHeight * 2.3f;
 
-            totalMaxWidth = hourWidth + minWidth + containerWidth + (BASE_GAP * 6);
-            totalMaxHeight = Math.max(hourHeight, stackedContainersHeight) + (BASE_GAP * 4);
+            digitsWidth = hourWidth + minWidth + containerWidth + (BASE_GAP * 2);
+            digitsHeight = Math.max(hourHeight, stackedContainersHeight);
         } else {
             float amPmPaddingY = testAmPmSize * 0.2f;
             containerHeight = amBounds.height() + amPmPaddingY * 2;
@@ -449,179 +449,122 @@ public class StylizedClockView extends View implements SensorEventListener {
             minWidth = minutePaint.measureText("00");
             containerWidth = minWidth;
 
-            totalMaxWidth = hourWidth + BASE_GAP + minWidth + (BASE_GAP * 4);
-            totalMaxHeight = hourHeight + (BASE_GAP * 4);
+            digitsWidth = hourWidth + BASE_GAP + minWidth;
+            digitsHeight = hourHeight;
         }
 
         // The date sits under the time, aligned with the hours
         boolean includeDate = preferences.getBoolean(INCLUDE_DATE_KEY, false);
-        float dateBlock = 0;
+        float linesBlock = 0;
+        float datesWidth = 0;
 
         if (includeDate) {
             updateDateTexts();
             setDateSize(TEST_HOUR_SIZE * DATE_SIZE, 1f);
 
-            dateBlock = DATE_GAP + chipHeight();
-            totalMaxWidth = Math.max(totalMaxWidth, dateWidth() + (BASE_GAP * 4));
-            totalMaxHeight += dateBlock;
+            linesBlock = DATE_GAP + chipHeight();
+            datesWidth = dateWidth();
         }
 
         // The weather takes a column on the right of the time
         boolean showWeather = weatherIcon != null || weatherText != null;
         float weatherIconSize = hourHeight * WEATHER_ICON;
+        float weatherColumn = 0;
 
         if (showWeather) {
             weatherPaint.setTextSize(TEST_HOUR_SIZE * WEATHER_TEXT);
             weatherPaint.setTextScaleX(1f);
 
-            totalMaxWidth += BASE_GAP * 2 + weatherColumnWidth(weatherIconSize);
+            weatherColumn = BASE_GAP * 2 + weatherColumnWidth(weatherIconSize);
         }
 
         // The events, one line each, under the date
         if (!events.isEmpty()) {
             setEventSize(TEST_HOUR_SIZE * EVENT_SIZE, 1f);
 
-            float eventsBlock = events.size() * (EVENT_GAP + eventLineHeight());
-            dateBlock += eventsBlock;
-            totalMaxHeight += eventsBlock;
+            linesBlock += events.size() * (EVENT_GAP + eventLineHeight());
         }
 
-        float scaleX = viewWidth / totalMaxWidth;
-        float scaleY = viewHeight / totalMaxHeight;
-        float ratioXtoY = scaleX / scaleY;
-        float layoutScale;
-        float contentRight;
+        float padding = BASE_GAP * 2f;
+        float sharedScale = Math.min(
+                viewWidth / (Math.max(digitsWidth + weatherColumn, datesWidth) + padding * 2),
+                viewHeight / (digitsHeight + linesBlock + padding * 2));
 
-        // There are instances where micro gaps occur (i.e. the actual clock face
-        // takes just a bit less space than the fully available space on an axis).
-        // When that happens, a small scale factor can be applied to align the content
-        // to the bounds.
-        int backgroundAlpha = preferences.getInt(BACKGROUND_ALPHA_KEY, 0);
-        if (Math.abs(ratioXtoY - 1f) > MIN_SCALING_RATIO_THRESHOLD || backgroundAlpha == 0) {
-            float scale = Math.min(viewWidth / totalMaxWidth, viewHeight / totalMaxHeight);
-            layoutScale = scale;
+        // The date, the events and the weather stop growing at a readable size,
+        // and the time takes all the room they leave
+        float layoutScale = Math.min(sharedScale,
+                Measurements.spToPx(DATE_MAX_SP) / (TEST_HOUR_SIZE * DATE_SIZE));
+        float finalPadding = padding * layoutScale;
+        float scale = Math.min(
+                (viewWidth - finalPadding * 2 - weatherColumn * layoutScale) / digitsWidth,
+                (viewHeight - finalPadding * 2 - linesBlock * layoutScale) / digitsHeight);
 
-            hourPaint.setTextSize(TEST_HOUR_SIZE * scale);
-            minutePaint.setTextSize(testMinuteSize * scale);
-            amPmPaint.setTextSize(testAmPmSize * scale);
+        hourPaint.setTextSize(TEST_HOUR_SIZE * scale);
+        minutePaint.setTextSize(testMinuteSize * scale);
+        amPmPaint.setTextSize(testAmPmSize * scale);
 
-            float finalGap = BASE_GAP * scale;
-            float finalPadding = BASE_GAP * 2f * scale;
-            float finalContainerWidth = containerWidth * scale;
-            float finalContainerHeight = containerHeight * scale;
-            containerRadius = finalContainerHeight / 2f;
+        float finalGap = BASE_GAP * scale;
+        float finalContainerWidth = containerWidth * scale;
+        float finalContainerHeight = containerHeight * scale;
+        containerRadius = finalContainerHeight / 2f;
 
-            hourPaint.getTextBounds("00", 0, 2, hourBounds);
-            minutePaint.getTextBounds("00", 0, 2, minBounds);
-            amPmPaint.getTextBounds("AM", 0, 2, amBounds);
+        hourPaint.getTextBounds("00", 0, 2, hourBounds);
+        minutePaint.getTextBounds("00", 0, 2, minBounds);
+        amPmPaint.getTextBounds("AM", 0, 2, amBounds);
 
-            float finalContentWidth = totalMaxWidth * scale - (finalPadding * 2);
-            float finalContentHeight = totalMaxHeight * scale - (finalPadding * 2);
+        float finalContentWidth = Math.max(digitsWidth * scale + weatherColumn * layoutScale,
+                datesWidth * layoutScale);
+        float finalContentHeight = digitsHeight * scale + linesBlock * layoutScale;
 
-            float startX = (viewWidth - finalContentWidth) / 2f;
-            float startY = (viewHeight - finalContentHeight) / 2f;
+        float startX = (viewWidth - finalContentWidth) / 2f;
+        float startY = (viewHeight - finalContentHeight) / 2f;
 
+        // A visible background fills the block, an invisible one only frames the clock
+        if (preferences.getInt(BACKGROUND_ALPHA_KEY, 0) > 0) {
+            contentRect.set(0, 0, viewWidth, viewHeight);
+        } else {
             contentRect.set(
                     startX - finalPadding,
                     startY - finalPadding,
                     startX + finalContentWidth + finalPadding,
                     startY + finalContentHeight + finalPadding
             );
+        }
 
-            hourDrawX = startX;
-            hourDrawY = startY - hourBounds.top;
-            contentRight = startX + finalContentWidth;
+        hourDrawX = startX;
+        hourDrawY = startY - hourBounds.top;
+        float contentRight = startX + finalContentWidth;
 
-            float rightColX = hourDrawX + hourPaint.measureText("00") + finalGap;
+        float rightColX = hourDrawX + hourPaint.measureText("00") + finalGap;
 
-            minuteDrawX = rightColX;
-            minuteDrawY = startY - minBounds.top;
+        minuteDrawX = rightColX;
+        minuteDrawY = startY - minBounds.top;
 
-            if (isWideMode) {
-                float amPmX = minuteDrawX + minutePaint.measureText("00") + finalGap;
-                float stackTop = startY + (finalContentHeight - dateBlock * scale
-                        - (finalContainerHeight * 2)) / 2f;
+        if (isWideMode) {
+            float amPmX = minuteDrawX + minutePaint.measureText("00") + finalGap;
+            float stackTop = startY + (digitsHeight * scale - (finalContainerHeight * 2)) / 2f;
 
-                amContainerRect.set(amPmX, stackTop, amPmX + finalContainerWidth,
-                        stackTop + finalContainerHeight);
-                pmContainerRect.set(amPmX, amContainerRect.bottom, amPmX + finalContainerWidth,
-                        amContainerRect.bottom + finalContainerHeight);
-            } else {
-                float stackBottom = startY + hourBounds.height();
-                float amPmTop = stackBottom - (finalContainerHeight * 2);
-
-                amContainerRect.set(rightColX, amPmTop, rightColX + finalContainerWidth,
-                        amPmTop + finalContainerHeight);
-                pmContainerRect.set(rightColX, amContainerRect.bottom, rightColX
-                        + finalContainerWidth, amContainerRect.bottom + finalContainerHeight);
-            }
-
+            amContainerRect.set(amPmX, stackTop, amPmX + finalContainerWidth,
+                    stackTop + finalContainerHeight);
+            pmContainerRect.set(amPmX, amContainerRect.bottom, amPmX + finalContainerWidth,
+                    amContainerRect.bottom + finalContainerHeight);
         } else {
-            layoutScale = scaleY;
+            float stackBottom = startY + hourBounds.height();
+            float amPmTop = stackBottom - (finalContainerHeight * 2);
 
-            hourPaint.setTextSize(TEST_HOUR_SIZE * scaleY);
-            hourPaint.setTextScaleX(ratioXtoY);
-
-            minutePaint.setTextSize(testMinuteSize * scaleY);
-            minutePaint.setTextScaleX(ratioXtoY);
-
-            amPmPaint.setTextSize(testAmPmSize * scaleY);
-            amPmPaint.setTextScaleX(ratioXtoY);
-
-            float finalGapX = BASE_GAP * scaleX;
-            float finalPaddingX = BASE_GAP * 2f * scaleX;
-            float finalPaddingY = BASE_GAP * 2f * scaleY;
-
-            float finalContainerWidth = containerWidth * scaleX;
-            float finalContainerHeight = containerHeight * scaleY;
-            containerRadius = Math.min(finalContainerWidth, finalContainerHeight) / 2f;
-
-            hourPaint.getTextBounds("00", 0, 2, hourBounds);
-            minutePaint.getTextBounds("00", 0, 2, minBounds);
-            amPmPaint.getTextBounds("AM", 0, 2, amBounds);
-
-            float scaledHourWidth = hourPaint.measureText("00");
-            float scaledMinWidth = minutePaint.measureText("00");
-
-            contentRect.set(0, 0, viewWidth, viewHeight);
-
-            hourDrawX = finalPaddingX;
-            hourDrawY = finalPaddingY - hourBounds.top;
-            contentRight = viewWidth - finalPaddingX;
-
-            float rightColX = hourDrawX + scaledHourWidth + finalGapX;
-
-            minuteDrawX = rightColX;
-            minuteDrawY = finalPaddingY - minBounds.top;
-
-            if (isWideMode) {
-                float amPmX = minuteDrawX + scaledMinWidth + finalGapX;
-                float stackTop = finalPaddingY + (totalMaxHeight * scaleY - (finalPaddingY * 2)
-                        - dateBlock * scaleY - (finalContainerHeight * 2)) / 2f;
-
-                amContainerRect.set(amPmX, stackTop, amPmX + finalContainerWidth,
-                        stackTop + finalContainerHeight);
-                pmContainerRect.set(amPmX, amContainerRect.bottom, amPmX + finalContainerWidth,
-                        amContainerRect.bottom + finalContainerHeight);
-            } else {
-                float stackBottom = finalPaddingY + hourBounds.height();
-                float amPmTop = stackBottom - (finalContainerHeight * 2);
-
-                amContainerRect.set(rightColX, amPmTop, rightColX + finalContainerWidth,
-                        amPmTop + finalContainerHeight);
-                pmContainerRect.set(rightColX, amContainerRect.bottom, rightColX
-                        + finalContainerWidth, amContainerRect.bottom + finalContainerHeight);
-            }
+            amContainerRect.set(rightColX, amPmTop, rightColX + finalContainerWidth,
+                    amPmTop + finalContainerHeight);
+            pmContainerRect.set(rightColX, amContainerRect.bottom, rightColX
+                    + finalContainerWidth, amContainerRect.bottom + finalContainerHeight);
         }
 
         float digitsTop = hourDrawY + hourBounds.top;
         float digitsBottom = hourDrawY + hourBounds.bottom;
-        float textScaleX = hourPaint.getTextScaleX();
 
         weatherRect.setEmpty();
         if (showWeather) {
             weatherPaint.setTextSize(TEST_HOUR_SIZE * WEATHER_TEXT * layoutScale);
-            weatherPaint.setTextScaleX(textScaleX);
+            weatherPaint.setTextScaleX(1f);
             layoutWeather(contentRight, (digitsTop + digitsBottom) / 2f,
                     weatherIconSize * layoutScale, WEATHER_GAP * layoutScale);
         }
@@ -631,14 +574,14 @@ public class StylizedClockView extends View implements SensorEventListener {
         chipRect.setEmpty();
         dateRect.setEmpty();
         if (includeDate) {
-            setDateSize(TEST_HOUR_SIZE * DATE_SIZE * layoutScale, textScaleX);
+            setDateSize(TEST_HOUR_SIZE * DATE_SIZE * layoutScale, 1f);
             layoutDate(hourDrawX, digitsBottom + DATE_GAP * layoutScale);
 
             dateRect.set(hourDrawX, chipRect.top, chipRect.right, chipRect.bottom);
             linesTop = chipRect.bottom;
         }
 
-        layoutEvents(hourDrawX, contentRight, linesTop, layoutScale, textScaleX);
+        layoutEvents(hourDrawX, contentRight, linesTop, layoutScale, 1f);
 
         outlinePaint.setStrokeWidth(Measurements.dpToPx(1.5f));
 
