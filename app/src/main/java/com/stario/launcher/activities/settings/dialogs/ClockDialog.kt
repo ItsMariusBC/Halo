@@ -101,6 +101,10 @@ class ClockDialog(activity: ThemedActivity) : ActionDialog(activity) {
                         )
                     }
 
+                    var includeDate by remember {
+                        mutableStateOf(preferences.getBoolean(StylizedClockView.INCLUDE_DATE_KEY, false))
+                    }
+
                     ClockSettings(
                         style = style,
                         onStyle = {
@@ -115,6 +119,11 @@ class ClockDialog(activity: ThemedActivity) : ActionDialog(activity) {
                         onImperial = {
                             imperial = it
                             preferences.edit { putBoolean(StylizedClockView.IMPERIAL_KEY, it) }
+                        },
+                        includeDate = includeDate,
+                        onIncludeDate = {
+                            includeDate = it
+                            preferences.edit { putBoolean(StylizedClockView.INCLUDE_DATE_KEY, it) }
                         }
                     )
                 }
@@ -128,13 +137,16 @@ class ClockDialog(activity: ThemedActivity) : ActionDialog(activity) {
 }
 
 @Composable
+@Suppress("LongParameterList")
 private fun ClockSettings(
     style: SecondsStyle,
     onStyle: (SecondsStyle) -> Unit,
     backgroundAlpha: Int,
     onBackgroundAlpha: (Int) -> Unit,
     imperial: Boolean,
-    onImperial: (Boolean) -> Unit
+    onImperial: (Boolean) -> Unit,
+    includeDate: Boolean,
+    onIncludeDate: (Boolean) -> Unit
 ) {
     Column(
         Modifier
@@ -150,6 +162,7 @@ private fun ClockSettings(
             OpacityRow(backgroundAlpha, onBackgroundAlpha)
 
             SwitchRow(R.drawable.ic_ruler, stringResource(R.string.imperial_units), imperial, onImperial)
+            SwitchRow(R.drawable.ic_label, stringResource(R.string.clock_include_date), includeDate, onIncludeDate)
         }
     }
 }

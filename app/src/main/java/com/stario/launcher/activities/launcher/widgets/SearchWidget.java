@@ -28,6 +28,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.LinearInterpolator;
 
+import androidx.annotation.NonNull;
 import androidx.core.content.res.ResourcesCompat;
 import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 
@@ -53,6 +54,9 @@ public class SearchWidget {
     private static final String SEARCH_TAG = "SearchWidget";
     private static final int FRAME_GAP_DP = 4;
 
+    // Height that leaves the magnifier at its usual size once the shape behind it is gone
+    private static final int FITTED_HEIGHT_DP = 62;
+
     // How far the lobes of the button reach, as a share of half its view
     private static final float BUTTON_REACH = 1.08f;
 
@@ -64,6 +68,7 @@ public class SearchWidget {
     private DynamicGridLayout.ItemLayoutData layoutData;
     private DraggableGridItem gridItem;
     private View background;
+    private float backgroundOpacity;
     private boolean isAttached;
 
     /**
@@ -94,6 +99,33 @@ public class SearchWidget {
                 .inflate(R.layout.home_search, gridItem, false);
 
         background = root.findViewById(R.id.background);
+        View icon = root.findViewById(R.id.icon);
+
+        // See-through, the button shrinks to its magnifier, and so does its place
+        gridItem.setFit(new DraggableGridItem.Fit() {
+            @Override
+            public int fittedHeight(int width) {
+                if (backgroundOpacity > 0) {
+                    return 0;
+                }
+
+                return Measurements.dpToPx(FITTED_HEIGHT_DP)
+                        + gridItem.getPaddingTop() + gridItem.getPaddingBottom();
+            }
+
+            @Override
+            public boolean contentBounds(@NonNull Rect bounds) {
+                if (backgroundOpacity > 0 || icon.getWidth() == 0) {
+                    return false;
+                }
+
+                bounds.set(0, 0, icon.getWidth(), icon.getHeight());
+                gridItem.offsetDescendantRectToMyCoords(icon, bounds);
+
+                return true;
+            }
+        });
+
         setBackgroundOpacity(BlockBackgrounds.get(activity, Block.SEARCH));
         LayoutSizeObserver.attach(background, LayoutSizeObserver.WIDTH | LayoutSizeObserver.HEIGHT,
                 new LayoutSizeObserver.OnChange() {
@@ -175,9 +207,13 @@ public class SearchWidget {
 
     // The magnifier stays as it is
     private void setBackgroundOpacity(float opacity) {
+        backgroundOpacity = opacity;
+
         if (background.getBackground() != null) {
             background.getBackground().mutate().setAlpha(Math.round(opacity * 255));
         }
+
+        gridItem.requestFit();
     }
 
     private void updateContainerState(DynamicGridLayout container, boolean shouldBeVisible) {

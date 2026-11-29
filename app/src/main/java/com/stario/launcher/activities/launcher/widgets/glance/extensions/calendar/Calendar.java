@@ -31,9 +31,8 @@ import com.stario.launcher.R;
 import com.stario.launcher.activities.launcher.widgets.glance.GlanceViewExtension;
 import com.stario.launcher.preferences.Vibrations;
 import com.stario.launcher.themes.ThemedActivity;
-import com.stario.launcher.utils.Casing;
+import com.stario.launcher.utils.DateLabels;
 
-import java.text.SimpleDateFormat;
 import java.util.Locale;
 
 public final class Calendar implements GlanceViewExtension {
@@ -77,17 +76,8 @@ public final class Calendar implements GlanceViewExtension {
             long time = android.icu.util.Calendar.getInstance().getTime().getTime();
             Locale locale = month.getTextLocale();
 
-            month.post(() -> month.setText(
-                            Casing.toTitleCase(
-                                    new SimpleDateFormat("EEEE, ",
-                                            locale).format(time))
-                    )
-            );
-            date.post(() -> date.setText(
-                    Casing.toTitleCase(
-                            new SimpleDateFormat("MMM\u00A0d",
-                                    locale).format(time))
-            ));
+            month.post(() -> month.setText(DateLabels.weekday(time, locale)));
+            date.post(() -> date.setText(DateLabels.day(time, locale)));
         }
     }
 

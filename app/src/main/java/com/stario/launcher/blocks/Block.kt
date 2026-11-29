@@ -22,6 +22,7 @@ import androidx.annotation.StringRes
 import com.stario.launcher.R
 import com.stario.launcher.activities.launcher.widgets.ClockWidget
 import com.stario.launcher.activities.launcher.widgets.SearchWidget
+import com.stario.launcher.activities.launcher.widgets.glance.Glance
 
 /**
  * The blocks the home screen is made of, and the ones that are planned.
@@ -44,7 +45,7 @@ enum class Block(
 ) {
     CLOCK(R.string.clock, R.drawable.ic_watch, ClockWidget.CLOCK_WIDGET_KEY),
     SEARCH(R.string.search, R.drawable.ic_search, SearchWidget.SEARCH_WIDGET_KEY),
-    GLANCE(R.string.block_glance, R.drawable.ic_home),
+    GLANCE(R.string.block_glance, R.drawable.ic_home, Glance.GLANCE_WIDGET_KEY),
     PINNED_CATEGORY(R.string.pinned_category, R.drawable.ic_pin),
 
     /** Android widgets sharing one place: a swipe to the side shows the next one. */

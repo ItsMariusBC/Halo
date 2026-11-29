@@ -21,11 +21,14 @@ import android.animation.LayoutTransition;
 import android.animation.ObjectAnimator;
 import android.annotation.SuppressLint;
 import android.app.Dialog;
+import android.content.SharedPreferences;
 import android.content.res.Resources;
 import android.graphics.Path;
+import android.graphics.Rect;
 import android.view.View;
 import android.widget.LinearLayout;
 
+import androidx.annotation.NonNull;
 import androidx.core.content.res.ResourcesCompat;
 import androidx.fragment.app.FragmentActivity;
 
@@ -38,23 +41,35 @@ import com.stario.launcher.themes.ThemedActivity;
 import com.stario.launcher.ui.Measurements;
 import com.stario.launcher.ui.common.frame.FramedMenu;
 import com.stario.launcher.ui.common.glance.GlanceConstraintLayout;
+import com.stario.launcher.ui.common.grid.ContentBounds;
 import com.stario.launcher.ui.common.grid.DraggableGridItem;
 import com.stario.launcher.ui.common.grid.DynamicGridLayout;
 import com.stario.launcher.ui.popup.PopupMenu;
+import com.stario.launcher.ui.utils.UiUtils;
 import com.stario.launcher.ui.utils.animation.Animation;
 
 import java.util.ArrayList;
 
 public class Glance {
+    public static final String GLANCE_WIDGET_KEY = "com.stario.HOMESCREEN_GLANCE_VISIBLE";
+
     private static final String GLANCE_TAG = "GridGlance";
     private static final int FRAME_GAP_DP = 3;
 
     private final ArrayList<GlanceExtension> extensions;
     private final ThemedActivity activity;
+    private final SharedPreferences settings;
     private final Runnable rearrange;
 
     private LinearLayout extensionContainer;
     private GlanceConstraintLayout root;
+    private DraggableGridItem gridItem;
+    private DynamicGridLayout.ItemLayoutData layoutData;
+    private SharedPreferences.OnSharedPreferenceChangeListener listener;
+    private boolean isAttached;
+    private float backgroundOpacity;
+    private int roomy;
+    private int roomyHeight;
     private FramedMenu menu;
 
     /**
@@ -62,6 +77,7 @@ public class Glance {
      */
     public Glance(ThemedActivity activity, Runnable rearrange) {
         this.activity = activity;
+        this.settings = activity.getApplicationContext().getSettings();
         this.rearrange = rearrange;
         this.extensions = new ArrayList<>();
     }
@@ -88,7 +104,39 @@ public class Glance {
         transition.setAnimator(LayoutTransition.CHANGING, changeIn);
 
         gridItem.addView(root);
-        root.setBackgroundOpacity(BlockBackgrounds.get(activity, Block.GLANCE));
+
+        roomy = root.getPaddingTop();
+        roomyHeight = extensionContainer.getMinimumHeight();
+        this.gridItem = gridItem;
+
+        // See-through, the Glance shrinks to its content, and so does its place
+        gridItem.setFit(new DraggableGridItem.Fit() {
+            @Override
+            public int fittedHeight(int width) {
+                if (backgroundOpacity > 0) {
+                    return 0;
+                }
+
+                root.measure(View.MeasureSpec.makeMeasureSpec(width - gridItem.getPaddingLeft()
+                                - gridItem.getPaddingRight(), View.MeasureSpec.EXACTLY),
+                        View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+
+                return root.getMeasuredHeight() + gridItem.getPaddingTop() + gridItem.getPaddingBottom();
+            }
+
+            @Override
+            public boolean contentBounds(@NonNull Rect bounds) {
+                if (backgroundOpacity > 0) {
+                    return false;
+                }
+
+                ContentBounds.of(root, gridItem, bounds);
+
+                return !bounds.isEmpty();
+            }
+        });
+
+        setBackgroundOpacity(BlockBackgrounds.get(activity, Block.GLANCE));
 
         // Drawn on the grid item, which leaves room around the pill
         menu = new FramedMenu(activity, gridItem, (path, side) -> {
@@ -108,7 +156,34 @@ public class Glance {
         defaultLayoutData.maxColSpan = 4;
         defaultLayoutData.maxRowSpan = 1;
 
-        container.addItem(gridItem, defaultLayoutData);
+        layoutData = defaultLayoutData;
+
+        listener = (sharedPreferences, key) -> {
+            if (GLANCE_WIDGET_KEY.equals(key)) {
+                updateContainerState(container, sharedPreferences.getBoolean(GLANCE_WIDGET_KEY, true));
+            }
+        };
+        settings.registerOnSharedPreferenceChangeListener(listener);
+
+        updateContainerState(container, settings.getBoolean(GLANCE_WIDGET_KEY, true));
+    }
+
+    private void updateContainerState(DynamicGridLayout container, boolean shouldBeVisible) {
+        UiUtils.post(() -> {
+            if (shouldBeVisible && !isAttached) {
+                container.addItem(gridItem, layoutData);
+                isAttached = true;
+            } else if (!shouldBeVisible && isAttached) {
+                container.removeItem(gridItem);
+                isAttached = false;
+            }
+        });
+    }
+
+    public void detach() {
+        if (listener != null) {
+            settings.unregisterOnSharedPreferenceChangeListener(listener);
+        }
     }
 
     public void attachViewExtension(GlanceViewExtension extension,
@@ -167,6 +242,18 @@ public class Glance {
         extensions.add(extension);
     }
 
+    private void setBackgroundOpacity(float opacity) {
+        backgroundOpacity = opacity;
+        root.setBackgroundOpacity(opacity);
+
+        // Without a card, the room around the content is no longer needed
+        int padding = opacity > 0 ? roomy : 0;
+        root.setPadding(root.getPaddingLeft(), padding, root.getPaddingRight(), padding);
+        extensionContainer.setMinimumHeight(opacity > 0 ? roomyHeight : 0);
+
+        gridItem.requestFit();
+    }
+
     private PopupMenu createMenu() {
         PopupMenu menu = new PopupMenu(activity);
         Resources resources = activity.getResources();
@@ -178,7 +265,11 @@ public class Glance {
         menu.add(new PopupMenu.Item(resources.getString(R.string.background),
                 ResourcesCompat.getDrawable(resources, R.drawable.ic_opacity, activity.getTheme()),
                 view -> new BackgroundDialog(activity, Block.GLANCE,
-                        root::setBackgroundOpacity).show()));
+                        this::setBackgroundOpacity).show()));
+
+        menu.add(new PopupMenu.Item(resources.getString(R.string.remove_block),
+                ResourcesCompat.getDrawable(resources, R.drawable.ic_delete, activity.getTheme()),
+                view -> settings.edit().putBoolean(GLANCE_WIDGET_KEY, false).apply()));
 
         menu.add(new PopupMenu.Item(resources.getString(R.string.rearrange),
                 ResourcesCompat.getDrawable(resources, R.drawable.ic_move, activity.getTheme()),

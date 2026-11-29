@@ -96,6 +96,57 @@ public class GridTemplateManager {
         return layout;
     }
 
+    /**
+     * Layout of a grid whose rows are split into {@code steps}. Until one is saved, it is the
+     * layout of the grid of whole rows, stretched to the finer rows.
+     *
+     * @param rows number of whole rows
+     */
+    public Map<String, DynamicGridLayout.ItemLayoutData> getFineLayout(int cols, int rows, int steps) {
+        String savedJson = prefs.getString(fineKey(cols, rows, steps), null);
+
+        if (savedJson != null) {
+            Type type = new TypeToken<Map<String,
+                    DynamicGridLayout.ItemLayoutData>>() {
+            }.getType();
+
+            Map<String, DynamicGridLayout.ItemLayoutData> savedMap =
+                    Utils.getGsonInstance().fromJson(savedJson, type);
+
+            if (savedMap != null) {
+                return savedMap;
+            }
+        }
+
+        return scaleRows(getLayoutForSize(cols, rows), steps);
+    }
+
+    public void saveFineLayout(int cols, int rows, int steps,
+                               Map<String, DynamicGridLayout.ItemLayoutData> map) {
+        prefs.edit().putString(fineKey(cols, rows, steps),
+                Utils.getGsonInstance().toJson(map)).apply();
+    }
+
+    // Apart from the keys of whole rows, which a fine grid of another size could match
+    private static String fineKey(int cols, int rows, int steps) {
+        return "state_" + cols + "x" + rows + "_steps" + steps;
+    }
+
+    /**
+     * The same layout on rows split into {@code steps}: every position and size along the
+     * rows is multiplied, the columns stay as they are.
+     */
+    static Map<String, DynamicGridLayout.ItemLayoutData> scaleRows(
+            Map<String, DynamicGridLayout.ItemLayoutData> layout, int steps) {
+        Map<String, DynamicGridLayout.ItemLayoutData> scaled = new HashMap<>();
+
+        for (Map.Entry<String, DynamicGridLayout.ItemLayoutData> entry : layout.entrySet()) {
+            scaled.put(entry.getKey(), DynamicGridLayout.ItemLayoutData.scaledRows(entry.getValue(), steps));
+        }
+
+        return scaled;
+    }
+
     public void saveUserLayout(int cols, int rows, Map<String, DynamicGridLayout.ItemLayoutData> map) {
         prefs.edit().putString("state_" + cols + "x" + rows,
                 Utils.getGsonInstance().toJson(map)).apply();

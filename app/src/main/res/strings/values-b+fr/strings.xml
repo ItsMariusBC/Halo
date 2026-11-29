@@ -54,6 +54,7 @@
     <string name="background">Arrière-plan</string>
     <string name="clock_settings">Paramètres de l\'horloge</string>
     <string name="clock_seconds">Secondes</string>
+    <string name="clock_include_date">Inclure la date</string>
     <string name="clock_style_liquid">Liquide</string>
     <string name="clock_style_wave">Vague</string>
     <string name="clock_style_hourglass">Sablier</string>

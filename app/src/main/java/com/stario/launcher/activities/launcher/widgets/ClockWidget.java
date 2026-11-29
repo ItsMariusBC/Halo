@@ -21,14 +21,17 @@ import android.app.ActivityOptions;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Resources;
+import android.graphics.Rect;
 import android.graphics.RectF;
 import android.provider.AlarmClock;
 import android.view.View;
 
+import androidx.annotation.NonNull;
 import androidx.core.content.res.ResourcesCompat;
 
 import com.stario.launcher.R;
 import com.stario.launcher.activities.settings.dialogs.ClockDialog;
+import com.stario.launcher.preferences.Entry;
 import com.stario.launcher.preferences.Vibrations;
 import com.stario.launcher.themes.ThemedActivity;
 import com.stario.launcher.ui.common.StylizedClockView;
@@ -45,10 +48,12 @@ public class ClockWidget {
     private static final String CLOCK_TAG = "StylizedClockGlance";
 
     private final SharedPreferences preferences;
+    private final SharedPreferences clockPreferences;
     private final ThemedActivity activity;
     private final Runnable rearrange;
 
     private SharedPreferences.OnSharedPreferenceChangeListener listener;
+    private SharedPreferences.OnSharedPreferenceChangeListener clockListener;
     private DynamicGridLayout.ItemLayoutData layoutData;
     private DraggableGridItem gridItem;
     private boolean isAttached;
@@ -62,6 +67,7 @@ public class ClockWidget {
         this.rearrange = rearrange;
 
         this.preferences = activity.getApplicationContext().getSettings();
+        this.clockPreferences = activity.getApplicationContext().getSharedPreferences(Entry.CLOCK);
     }
 
     public void attach(DynamicGridLayout container) {
@@ -111,6 +117,38 @@ public class ClockWidget {
         };
         preferences.registerOnSharedPreferenceChangeListener(listener);
 
+        // Without a background, the clock shrinks to its digits, and so does its place
+        gridItem.setFit(new DraggableGridItem.Fit() {
+            @Override
+            public int fittedHeight(int width) {
+                int fitted = root.fittedHeight(width - gridItem.getPaddingLeft() - gridItem.getPaddingRight());
+
+                return fitted > 0 ? fitted + gridItem.getPaddingTop() + gridItem.getPaddingBottom() : 0;
+            }
+
+            @Override
+            public boolean contentBounds(@NonNull Rect bounds) {
+                if (clockPreferences.getInt(StylizedClockView.BACKGROUND_ALPHA_KEY, 0) > 0) {
+                    return false;
+                }
+
+                RectF content = root.getDigitsBounds();
+                bounds.set(Math.round(content.left) + root.getLeft(), Math.round(content.top) + root.getTop(),
+                        Math.round(content.right) + root.getLeft(), Math.round(content.bottom) + root.getTop());
+
+                return !bounds.isEmpty();
+            }
+        });
+
+        clockListener = (sharedPreferences, key) -> {
+            if (StylizedClockView.BACKGROUND_ALPHA_KEY.equals(key)
+                    || StylizedClockView.INCLUDE_DATE_KEY.equals(key)) {
+                root.relayout();
+                gridItem.requestFit();
+            }
+        };
+        clockPreferences.registerOnSharedPreferenceChangeListener(clockListener);
+
         updateContainerState(container, preferences.getBoolean(CLOCK_WIDGET_KEY, true));
     }
 
@@ -144,6 +182,10 @@ public class ClockWidget {
     public void detach() {
         if (listener != null) {
             preferences.unregisterOnSharedPreferenceChangeListener(listener);
+        }
+
+        if (clockListener != null) {
+            clockPreferences.unregisterOnSharedPreferenceChangeListener(clockListener);
         }
     }
 }

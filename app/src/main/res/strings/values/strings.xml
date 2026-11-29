@@ -80,6 +80,7 @@
     <string name="background">Background</string>
     <string name="clock_settings">Clock settings</string>
     <string name="clock_seconds">Seconds</string>
+    <string name="clock_include_date">Include the date</string>
     <string name="clock_style_liquid">Liquid</string>
     <string name="clock_style_wave">Wave</string>
     <string name="clock_style_hourglass">Hourglass</string>

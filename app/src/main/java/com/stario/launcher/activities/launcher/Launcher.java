@@ -383,6 +383,7 @@ public class Launcher extends ThemedActivity {
         pinnedCategory.detach();
         searchWidget.detach();
         clockWidget.detach();
+        glance.detach();
         homeBlocks.detach();
 
         super.onDestroy();

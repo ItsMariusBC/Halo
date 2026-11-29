@@ -43,6 +43,7 @@
         <attr name="clockOutlineColor" format="color" />
         <attr name="clockPillBackgroundColor" format="color" />
         <attr name="clockPillForegroundColor" format="color" />
+        <attr name="clockOnPillForegroundColor" format="color" />
     </declare-styleable>
 
     <declare-styleable name="FadingEdgeLayout">

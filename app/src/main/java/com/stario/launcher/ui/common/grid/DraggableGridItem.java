@@ -23,6 +23,7 @@ import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Rect;
 import android.graphics.RectF;
 import android.view.MotionEvent;
 import android.view.View;
@@ -58,6 +59,35 @@ public class DraggableGridItem extends FrameLayout {
     private float borderAlpha;
 
     public String itemId;
+
+    /**
+     * What an item shows, for an item that can shrink to it, as a block whose background is
+     * see-through.
+     */
+    public interface Fit {
+        /**
+         * @param width width of the item, in pixels
+         * @return the height the item needs to show its content, in pixels, or 0 when it
+         * keeps its whole place
+         */
+        int fittedHeight(int width);
+
+        /**
+         * Gives the part of the item its content covers, in its coordinates. Touches outside
+         * of it go to what is behind the item.
+         *
+         * @return false when the whole item counts
+         */
+        boolean contentBounds(@NonNull Rect bounds);
+    }
+
+    private final Rect contentBounds = new Rect();
+    private Fit fit;
+
+    // Limits of the item while it is not fitted to its content, and its height before that
+    int baseMinRowSpan;
+    int baseMaxRowSpan;
+    int rowSpanBeforeFit;
     public int minColSpan;
     public int minWidth;
     public int maxColSpan;
@@ -105,6 +135,40 @@ public class DraggableGridItem extends FrameLayout {
 
         int padding = Measurements.dpToPx(PADDING_DP);
         setPadding(padding, padding, padding, padding);
+    }
+
+    public void setFit(Fit fit) {
+        this.fit = fit;
+    }
+
+    /** Fits the item to its content again, as after a change of what it shows. */
+    public void requestFit() {
+        if (getParent() instanceof DynamicGridLayout) {
+            post(() -> {
+                if (getParent() instanceof DynamicGridLayout) {
+                    ((DynamicGridLayout) getParent()).refit(this);
+                }
+            });
+        }
+    }
+
+    int fittedHeight(int width) {
+        return fit != null ? fit.fittedHeight(width) : 0;
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent event) {
+        // A touch beside the content of a fitted item is not the item's
+        if (event.getActionMasked() == MotionEvent.ACTION_DOWN && !isResizingActive && fit != null) {
+            contentBounds.setEmpty();
+
+            if (fit.contentBounds(contentBounds)
+                    && !contentBounds.contains((int) event.getX(), (int) event.getY())) {
+                return false;
+            }
+        }
+
+        return super.dispatchTouchEvent(event);
     }
 
     void setResizingActive(boolean active) {
