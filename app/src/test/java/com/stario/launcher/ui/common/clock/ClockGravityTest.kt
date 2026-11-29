@@ -68,4 +68,31 @@ class ClockGravityTest {
         const val ROTATION_0 = 0
         const val TOLERANCE = 0.5f
     }
+
+    @Test
+    fun holdingThePhoneDoesNotShake() {
+        assertEquals(0f to 0f, ClockGravity.shake(0.3f, -0.4f, ROTATION_0))
+    }
+
+    @Test
+    fun liftingThePhonePressesTheContentsDown() {
+        val (x, y) = ClockGravity.shake(0f, 5f, ROTATION_0)
+
+        assertEquals(0f, x, TOLERANCE)
+        assert(y > 0f) { "pushed up: $y" }
+    }
+
+    @Test
+    fun movingThePhoneRightThrowsTheContentsLeft() {
+        val (x, _) = ClockGravity.shake(5f, 0f, ROTATION_0)
+
+        assert(x < 0f) { "pushed right: $x" }
+    }
+
+    @Test
+    fun aJoltIsCapped() {
+        val (x, y) = ClockGravity.shake(0f, 200f, ROTATION_0)
+
+        assertEquals(2f, kotlin.math.hypot(x, y), TOLERANCE)
+    }
 }

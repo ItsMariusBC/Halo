@@ -20,6 +20,7 @@ package com.stario.launcher.ui.common.clock
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.hypot
+import kotlin.math.min
 
 /**
  * Where "down" is on screen for the seconds of the clock, from the gravity sensor.
@@ -34,6 +35,13 @@ object ClockGravity {
 
     // Below this much gravity in the plane of the screen, its direction is noise
     private const val TILT_DEADZONE = 1.2f
+
+    // Below this acceleration (m/s²), the phone is only held, not shaken
+    private const val SHAKE_DEADZONE = 0.8f
+
+    // A shake counts at most this many times gravity, so a jolt does not throw everything out
+    private const val SHAKE_LIMIT = 2f
+    private const val GRAVITY = 9.81f
 
     private const val FULL_TURN = 360f
     private const val HALF_TURN = 180f
@@ -51,12 +59,7 @@ object ClockGravity {
      */
     @Suppress("LongParameterList")
     fun target(x: Float, y: Float, z: Float, rotation: Int, previous: Float): Float {
-        val (screenX, screenY) = when (rotation) {
-            ROTATION_0 -> -x to y
-            ROTATION_90 -> y to x
-            ROTATION_180 -> x to -y
-            else -> -y to -x
-        }
+        val (screenX, screenY) = inView(x, y, rotation)
 
         // Only the part of gravity in the plane of the screen counts: the screen may face up,
         // or down when the phone is held above the face while lying down
@@ -71,5 +74,33 @@ object ClockGravity {
         val towardsUpright = (-angle + FULL_TURN + HALF_TURN) % FULL_TURN - HALF_TURN
 
         return (angle + towardsUpright * flatness + FULL_TURN) % FULL_TURN
+    }
+
+    /**
+     * What a shake does to the contents of the seconds: they are thrown the other way the
+     * phone moves, as by gravity.
+     *
+     * @param x acceleration of the phone along its width without gravity (m/s²), with [y].
+     * @return the push on screen, in view coordinates (y down) and in units of gravity.
+     */
+    fun shake(x: Float, y: Float, rotation: Int): Pair<Float, Float> {
+        val (screenX, screenY) = inView(x, y, rotation)
+        val strength = hypot(screenX, screenY)
+
+        if (strength < SHAKE_DEADZONE) {
+            return 0f to 0f
+        }
+
+        val scale = min(strength, SHAKE_LIMIT * GRAVITY) / strength / GRAVITY
+
+        return screenX * scale to screenY * scale
+    }
+
+    // A reading of the sensor as the screen shows it: where it pulls the contents, y down
+    private fun inView(x: Float, y: Float, rotation: Int): Pair<Float, Float> = when (rotation) {
+        ROTATION_0 -> -x to y
+        ROTATION_90 -> y to x
+        ROTATION_180 -> x to -y
+        else -> -y to -x
     }
 }

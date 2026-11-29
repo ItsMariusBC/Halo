@@ -157,7 +157,10 @@ public class StylizedClockView extends View implements SensorEventListener {
 
     private SensorManager sensorManager;
     private Sensor accelerometer;
+    private Sensor motion;
     private float gravityAngle;
+    private float shakeX;
+    private float shakeY;
 
     private SecondsRenderer secondsRenderer;
     private SecondsStyle secondsStyle;
@@ -300,6 +303,7 @@ public class StylizedClockView extends View implements SensorEventListener {
         sensorManager = (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);
         if (sensorManager != null) {
             accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_GRAVITY);
+            motion = sensorManager.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION);
         }
     }
 
@@ -308,7 +312,12 @@ public class StylizedClockView extends View implements SensorEventListener {
         super.onAttachedToWindow();
 
         if (accelerometer != null) {
-            sensorManager.registerListener(this, accelerometer, SensorManager.SENSOR_DELAY_UI);
+            // Often enough for the seconds to follow the phone as it turns
+            sensorManager.registerListener(this, accelerometer, SensorManager.SENSOR_DELAY_GAME);
+        }
+
+        if (motion != null) {
+            sensorManager.registerListener(this, motion, SensorManager.SENSOR_DELAY_GAME);
         }
     }
 
@@ -317,6 +326,8 @@ public class StylizedClockView extends View implements SensorEventListener {
         super.onDetachedFromWindow();
 
         sensorManager.unregisterListener(this);
+        shakeX = 0f;
+        shakeY = 0f;
     }
 
     /**
@@ -324,7 +335,8 @@ public class StylizedClockView extends View implements SensorEventListener {
      */
     @Override
     public void onSensorChanged(SensorEvent event) {
-        if (event.sensor.getType() != Sensor.TYPE_GRAVITY) {
+        int type = event.sensor.getType();
+        if (type != Sensor.TYPE_GRAVITY && type != Sensor.TYPE_LINEAR_ACCELERATION) {
             return;
         }
 
@@ -335,9 +347,14 @@ public class StylizedClockView extends View implements SensorEventListener {
         int rotation = ((WindowManager) stario.getSystemService(Context.WINDOW_SERVICE))
                 .getDefaultDisplay()
                 .getRotation();
-        float target = ClockGravity.INSTANCE.target(x, y, z, rotation, gravityAngle);
+        if (type == Sensor.TYPE_LINEAR_ACCELERATION) {
+            kotlin.Pair<Float, Float> shake = ClockGravity.INSTANCE.shake(x, y, rotation);
 
-        gravityAngle += 0.08f * ((target - gravityAngle + 540f) % 360f - 180f);
+            shakeX = shake.getFirst();
+            shakeY = shake.getSecond();
+        } else {
+            gravityAngle = ClockGravity.INSTANCE.target(x, y, z, rotation, gravityAngle);
+        }
 
         invalidate();
     }
@@ -910,6 +927,8 @@ public class StylizedClockView extends View implements SensorEventListener {
         secondsFrame.setCornerRadius(cornerRadius);
         secondsFrame.setProgress(progress);
         secondsFrame.setGravityAngle(gravityAngle);
+        secondsFrame.setShakeX(shakeX);
+        secondsFrame.setShakeY(shakeY);
         secondsFrame.setUptimeMillis(SystemClock.uptimeMillis());
         secondsFrame.setBackground(pillBgPaint);
         secondsFrame.setForeground(pillFgPaint);

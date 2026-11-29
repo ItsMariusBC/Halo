@@ -21,6 +21,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
+import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -33,6 +34,13 @@ class SecondsFrame {
     /** Share of the current minute that has passed, from 0 to 1. */
     var progress = 0f
 
+    /**
+     * How full the seconds should be: 0 when the minute starts, rising evenly to 1 a second
+     * before it ends, so the last second shows them full and what moves has time to settle.
+     */
+    val filled: Float
+        get() = (progress * SECONDS_IN_MINUTE / (SECONDS_IN_MINUTE - 1)).coerceIn(0f, 1f)
+
     /** Where "down" is on screen, as a rotation in degrees: 0 when the phone is upright. */
     var gravityAngle = 0f
     var uptimeMillis = 0L
@@ -40,11 +48,28 @@ class SecondsFrame {
     lateinit var background: Paint
     lateinit var foreground: Paint
 
+    /**
+     * The push of a shake, in view coordinates and units of gravity: the contents are thrown
+     * the other way the phone moves. Zero while the phone is held still.
+     */
+    var shakeX = 0f
+    var shakeY = 0f
+
     /** Unit vector of gravity, in view coordinates. */
     val gravityX: Float
         get() = -sin(Math.toRadians(gravityAngle.toDouble())).toFloat()
     val gravityY: Float
         get() = cos(Math.toRadians(gravityAngle.toDouble())).toFloat()
+
+    /** Where the contents are pulled, gravity and shake together, as a rotation in degrees. */
+    val feltAngle: Float
+        get() = Math.toDegrees(atan2(-(gravityX + shakeX), gravityY + shakeY).toDouble()).toFloat()
+
+    /** Unit vector of the pull the contents feel, in view coordinates. */
+    val feltX: Float
+        get() = -sin(Math.toRadians(feltAngle.toDouble())).toFloat()
+    val feltY: Float
+        get() = cos(Math.toRadians(feltAngle.toDouble())).toFloat()
 }
 
 /**
@@ -85,3 +110,5 @@ abstract class SecondsRenderer {
         const val INSET_DIVISOR = 3f
     }
 }
+
+private const val SECONDS_IN_MINUTE = 60f
