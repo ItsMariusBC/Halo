@@ -106,12 +106,15 @@ public class PinnedCategory {
         pageIndicator = root.findViewById(R.id.page_indicator);
         gridItem.addView(root);
 
-        // A long press beside the icons frames the block and opens its menu;
-        // the icons keep the menu of their app
+        // A long press beside the icons frames the block and opens its menu; the icons
+        // keep the menu of their app. The lists take every touch between their icons,
+        // so they listen too
         FramedMenu menu = new FramedMenu(activity, gridItem, (path, side) ->
                 MenuFrame.roundRect(path, root.getLeft(), root.getTop(), root.getRight(),
                         root.getBottom(), Measurements.dpToPx(FRAME_RADIUS_DP), side));
-        root.setOnTouchListener(menu.touchListener(null, () -> createMenu(rearrange)));
+        View.OnTouchListener gapListener = menu.touchListener(null, () -> createMenu(rearrange));
+        root.setOnTouchListener(gapListener);
+        recycler.setOnTouchListener(gapListener);
 
         listener = (sharedPreferences, key) -> {
             if (PINNED_CATEGORY_VISIBLE.equals(key)) {
@@ -146,6 +149,7 @@ public class PinnedCategory {
 
         pagerAdapter = new PinnedAppsPagerAdapter(activity,
                 preferences, popUpShowListener, transitionListener);
+        pagerAdapter.setGapTouchListener(gapListener);
         pagerAdapter.setOnPageCountChangeListener(count -> UiUtils.post(() -> {
             pageIndicator.setPageCount(count);
             int mode = preferences.getInt(PINNED_CATEGORY_MODE, MODE_FOLDER);

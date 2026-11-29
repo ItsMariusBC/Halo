@@ -51,7 +51,7 @@
     <string name="clock">Horloge</string>
     <string name="background">Arrière-plan</string>
     <string name="clock_settings">Paramètres de l\'horloge</string>
-    <string name="pinned_category_settings">Paramètres de la catégorie épinglée</string>
+    <string name="pinned_category_settings">Paramètres du bloc</string>
     <string name="clock_seconds">Secondes</string>
     <string name="clock_include_date">Inclure la date</string>
     <string name="today">Aujourd’hui</string>
