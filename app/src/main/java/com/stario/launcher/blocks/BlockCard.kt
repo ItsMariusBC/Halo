@@ -42,16 +42,19 @@ import com.stario.launcher.ui.dialogs.ActionDialog
 /**
  * The card a block is drawn on: the surface of the theme, with rounded corners and a thin
  * edge, as opaque as the user set it for this block.
+ *
+ * @param edge how visible the thin edge is, from 0 to 1, for a block whose own background
+ * takes the whole card.
  */
 @Composable
-fun Modifier.blockCard(opacity: Float): Modifier {
+fun Modifier.blockCard(opacity: Float, edge: Float = 1f): Modifier {
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(HomeBlock.CORNER_RADIUS_DP.dp)
 
     return this
         .clip(shape)
         .background(colors.surfaceContainer.copy(alpha = opacity))
-        .border(1.dp, colors.surfaceContainerHigh.copy(alpha = opacity), shape)
+        .border(1.dp, colors.surfaceContainerHigh.copy(alpha = opacity * edge), shape)
 }
 
 /** The settings every block has, opened from its menu. */

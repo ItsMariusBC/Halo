@@ -103,7 +103,8 @@ internal fun Music(
     Box(
         Modifier
             .fillMaxSize()
-            .blockCard(opacity)
+            // The background of the cover takes the whole card, edge included
+            .blockCard(opacity, edge = 1f - fade)
             .combinedClickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,

@@ -39,13 +39,16 @@ import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import kotlin.math.tan
 
 /**
  * The background of iLoveMusic: a large plane bent by noise, seen in perspective, coloured
  * with three colours and turned into a grain of coloured dots.
  *
- * Same geometry, camera, uniforms and passes as the site. Like the site, which renders at one
- * pixel per CSS pixel, it renders at one pixel per dp and lets the view scale the picture up.
+ * Same geometry, camera, uniforms and passes as the site. A block is far wider than a
+ * screen, so the scene is framed as the site frames it in a 16:9 window as wide as the view,
+ * and the view shows the band across its middle. Like the site, which renders at one pixel
+ * per CSS pixel, it renders at one pixel per dp and lets the view scale the picture up.
  */
 @SuppressLint("ViewConstructor")
 class CoverGradientView(context: Context) : TextureView(context), TextureView.SurfaceTextureListener {
@@ -334,7 +337,7 @@ class CoverGradientView(context: Context) : TextureView(context), TextureView.Su
             GLES20.glUniform1f(uniform(grainProgram, "scatter"), 1f)
             GLES20.glUniform1f(uniform(grainProgram, "width"), width.toFloat())
             GLES20.glUniform1f(uniform(grainProgram, "height"), height.toFloat())
-            GLES20.glUniform1f(uniform(grainProgram, "blending"), 1f)
+            GLES20.glUniform1f(uniform(grainProgram, "blending"), GRAIN_AMOUNT)
             GLES20.glUniform1i(uniform(grainProgram, "blendingMode"), 1)
             GLES20.glUniform1i(uniform(grainProgram, "greyscale"), 0)
             GLES20.glUniform1i(uniform(grainProgram, "disable"), 0)
@@ -432,7 +435,13 @@ class CoverGradientView(context: Context) : TextureView(context), TextureView.Su
 
         // Camera and mesh placed as on the site
         private fun setUpCamera() {
-            Matrix.perspectiveM(projection, 0, FIELD_OF_VIEW, width / height.toFloat(), NEAR, FAR)
+            // The 16:9 frame of the site, or the view itself when it is taller than that
+            val frameHeight = max(height.toFloat(), width * FRAME_HEIGHT / FRAME_WIDTH)
+            val halfHeight = NEAR * tan(Math.toRadians(FIELD_OF_VIEW / 2.0)).toFloat()
+            val halfWidth = halfHeight * width / frameHeight
+            val bandHalfHeight = halfHeight * height / frameHeight
+
+            Matrix.frustumM(projection, 0, -halfWidth, halfWidth, -bandHalfHeight, bandHalfHeight, NEAR, FAR)
 
             val polar = CAMERA_POLAR_DEGREES * PI / HALF_TURN
             val azimuth = PI
@@ -531,6 +540,10 @@ class CoverGradientView(context: Context) : TextureView(context), TextureView.Su
         const val NOISE_STRENGTH = 1.7f
         const val LIGHT = 1.2f * 0.8f
         const val GRAIN_RADIUS = 2f
+
+        // Share of the picture made of the dots of the grain, the rest staying smooth. The site
+        // keeps none of the smooth picture, which is too much grain on a block this small
+        const val GRAIN_AMOUNT = 0.8f
         const val GRAIN_ROTATION = (PI / 12).toFloat()
         const val GREEN_GRID = 2
         const val BLUE_GRID = 3
@@ -539,6 +552,8 @@ class CoverGradientView(context: Context) : TextureView(context), TextureView.Su
         const val FIELD_OF_VIEW = 45f
         const val NEAR = 0.1f
         const val FAR = 1000f
+        const val FRAME_WIDTH = 16f
+        const val FRAME_HEIGHT = 9f
         const val CAMERA_DISTANCE = 2.8
         const val CAMERA_POLAR_DEGREES = 80.0
         const val HALF_TURN = 180.0
