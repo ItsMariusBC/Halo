@@ -101,8 +101,8 @@ class CategoryEditDialog @JvmOverloads constructor(
             StarioTheme(activity) {
                 CategoryEditor(identifier, onSaved = { saved ->
                     onDone(saved)
-                    dismiss()
-                }, onDeleted = ::dismiss)
+                    close()
+                }, onDeleted = ::close)
             }
         }
     }
