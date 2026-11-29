@@ -111,6 +111,7 @@ class CoverGradientView(context: Context) : TextureView(context), TextureView.Su
         private var display: EGLDisplay = EGL14.EGL_NO_DISPLAY
         private var context: EGLContext = EGL14.EGL_NO_CONTEXT
         private var eglSurface: EGLSurface = EGL14.EGL_NO_SURFACE
+        private var config: EGLConfig? = null
 
         private var width = 1
         private var height = 1
@@ -213,7 +214,7 @@ class CoverGradientView(context: Context) : TextureView(context), TextureView.Su
                 ),
                 0, configs, 0, 1, count, 0
             )
-            val config = configs[0]
+            config = configs[0]
             if (count[0] == 0 || config == null) {
                 Log.e(TAG, "No EGL configuration")
 
@@ -229,11 +230,7 @@ class CoverGradientView(context: Context) : TextureView(context), TextureView.Su
                 applyBufferSize()
                 sizeChanged = false
             }
-
-            eglSurface = EGL14.eglCreateWindowSurface(
-                display, config, surface, intArrayOf(EGL14.EGL_NONE), 0
-            )
-            EGL14.eglMakeCurrent(display, eglSurface, eglSurface, context)
+            createWindowSurface()
 
             sceneProgram = program(R.raw.cover_gradient_vert, R.raw.cover_gradient_frag)
             grainProgram = program(R.raw.cover_halftone_vert, R.raw.cover_halftone_frag)
@@ -252,6 +249,29 @@ class CoverGradientView(context: Context) : TextureView(context), TextureView.Su
             return true
         }
 
+        private fun createWindowSurface() {
+            eglSurface = EGL14.eglCreateWindowSurface(
+                display, config, surface, intArrayOf(EGL14.EGL_NONE), 0
+            )
+            EGL14.eglMakeCurrent(display, eglSurface, eglSurface, context)
+
+            // Drawn at the size the surface really has, should it differ from the one asked
+            val size = IntArray(1)
+            EGL14.eglQuerySurface(display, eglSurface, EGL14.EGL_WIDTH, size, 0)
+            val actualWidth = size[0]
+            EGL14.eglQuerySurface(display, eglSurface, EGL14.EGL_HEIGHT, size, 0)
+            val actualHeight = size[0]
+
+            val known = actualWidth > 0 && actualHeight > 0
+
+            if (known && (actualWidth != width || actualHeight != height)) {
+                Log.w(TAG, "Surface of ${actualWidth}x$actualHeight instead of ${width}x$height")
+
+                width = actualWidth
+                height = actualHeight
+            }
+        }
+
         // One pixel per dp, as the site renders one pixel per CSS pixel
         private fun applyBufferSize() {
             val density = resources.displayMetrics.density
@@ -263,6 +283,11 @@ class CoverGradientView(context: Context) : TextureView(context), TextureView.Su
 
         private fun applySize() {
             applyBufferSize()
+
+            // The surface keeps the size it had when it was made: make it again
+            EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, context)
+            EGL14.eglDestroySurface(display, eglSurface)
+            createWindowSurface()
 
             GLES20.glDeleteFramebuffers(1, intArrayOf(frameBuffer), 0)
             GLES20.glDeleteTextures(1, intArrayOf(frameTexture), 0)
