@@ -18,6 +18,7 @@
 package com.stario.launcher.activities.settings.dialogs
 
 import android.Manifest
+import android.content.Context
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.graphics.Paint
@@ -64,10 +65,12 @@ import androidx.core.content.edit
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.stario.launcher.R
 import com.stario.launcher.activities.launcher.widgets.glance.extensions.weather.Weather
+import com.stario.launcher.activities.settings.DetailRow
 import com.stario.launcher.activities.settings.Label
 import com.stario.launcher.activities.settings.Section
 import com.stario.launcher.activities.settings.SectionTitle
 import com.stario.launcher.activities.settings.SwitchRow
+import com.stario.launcher.activities.settings.dialogs.location.LocationDialog
 import com.stario.launcher.activities.settings.rowBackground
 import com.stario.launcher.preferences.Entry
 import com.stario.launcher.themes.DmSansMedium
@@ -99,7 +102,7 @@ class ClockDialog(activity: ThemedActivity) : ActionDialog(activity) {
         return ComposeView(activity).apply {
             setContent {
                 StarioTheme(activity) {
-                    ClockSettingsContent(preferences, weatherPreferences, ::setEvents)
+                    ClockSettingsContent(preferences, weatherPreferences, ::setEvents, ::chooseLocation)
                 }
             }
         }
@@ -123,6 +126,13 @@ class ClockDialog(activity: ThemedActivity) : ActionDialog(activity) {
         }
     }
 
+    private fun chooseLocation(onChosen: () -> Unit) {
+        val dialog = LocationDialog(activity)
+
+        dialog.setOnLocationUpdateListener { onChosen() }
+        dialog.show()
+    }
+
     override fun blurBehind(): Boolean = true
 
     override fun getDesiredInitialState(): Int = BottomSheetBehavior.STATE_EXPANDED
@@ -132,7 +142,8 @@ class ClockDialog(activity: ThemedActivity) : ActionDialog(activity) {
 private fun ClockSettingsContent(
     preferences: SharedPreferences,
     weatherPreferences: SharedPreferences,
-    setEvents: (SharedPreferences, Boolean, (Boolean) -> Unit) -> Unit
+    setEvents: (SharedPreferences, Boolean, (Boolean) -> Unit) -> Unit,
+    chooseLocation: (() -> Unit) -> Unit
 ) {
     val activity = LocalContext.current
     var style by remember {
@@ -151,6 +162,12 @@ private fun ClockSettingsContent(
     var includeWeather by remember {
         mutableStateOf(weatherPreferences.getBoolean(Weather.FORECAST_KEY, true))
     }
+    var imperialWeather by remember {
+        mutableStateOf(
+            weatherPreferences.getBoolean(Weather.IMPERIAL_KEY, Utils.isSystemUsingImperial(activity))
+        )
+    }
+    var location by remember { mutableStateOf(locationName(activity, weatherPreferences)) }
     var includeEvents by remember {
         mutableStateOf(
             preferences.getBoolean(StylizedClockView.INCLUDE_EVENTS_KEY, false) &&
@@ -185,7 +202,34 @@ private fun ClockSettingsContent(
                 setEvents(preferences, wanted) { includeEvents = it }
             }
         )
-    )
+    ) {
+        if (includeWeather) {
+            SectionTitle(R.string.weather)
+            Section {
+                DetailRow(R.drawable.ic_location, stringResource(R.string.weather_location), location, {
+                    chooseLocation { location = locationName(activity, weatherPreferences) }
+                })
+                SwitchRow(R.drawable.ic_ruler, stringResource(R.string.imperial_units), imperialWeather) {
+                    imperialWeather = it
+                    weatherPreferences.edit { putBoolean(Weather.IMPERIAL_KEY, it) }
+                }
+            }
+        }
+    }
+}
+
+// The place the forecast is for, as the weather settings name it
+private fun locationName(context: Context, weatherPreferences: SharedPreferences): String {
+    val precise = weatherPreferences.getBoolean(Weather.PRECISE_LOCATION, false) &&
+        context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) ==
+        PackageManager.PERMISSION_GRANTED
+
+    return if (precise) {
+        context.getString(R.string.precise_location)
+    } else {
+        weatherPreferences.getString(Weather.LOCATION_NAME, null)
+            ?: context.getString(R.string.location_ip_based)
+    }
 }
 
 /** A line of the settings with a switch. */
@@ -202,7 +246,8 @@ private fun ClockSettings(
     onStyle: (SecondsStyle) -> Unit,
     backgroundAlpha: Int,
     onBackgroundAlpha: (Int) -> Unit,
-    switches: List<FeatureSwitch>
+    switches: List<FeatureSwitch>,
+    more: @Composable () -> Unit
 ) {
     Column(
         Modifier
@@ -221,6 +266,8 @@ private fun ClockSettings(
                 SwitchRow(feature.icon, stringResource(feature.label), feature.checked, feature.onChange)
             }
         }
+
+        more()
     }
 }
 

@@ -51,6 +51,14 @@ public class PinnedAppsPagerAdapter extends RecyclerView.Adapter<PinnedAppsPager
     private int rows = 1;
     private int pageWidth = 0;
     private OnPageCountChangeListener onPageCountChangeListener;
+    private View.OnTouchListener gapTouchListener;
+
+    /**
+     * Listens to the touches that land between the icons of a page.
+     */
+    public void setGapTouchListener(View.OnTouchListener listener) {
+        this.gapTouchListener = listener;
+    }
 
     public interface OnPageCountChangeListener {
         void onPageCountChanged(int pageCount);
@@ -186,6 +194,7 @@ public class PinnedAppsPagerAdapter extends RecyclerView.Adapter<PinnedAppsPager
         ));
         pageRecycler.setOverScrollMode(View.OVER_SCROLL_NEVER);
         pageRecycler.setNestedScrollingEnabled(false);
+        pageRecycler.setOnTouchListener(gapTouchListener);
 
         return new PageViewHolder(pageRecycler, activity, preferences, popUpShowListener, transitionListener);
     }

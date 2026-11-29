@@ -45,11 +45,9 @@
     <string name="lock_gesture">Kaksoisnapautus lukitaksesi</string>
     <string name="legacy_lock_animation">Vanha lukitusanimaatio</string>
     <string name="imperial_units">Brittiläiset yksiköt</string>
-    <string name="weather_forecast">Sääennuste</string>
     <string name="weather_location">Sijainti</string>
     <string name="location_ip_based">IP-geosijainti (arvioitu)</string>
     <string name="precise_location">Nykyinen sijainti (tarkka)</string>
-    <string name="search_shortcut">Haun pikakuvake</string>
     <string name="clock">Kello</string>
     <string name="background">Tausta</string>
     <string name="clock_settings">Kellon asetukset</string>

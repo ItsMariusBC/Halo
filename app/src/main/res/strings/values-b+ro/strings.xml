@@ -45,11 +45,9 @@
     <string name="lock_gesture">Apasă de două ori pentru a bloca</string>
     <string name="legacy_lock_animation">Animație de blocare clasică</string>
     <string name="imperial_units">Unități imperiale</string>
-    <string name="weather_forecast">Prognoza meteo</string>
     <string name="weather_location">Locație</string>
     <string name="location_ip_based">Geolocație IP (Aproximativă)</string>
     <string name="precise_location">Locație curentă (Exactă)</string>
-    <string name="search_shortcut">Comandă rapidă căutare</string>
     <string name="clock">Ceas</string>
     <string name="background">Fundal</string>
     <string name="clock_settings">Setări ceas</string>

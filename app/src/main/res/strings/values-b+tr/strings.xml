@@ -45,11 +45,9 @@
     <string name="lock_gesture">Kilitlemek için çift dokunun</string>
     <string name="legacy_lock_animation">Eski kilit animasyonu</string>
     <string name="imperial_units">İngiliz ölçü birimleri</string>
-    <string name="weather_forecast">Hava tahmini</string>
     <string name="weather_location">Konum</string>
     <string name="location_ip_based">IP Coğrafi Konum (Yaklaşık)</string>
     <string name="precise_location">Mevcut Konum (Tam)</string>
-    <string name="search_shortcut">Arama kısayolu</string>
     <string name="clock">Saat</string>
     <string name="background">Arka plan</string>
     <string name="clock_settings">Saat ayarları</string>

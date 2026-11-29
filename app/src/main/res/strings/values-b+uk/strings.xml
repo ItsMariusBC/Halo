@@ -50,11 +50,9 @@
     <string name="lock_gesture">Подвійний дотик для блокування</string>
     <string name="legacy_lock_animation">Застаріла анімація блокування</string>
     <string name="imperial_units">Імперські одиниці</string>
-    <string name="weather_forecast">Прогноз погоди</string>
     <string name="weather_location">Розташування</string>
     <string name="location_ip_based">Розташування за IP (Приблизне)</string>
     <string name="precise_location">Поточне розташування (Точне)</string>
-    <string name="search_shortcut">Ярлик пошуку</string>
     <string name="clock">Годинник</string>
     <string name="background">Тло</string>
     <string name="clock_settings">Налаштування годинника</string>
