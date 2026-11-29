@@ -38,7 +38,7 @@ object ClockGravity {
 
     // The shown angle covers about two thirds of the way to the sensor's in this time, so it
     // follows the phone closely and still glides
-    private const val FOLLOW_MILLIS = 120f
+    private const val FOLLOW_MILLIS = 80f
 
     private const val FULL_TURN = 360f
     private const val HALF_TURN = 180f
