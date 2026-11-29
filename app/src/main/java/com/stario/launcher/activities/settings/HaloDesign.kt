@@ -87,7 +87,8 @@ private val MarkCenter = Offset(8.5f, 7.5f)
 // How far the drops start from their place, in mark units, before they join the band
 @Suppress("MagicNumber")
 private val DropTravel = Offset(5f, 4f)
-private const val JOIN_DELAY_MS = 120L
+// Long enough for the screen to have slid in, so the mark is seen coming together
+private const val JOIN_DELAY_MS = 380L
 
 private val MarkBand = PathParser().parsePathString(
     "M 0 7.5 L 3.5 7.5 A 4 4 0 0 0 6.96 5.5 L 8.5 5.5 C 9.33 5.5 10 4.83 10 4 L 10 3.5 " +
@@ -106,7 +107,7 @@ internal fun HaloMark(color: Color, modifier: Modifier = Modifier, animate: Bool
     if (animate) {
         LaunchedEffect(Unit) {
             delay(JOIN_DELAY_MS)
-            join.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 220f))
+            join.animateTo(1f, spring(dampingRatio = 0.7f, stiffness = 220f))
         }
     }
 
@@ -215,7 +216,7 @@ half4 main(float2 coord) {
     float d = drop(p, float2(w * (0.30 + 0.22 * cos(t * 0.29 + 2.1)), 0.90 + 0.10 * sin(t * 0.37)), 0.13);
     float field = a + b + c + d;
     half3 tint = (first.rgb * a + second.rgb * b + third.rgb * (c + d)) / max(field, 0.0001);
-    float edge = smoothstep(0.82, 1.0, field);
+    float edge = smoothstep(0.95, 1.0, field);
     float depth = smoothstep(1.0, 2.2, field);
     half3 color = mix(tint * 1.12, tint, depth);
     return half4(mix(base.rgb, color, edge), 1.0);
