@@ -21,14 +21,18 @@ import android.util.TypedValue
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -43,6 +47,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
@@ -66,6 +71,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -84,16 +90,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
 import com.stario.launcher.R
 import com.stario.launcher.themes.DmSansMedium
 import com.stario.launcher.themes.DmSansRegular
 import com.stario.launcher.themes.viewTextStyle
 import com.stario.launcher.ui.Measurements
-import com.stario.launcher.ui.common.GradientView
 import com.stario.launcher.ui.common.fadingEdges
-import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 // Views center children with an integer division, Compose rounds half pixels up
 internal val ViewCenterVertically = Alignment.Vertical { size, space -> (space - size) / 2 }
@@ -102,6 +106,10 @@ private val ViewCenterHorizontally = Alignment.Horizontal { size, space, _ -> (s
 // The header title shrinks by a third (30sp to 20sp) while it collapses
 private const val TITLE_SHRINK = 0.333f
 private const val DISABLED_ALPHA = 0.6f
+
+// The mark of the header ends up a little smaller than the collapsed title
+private const val MARK_SHRINK = 0.4f
+private const val PRESSED_SCALE = 0.97f
 
 @Stable
 class SettingsState {
@@ -151,6 +159,7 @@ class SettingsActions(
 @Composable
 fun SettingsScreen(state: SettingsState, actions: SettingsActions) {
     val density = LocalDensity.current
+    val motion = rememberMotionEnabled() && !state.lowSpec
 
     Box(
         Modifier
@@ -162,18 +171,21 @@ fun SettingsScreen(state: SettingsState, actions: SettingsActions) {
             .fadingEdges(bottom = 20.dp)
             .padding(horizontal = with(density) { state.sideInset.toDp() })
     ) {
-        CompositionLocalProvider(LocalOverscrollFactory provides null) {
+        CompositionLocalProvider(LocalOverscrollFactory provides null, LocalHaloStyle provides true) {
             // Scroll position and header start over when the orientation changes
             key(state.landscape) {
                 if (state.landscape) {
                     Box(Modifier.fillMaxSize().fadingEdges(top = 20.dp)) {
                         Column(Modifier.verticalScroll(rememberScrollState())) {
-                            SettingsContent(state, actions)
+                            SettingsContent(state, actions, motion)
                         }
                     }
                 } else {
-                    CollapsingHeaderLayout(title = stringResource(R.string.settings)) {
-                        SettingsContent(state, actions)
+                    CollapsingHeaderLayout(
+                        title = stringResource(R.string.settings),
+                        trailing = { collapse -> HeaderMark(collapse, motion) }
+                    ) {
+                        SettingsContent(state, actions, motion)
                     }
                 }
             }
@@ -186,7 +198,11 @@ fun SettingsScreen(state: SettingsState, actions: SettingsActions) {
  * before the content scrolls, and snaps to either state when the scroll ends.
  */
 @Composable
-internal fun CollapsingHeaderLayout(title: String, content: @Composable ColumnScope.() -> Unit) {
+internal fun CollapsingHeaderLayout(
+    title: String,
+    trailing: @Composable BoxScope.(collapse: Float) -> Unit = {},
+    content: @Composable ColumnScope.() -> Unit
+) {
     val context = LocalContext.current
     val resources = LocalResources.current
     val expandedHeight = Measurements.dpToPx(Measurements.HEADER_SIZE_DP.toFloat())
@@ -266,6 +282,8 @@ internal fun CollapsingHeaderLayout(title: String, content: @Composable ColumnSc
                     }
                     .padding(vertical = 12.dp)
             )
+
+            trailing(-offset / range)
         }
 
         Box(
@@ -287,8 +305,28 @@ internal fun CollapsingHeaderLayout(title: String, content: @Composable ColumnSc
     }
 }
 
+// The mark sits at the end of the title, and shrinks with it as the header collapses
 @Composable
-private fun SettingsContent(state: SettingsState, actions: SettingsActions) {
+private fun BoxScope.HeaderMark(collapse: Float, motion: Boolean) {
+    HaloMark(
+        MaterialTheme.colorScheme.primary,
+        Modifier
+            .align(Alignment.BottomEnd)
+            .padding(end = 30.dp, bottom = 16.dp)
+            .size(48.dp, 42.dp)
+            .graphicsLayer {
+                val scale = 1 - MARK_SHRINK * collapse
+
+                scaleX = scale
+                scaleY = scale
+                transformOrigin = TransformOrigin(1f, 1f)
+            },
+        animate = motion
+    )
+}
+
+@Composable
+private fun SettingsContent(state: SettingsState, actions: SettingsActions, motion: Boolean) {
     val colors = MaterialTheme.colorScheme
 
     Column(
@@ -349,7 +387,7 @@ private fun SettingsContent(state: SettingsState, actions: SettingsActions) {
                 R.drawable.ic_search_results, stringResource(R.string.search_results),
                 stringResource(R.string.kagi_integration), actions.onSearchResults
             ) {
-                Switch(state.searchResults, actions.onSearchResultsChange)
+                HaloSwitch(state.searchResults, actions.onSearchResultsChange)
             }
             SwitchRow(
                 R.drawable.ic_search_hidden_apps, stringResource(R.string.search_hidden_apps),
@@ -380,7 +418,7 @@ private fun SettingsContent(state: SettingsState, actions: SettingsActions) {
 
         SectionTitle(R.string.about)
         Section {
-            AboutCard(state.version, actions.onUrl)
+            AboutCard(state.version, motion, actions.onUrl)
             ActionRow(R.drawable.ic_about, stringResource(R.string.about), actions.onAppInfo)
             ActionRow(R.drawable.ic_license, stringResource(R.string.licenses), actions.onLicenses)
         }
@@ -413,14 +451,24 @@ internal fun Section(content: @Composable ColumnScope.() -> Unit) {
 @Composable
 internal fun Modifier.rowBackground(enabled: Boolean = true, onClick: (() -> Unit)? = null): Modifier {
     val colors = MaterialTheme.colorScheme
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    // The Halo rows give way a little under the finger
+    val scale by animateFloatAsState(
+        if (pressed && LocalHaloStyle.current) PRESSED_SCALE else 1f, spring(stiffness = 600f), label = "press"
+    )
     val base = this
         .fillMaxWidth()
+        .graphicsLayer {
+            scaleX = scale
+            scaleY = scale
+        }
         .alpha(if (enabled) 1f else DISABLED_ALPHA)
         .clip(RoundedCornerShape(5.dp))
         .background(colors.surfaceContainerHighest)
 
     return if (onClick == null) base else base.clickable(
-        interactionSource = remember { MutableInteractionSource() },
+        interactionSource = interaction,
         indication = ripple(color = colors.surfaceVariant),
         enabled = enabled,
         onClick = onClick
@@ -429,8 +477,26 @@ internal fun Modifier.rowBackground(enabled: Boolean = true, onClick: (() -> Uni
 
 @Composable
 internal fun RowIcon(@DrawableRes icon: Int) {
-    Image(painterResource(icon), null, Modifier.size(24.dp))
-    Spacer(Modifier.width(10.dp))
+    if (LocalHaloStyle.current) {
+        // In a badge, as in the home screen menu
+        val colors = MaterialTheme.colorScheme
+
+        Box(
+            Modifier
+                .size(38.dp)
+                .background(colors.primaryContainer, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Image(
+                painterResource(icon), null, Modifier.size(21.dp),
+                colorFilter = ColorFilter.tint(colors.onPrimaryContainer)
+            )
+        }
+        Spacer(Modifier.width(14.dp))
+    } else {
+        Image(painterResource(icon), null, Modifier.size(24.dp))
+        Spacer(Modifier.width(10.dp))
+    }
 }
 
 @Composable
@@ -527,43 +593,41 @@ internal fun SwitchRow(
 @Composable
 private fun StaticSwitch(checked: Boolean) {
     Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.Center) {
-        Switch(checked, null)
+        if (LocalHaloStyle.current) {
+            HaloSwitch(checked)
+        } else {
+            Switch(checked, null)
+        }
     }
 }
 
+// The drops of the field drift behind the mark, as its halves do
 @Composable
-private fun AboutCard(version: String, onUrl: (String) -> Unit) {
+private fun AboutCard(version: String, motion: Boolean, onUrl: (String) -> Unit) {
     Box(Modifier.rowBackground()) {
-        AndroidView(::GradientView, Modifier.matchParentSize())
+        HaloField(Modifier.matchParentSize(), animate = motion)
 
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(20.dp),
+                .padding(horizontal = 20.dp, vertical = 28.dp),
             horizontalAlignment = ViewCenterHorizontally
         ) {
-            Image(
-                painter = painterResource(R.drawable.ic_stario),
-                contentDescription = null,
-                modifier = Modifier
-                    .padding(top = 10.dp)
-                    .fillMaxWidth()
-                    .height(40.dp),
-                contentScale = ContentScale.Fit
-            )
+            HaloMark(MaterialTheme.colorScheme.onSurface, Modifier.size(68.dp, 60.dp), animate = false)
+            Spacer(Modifier.height(14.dp))
             Label(
                 stringResource(R.string.app_name), Modifier.fillMaxWidth(),
-                size = 30.sp, font = DmSansRegular, align = TextAlign.Center
+                size = 34.sp, font = DmSansMedium, align = TextAlign.Center
             )
             Label(
-                version, Modifier.fillMaxWidth(),
+                version, Modifier.fillMaxWidth().padding(top = 2.dp),
                 size = 16.sp, font = DmSansRegular, tight = false, align = TextAlign.Center
             )
 
-            Row(Modifier.padding(top = 4.dp)) {
-                LinkButton(R.drawable.ic_website, 7.dp) { onUrl("https://yutila.com/software/stario") }
-                LinkButton(R.drawable.ic_github, 11.dp) { onUrl("https://github.com/yutila-org/stario") }
-                LinkButton(R.drawable.ic_discord, 11.dp) { onUrl("https://discord.gg/ndZdYbzVGP") }
+            Row(Modifier.padding(top = 18.dp)) {
+                LinkButton(R.drawable.ic_website, 13.dp) { onUrl("https://yutila.com/software/stario") }
+                LinkButton(R.drawable.ic_github, 13.dp) { onUrl("https://github.com/ItsMariusBC/Halo") }
+                LinkButton(R.drawable.ic_discord, 13.dp) { onUrl("https://discord.gg/ndZdYbzVGP") }
             }
         }
     }
@@ -585,8 +649,8 @@ private fun LinkButton(@DrawableRes icon: Int, padding: Dp, onClick: () -> Unit)
                 scaleX = scale.value
                 scaleY = scale.value
             }
-            .clip(RoundedCornerShape(15.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null
