@@ -74,6 +74,7 @@ class ClockMorph private constructor(
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val clip = Path()
+    private val water = Path()
     private val centerX: Float
     private val centerY: Float
 
@@ -365,7 +366,7 @@ class ClockMorph private constructor(
         }
 
         // The water of the crest, over both
-        val water = Path()
+        water.rewind()
         crestPath(water, crest + band, lean, time)
         water.op(clip, Path.Op.DIFFERENCE)
         canvas.withClip(water) {
