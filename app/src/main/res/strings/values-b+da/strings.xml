@@ -110,20 +110,14 @@
     <string name="unknown_artist">Ukendt kunstner</string>
 
     <string name="categories">Kategorier</string>
-    <string name="unsorted">Usorteret</string>
     <string name="games">Spil</string>
-    <string name="audio">Musik</string>
-    <string name="video">Underholdning</string>
-    <string name="images">Fotografering</string>
-    <string name="social">Socialt</string>
-    <string name="news">Nyheder</string>
-    <string name="maps">Navigation</string>
-    <string name="productivity">Produktivitet</string>
-    <string name="accessibility">Tilgængelighed</string>
+    <string name="communication">Kommunikation</string>
+    <string name="internet">Internet</string>
+    <string name="media">Medier</string>
     <string name="finance">Finans</string>
-    <string name="health">Sundhed</string>
-    <string name="personalization">Personalisering</string>
-    <string name="sports">Sport</string>
+    <string name="smart_home">Smart hjem</string>
+    <string name="utilities">Værktøjer</string>
+    <string name="category_bar">Kategoribjælke</string>
 
     <string name="uninstall">Afinstaller</string>
     <string name="hide">Skjul</string>

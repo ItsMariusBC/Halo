@@ -112,6 +112,7 @@ class SettingsState {
     var searchEngineName by mutableStateOf("")
     var version by mutableStateOf("")
 
+    var categoryBar by mutableStateOf(false)
     var searchResults by mutableStateOf(false)
     var searchHiddenApps by mutableStateOf(false)
     var lowSpec by mutableStateOf(false)
@@ -133,6 +134,7 @@ class SettingsActions(
     val onHiddenApps: () -> Unit,
     val onIcons: () -> Unit,
     val onNotificationDots: () -> Unit,
+    val onCategoryBarChange: (Boolean) -> Unit,
     val onSearchEngine: () -> Unit,
     val onSearchResults: () -> Unit,
     val onSearchResultsChange: (Boolean) -> Unit,
@@ -329,6 +331,10 @@ private fun SettingsContent(state: SettingsState, actions: SettingsActions) {
             DetailRow(
                 R.drawable.ic_notification_dots, stringResource(R.string.notification_dots),
                 state.notificationDots, actions.onNotificationDots
+            )
+            SwitchRow(
+                R.drawable.ic_family_utilities, stringResource(R.string.category_bar),
+                state.categoryBar, actions.onCategoryBarChange
             )
         }
 

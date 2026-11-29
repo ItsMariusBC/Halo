@@ -110,20 +110,14 @@
     <string name="unknown_artist">未知艺术家</string>
 
     <string name="categories">类别</string>
-    <string name="unsorted">未分类</string>
     <string name="games">游戏</string>
-    <string name="audio">音乐</string>
-    <string name="video">娱乐</string>
-    <string name="images">摄影</string>
-    <string name="social">社交</string>
-    <string name="news">新闻</string>
-    <string name="maps">导航</string>
-    <string name="productivity">效率</string>
-    <string name="accessibility">无障碍</string>
+    <string name="communication">通讯</string>
+    <string name="internet">互联网</string>
+    <string name="media">媒体</string>
     <string name="finance">财务</string>
-    <string name="health">健康</string>
-    <string name="personalization">个性化</string>
-    <string name="sports">运动</string>
+    <string name="smart_home">智能家居</string>
+    <string name="utilities">工具</string>
+    <string name="category_bar">分类栏</string>
 
     <string name="uninstall">卸载</string>
     <string name="hide">隐藏</string>

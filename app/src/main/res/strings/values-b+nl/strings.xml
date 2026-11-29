@@ -110,20 +110,14 @@
     <string name="unknown_artist">Onbekende artiest</string>
 
     <string name="categories">Categorieën</string>
-    <string name="unsorted">Ongeordend</string>
     <string name="games">Games</string>
-    <string name="audio">Muziek</string>
-    <string name="video">Entertainment</string>
-    <string name="images">Fotografie</string>
-    <string name="social">Sociaal</string>
-    <string name="news">Nieuws</string>
-    <string name="maps">Navigatie</string>
-    <string name="productivity">Productiviteit</string>
-    <string name="accessibility">Toegankelijkheid</string>
+    <string name="communication">Communicatie</string>
+    <string name="internet">Internet</string>
+    <string name="media">Media</string>
     <string name="finance">Financiën</string>
-    <string name="health">Gezondheid</string>
-    <string name="personalization">Personalisatie</string>
-    <string name="sports">Sport</string>
+    <string name="smart_home">Smart home</string>
+    <string name="utilities">Hulpmiddelen</string>
+    <string name="category_bar">Categoriebalk</string>
 
     <string name="uninstall">Verwijderen</string>
     <string name="hide">Verbergen</string>

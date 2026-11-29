@@ -110,20 +110,14 @@
     <string name="unknown_artist">Neznámy umelec</string>
 
     <string name="categories">Kategórie</string>
-    <string name="unsorted">Nezaradené</string>
     <string name="games">Hry</string>
-    <string name="audio">Hudba</string>
-    <string name="video">Zábava</string>
-    <string name="images">Fotografia</string>
-    <string name="social">Sociálne siete</string>
-    <string name="news">Správy</string>
-    <string name="maps">Navigácia</string>
-    <string name="productivity">Produktivita</string>
-    <string name="accessibility">Zjednodušenie ovládania</string>
+    <string name="communication">Komunikácia</string>
+    <string name="internet">Internet</string>
+    <string name="media">Médiá</string>
     <string name="finance">Financie</string>
-    <string name="health">Zdravie</string>
-    <string name="personalization">Personalizácia</string>
-    <string name="sports">Šport</string>
+    <string name="smart_home">Inteligentná domácnosť</string>
+    <string name="utilities">Nástroje</string>
+    <string name="category_bar">Panel kategórií</string>
 
     <string name="uninstall">Odinštalovať</string>
     <string name="hide">Skryť</string>

@@ -361,7 +361,12 @@ public class SheetsFocusController extends ConstraintLayout {
                 if (wrapper != null && wrapper.dialogFragment != null &&
                         wrapper.dialogFragment.getClass().equals(clazz)) {
                     if (wrapper.dialogFragment.isAdded()) {
-                        wrapper.dialogFragment.dismissAllowingStateLoss();
+                        // Removed right away: a sheet added again just after this one would
+                        // otherwise find it still attached and reuse it while it goes away
+                        wrapper.dialogFragment.getParentFragmentManager()
+                                .beginTransaction()
+                                .remove(wrapper.dialogFragment)
+                                .commitNowAllowingStateLoss();
                     }
 
                     wrappers[index] = null;

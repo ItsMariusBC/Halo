@@ -110,20 +110,14 @@
     <string name="unknown_artist">Artist necunoscut</string>
 
     <string name="categories">Categorii</string>
-    <string name="unsorted">Nesortate</string>
     <string name="games">Jocuri</string>
-    <string name="audio">Muzică</string>
-    <string name="video">Divertisment</string>
-    <string name="images">Fotografie</string>
-    <string name="social">Social</string>
-    <string name="news">Știri</string>
-    <string name="maps">Navigație</string>
-    <string name="productivity">Productivitate</string>
-    <string name="accessibility">Accesibilitate</string>
+    <string name="communication">Comunicare</string>
+    <string name="internet">Internet</string>
+    <string name="media">Media</string>
     <string name="finance">Finanțe</string>
-    <string name="health">Sănătate</string>
-    <string name="personalization">Personalizare</string>
-    <string name="sports">Sport</string>
+    <string name="smart_home">Casă inteligentă</string>
+    <string name="utilities">Utilitare</string>
+    <string name="category_bar">Bară de categorii</string>
 
     <string name="uninstall">Dezinstalează</string>
     <string name="hide">Ascunde</string>

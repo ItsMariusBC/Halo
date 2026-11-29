@@ -110,20 +110,14 @@
     <string name="unknown_artist">Nezināms izpildītājs</string>
 
     <string name="categories">Kategorijas</string>
-    <string name="unsorted">Nešķiroti</string>
     <string name="games">Spēles</string>
-    <string name="audio">Mūzika</string>
-    <string name="video">Izklaide</string>
-    <string name="images">Foto</string>
-    <string name="social">Sociālie tīkli</string>
-    <string name="news">Ziņas</string>
-    <string name="maps">Navigācija</string>
-    <string name="productivity">Produktivitāte</string>
-    <string name="accessibility">Pieejamība</string>
+    <string name="communication">Saziņa</string>
+    <string name="internet">Internets</string>
+    <string name="media">Multivide</string>
     <string name="finance">Finanses</string>
-    <string name="health">Veselība</string>
-    <string name="personalization">Personalizācija</string>
-    <string name="sports">Sports</string>
+    <string name="smart_home">Viedā māja</string>
+    <string name="utilities">Rīki</string>
+    <string name="category_bar">Kategoriju josla</string>
 
     <string name="uninstall">Atinstalēt</string>
     <string name="hide">Paslēpt</string>

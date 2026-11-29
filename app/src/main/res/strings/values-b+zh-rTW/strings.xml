@@ -110,20 +110,14 @@
     <string name="unknown_artist">未知藝人</string>
 
     <string name="categories">類別</string>
-    <string name="unsorted">未分類</string>
     <string name="games">遊戲</string>
-    <string name="audio">音樂</string>
-    <string name="video">影視娛樂</string>
-    <string name="images">攝影</string>
-    <string name="social">社交</string>
-    <string name="news">新聞</string>
-    <string name="maps">導航</string>
-    <string name="productivity">生產力</string>
-    <string name="accessibility">輔助功能</string>
+    <string name="communication">通訊</string>
+    <string name="internet">網際網路</string>
+    <string name="media">媒體</string>
     <string name="finance">財務</string>
-    <string name="health">健康</string>
-    <string name="personalization">個人化</string>
-    <string name="sports">運動</string>
+    <string name="smart_home">智慧家庭</string>
+    <string name="utilities">工具</string>
+    <string name="category_bar">分類列</string>
 
     <string name="uninstall">解除安裝</string>
     <string name="hide">隱藏</string>

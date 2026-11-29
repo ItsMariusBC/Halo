@@ -153,8 +153,7 @@ public abstract class DrawerPage extends Fragment implements ScrollToTop {
 
         Measurements.addStatusBarListener(value -> {
             drawer.setPadding(drawer.getPaddingLeft(),
-                    value + (Measurements.isLandscape() ? Measurements.getDefaultPadding() :
-                            Measurements.dpToPx(Measurements.HEADER_SIZE_DP) + Measurements.getDefaultPadding()),
+                    getListTopPadding(value),
                     drawer.getPaddingRight(),
                     drawer.getPaddingBottom());
 
@@ -165,12 +164,12 @@ public abstract class DrawerPage extends Fragment implements ScrollToTop {
 
         drawer.setPadding(drawer.getPaddingLeft(),
                 drawer.getPaddingTop(), drawer.getPaddingRight(),
-                searchContainer.getPaddingBottom() + (search.getBottom() - search.getTop()));
+                getListBottomPadding(searchContainer.getPaddingBottom() + (search.getBottom() - search.getTop())));
 
         search.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) ->
                 drawer.setPadding(drawer.getPaddingLeft(),
                         drawer.getPaddingTop(), drawer.getPaddingRight(),
-                        searchContainer.getPaddingBottom() + (bottom - top)));
+                        getListBottomPadding(searchContainer.getPaddingBottom() + (bottom - top))));
 
         updateTitleTransforms(drawer);
 
@@ -179,6 +178,29 @@ public abstract class DrawerPage extends Fragment implements ScrollToTop {
 
     public boolean hideInflatedLayout() {
         return true;
+    }
+
+    /**
+     * @return whether the page shows its title above the list
+     */
+    protected boolean hasTitle() {
+        return true;
+    }
+
+    /**
+     * @return the space left above the list, which makes room for the title
+     */
+    protected int getListTopPadding(int statusBarHeight) {
+        return statusBarHeight + (Measurements.isLandscape() ? Measurements.getDefaultPadding() :
+                Measurements.dpToPx(Measurements.HEADER_SIZE_DP) + Measurements.getDefaultPadding());
+    }
+
+    /**
+     * @param searchBarSpace the height the search bar takes at the bottom of the page
+     * @return the space left below the list
+     */
+    protected int getListBottomPadding(int searchBarSpace) {
+        return searchBarSpace;
     }
 
     protected void showLayout() {
@@ -200,6 +222,12 @@ public abstract class DrawerPage extends Fragment implements ScrollToTop {
     }
 
     protected void updateTitleTransforms(@NonNull RecyclerView recyclerView) {
+        if (!hasTitle()) {
+            titleContainer.setVisibility(View.GONE);
+
+            return;
+        }
+
         titleContainer.post(() -> {
             int translation = recyclerView.computeVerticalScrollOffset();
 

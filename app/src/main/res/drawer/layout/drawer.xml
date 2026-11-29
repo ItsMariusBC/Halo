@@ -37,6 +37,13 @@
 
     </com.stario.launcher.ui.common.FadingEdgeLayout>
 
+    <!-- Kept out of the fader, which would dim the bar along with the page under it -->
+    <androidx.compose.ui.platform.ComposeView
+        android:id="@+id/category_bar"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
     <RelativeLayout
         android:layout_width="500dp"
         android:layout_height="match_parent"

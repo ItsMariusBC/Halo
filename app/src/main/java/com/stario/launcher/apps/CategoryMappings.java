@@ -23,6 +23,7 @@ import android.content.SharedPreferences;
 import androidx.annotation.NonNull;
 
 import com.stario.launcher.Stario;
+import com.stario.launcher.apps.families.AppFamilyResolver;
 import com.stario.launcher.exceptions.NoExistingInstanceException;
 import com.stario.launcher.preferences.Entry;
 
@@ -168,7 +169,11 @@ public class CategoryMappings {
                 return Integer.compare(aIndex, bIndex);
             }
 
-            return a.identifier.compareTo(b.identifier);
+            // Families come first, in their natural order
+            int rank = Integer.compare(AppFamilyResolver.defaultRank(a.identifier),
+                    AppFamilyResolver.defaultRank(b.identifier));
+
+            return rank != 0 ? rank : a.identifier.compareTo(b.identifier);
         }
 
         @Override

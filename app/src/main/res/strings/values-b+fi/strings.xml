@@ -110,19 +110,14 @@
     <string name="unknown_artist">Tuntematon esittäjä</string>
 
     <string name="categories">Kategoriat</string>
-    <string name="unsorted">Lajittelematon</string> <string name="games">Pelit</string>
-    <string name="audio">Musiikki</string>
-    <string name="video">Viihde</string>
-    <string name="images">Valokuvaus</string>
-    <string name="social">Sosiaalinen</string>
-    <string name="news">Uutiset</string>
-    <string name="maps">Navigointi</string>
-    <string name="productivity">Tuottavuus</string>
-    <string name="accessibility">Helppokäyttöisyys</string>
+    <string name="games">Pelit</string>
+    <string name="communication">Viestintä</string>
+    <string name="internet">Internet</string>
+    <string name="media">Media</string>
     <string name="finance">Rahoitus</string>
-    <string name="health">Terveys</string>
-    <string name="personalization">Personointi</string>
-    <string name="sports">Urheilu</string>
+    <string name="smart_home">Älykoti</string>
+    <string name="utilities">Työkalut</string>
+    <string name="category_bar">Luokkapalkki</string>
 
     <string name="uninstall">Poista asennus</string>
     <string name="hide">Piilota</string>

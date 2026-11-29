@@ -110,20 +110,14 @@
     <string name="unknown_artist">Ismeretlen előadó</string>
 
     <string name="categories">Kategóriák</string>
-    <string name="unsorted">Rendezetlen</string>
     <string name="games">Játékok</string>
-    <string name="audio">Zene</string>
-    <string name="video">Szórakozás</string>
-    <string name="images">Fotózás</string>
-    <string name="social">Közösségi</string>
-    <string name="news">Hírek</string>
-    <string name="maps">Navigáció</string>
-    <string name="productivity">Produktivitás</string>
-    <string name="accessibility">Kisegítő lehetőségek</string>
+    <string name="communication">Kommunikáció</string>
+    <string name="internet">Internet</string>
+    <string name="media">Média</string>
     <string name="finance">Pénzügy</string>
-    <string name="health">Egészség</string>
-    <string name="personalization">Személyre szabás</string>
-    <string name="sports">Sport</string>
+    <string name="smart_home">Okosotthon</string>
+    <string name="utilities">Segédprogramok</string>
+    <string name="category_bar">Kategóriasáv</string>
 
     <string name="uninstall">Eltávolítás</string>
     <string name="hide">Elrejtés</string>
