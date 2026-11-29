@@ -82,7 +82,7 @@ internal class HourglassRenderer : SecondsRenderer() {
         val rotation = HALF_TURN * turned * turned * (SMOOTH_STEP - 2 * turned)
 
         // Gravity as the glass sees it
-        val angle = Math.toRadians((frame.gravityAngle - rotation).toDouble())
+        val angle = Math.toRadians((frame.feltAngle - rotation).toDouble())
         val gravityX = -sin(angle).toFloat()
         val gravityY = cos(angle).toFloat()
 
@@ -187,7 +187,7 @@ internal class SandRenderer : SecondsRenderer() {
 
         // The sand comes in through the middle of the top edge
         pile.settle(
-            container, POINTS, 0f, -halfHeight, frame.gravityX, frame.gravityY, HEAP_SLOPE, frame.progress
+            container, POINTS, 0f, -halfHeight, frame.feltX, frame.feltY, HEAP_SLOPE, frame.progress
         )
 
         canvas.withSave {

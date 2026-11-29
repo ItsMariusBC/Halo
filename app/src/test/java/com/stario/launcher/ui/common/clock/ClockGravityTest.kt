@@ -69,43 +69,30 @@ class ClockGravityTest {
         const val TOLERANCE = 0.5f
     }
 
-    // Follows the angle frame after frame for the given time
-    private fun followFor(from: Float, to: Float, millis: Int, frameMillis: Int): Float {
-        var angle = from
-
-        repeat(millis / frameMillis) {
-            angle = ClockGravity.follow(angle, to, frameMillis.toLong())
-        }
-
-        return angle
+    @Test
+    fun holdingThePhoneDoesNotShake() {
+        assertEquals(0f to 0f, ClockGravity.shake(0.3f, -0.4f, ROTATION_0))
     }
 
     @Test
-    fun followingIsSmoothNotInstant() {
-        val oneFrame = ClockGravity.follow(0f, 90f, 16)
+    fun liftingThePhonePressesTheContentsDown() {
+        val (x, y) = ClockGravity.shake(0f, 5f, ROTATION_0)
 
-        assert(oneFrame > 0f && oneFrame < 18f) { "moved $oneFrame° in one frame" }
+        assertEquals(0f, x, TOLERANCE)
+        assert(y > 0f) { "pushed up: $y" }
     }
 
     @Test
-    fun followingCatchesUpInAThirdOfASecond() {
-        assert(followFor(0f, 90f, 360, 16) > 85f)
+    fun movingThePhoneRightThrowsTheContentsLeft() {
+        val (x, _) = ClockGravity.shake(5f, 0f, ROTATION_0)
+
+        assert(x < 0f) { "pushed right: $x" }
     }
 
     @Test
-    fun followingDoesNotDependOnTheFrameRate() {
-        assertEquals(followFor(0f, 90f, 240, 16), followFor(0f, 90f, 240, 8), 1f)
-    }
+    fun aJoltIsCapped() {
+        val (x, y) = ClockGravity.shake(0f, 200f, ROTATION_0)
 
-    @Test
-    fun followingTakesTheShortWayAcrossUpright() {
-        val angle = ClockGravity.follow(350f, 10f, 16)
-
-        assert(angle > 350f) { "went the long way: $angle°" }
-    }
-
-    @Test
-    fun noTimeMeansNoMove() {
-        assertEquals(42f, ClockGravity.follow(42f, 90f, 0), 0f)
+        assertEquals(2f, kotlin.math.hypot(x, y), TOLERANCE)
     }
 }

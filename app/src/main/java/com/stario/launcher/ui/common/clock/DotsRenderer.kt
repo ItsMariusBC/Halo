@@ -22,7 +22,10 @@ import kotlin.math.abs
 import kotlin.math.ln
 import kotlin.math.min
 
-/** Sixty dots lit one after the other. The only style that ignores how the phone is held. */
+/**
+ * Sixty dots lit one after the other. The only style that ignores how the phone is held; a shake
+ * still jolts the dots, up to half a cell.
+ */
 internal class DotsRenderer : SecondsRenderer() {
     override fun draw(canvas: Canvas, frame: SecondsFrame) {
         drawPill(canvas, frame)
@@ -45,14 +48,18 @@ internal class DotsRenderer : SecondsRenderer() {
         val alpha = paint.alpha
         val elapsed = frame.progress * SECONDS
 
+        val cell = min(cellWidth, cellHeight)
+        val shiftX = frame.shakeX * cell * SHAKE_SHIFT
+        val shiftY = frame.shakeY * cell * SHAKE_SHIFT
+
         for (index in 0 until SECONDS) {
             // The dot of the current second fades in
             val lit = (elapsed - index).coerceIn(0f, 1f)
 
             paint.alpha = (alpha * (UNLIT + (1 - UNLIT) * lit)).toInt()
             canvas.drawCircle(
-                frame.bounds.left + margin + cellWidth * (index % columns + HALF),
-                frame.bounds.top + margin + cellHeight * (index / columns + HALF),
+                frame.bounds.left + margin + cellWidth * (index % columns + HALF) + shiftX,
+                frame.bounds.top + margin + cellHeight * (index / columns + HALF) + shiftY,
                 radius,
                 paint
             )
@@ -70,5 +77,8 @@ internal class DotsRenderer : SecondsRenderer() {
         const val MARGIN = 1.6f
         const val DOT_SIZE = 0.3f
         const val UNLIT = 0.22f
+
+        // Cells a shake of one gravity moves the dots; the shake is capped at two
+        const val SHAKE_SHIFT = 0.25f
     }
 }

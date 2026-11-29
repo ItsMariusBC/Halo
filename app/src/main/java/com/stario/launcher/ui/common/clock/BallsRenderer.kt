@@ -48,7 +48,12 @@ internal class BallsRenderer(private val rising: Boolean) : SecondsRenderer() {
         val pull = (if (rising) BUBBLE_PULL else MARBLE_PULL) * 2 * halfHeight * heading
 
         populate(frame, halfWidth, halfHeight, heading)
-        advance(frame, frame.gravityX * pull, frame.gravityY * pull)
+        // A shake throws the balls about, a little harder than it would for real
+        advance(
+            frame,
+            (frame.gravityX + frame.shakeX * SHAKE_GAIN) * pull,
+            (frame.gravityY + frame.shakeY * SHAKE_GAIN) * pull
+        )
 
         val centerX = frame.bounds.centerX()
         val centerY = frame.bounds.centerY()
@@ -155,6 +160,8 @@ internal class BallsRenderer(private val rising: Boolean) : SecondsRenderer() {
         // Acceleration, in heights of the pill per second squared
         const val MARBLE_PULL = 6f
         const val BUBBLE_PULL = 2.2f
+
+        const val SHAKE_GAIN = 1.5f
 
         const val MARBLE_SIZE = 0.94f
         const val BUBBLE_SMALLEST = 0.7f

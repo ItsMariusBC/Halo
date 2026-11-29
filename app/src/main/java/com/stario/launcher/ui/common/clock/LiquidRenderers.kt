@@ -40,7 +40,7 @@ internal open class LiquidRenderer : SecondsRenderer() {
         canvas.withSave {
             clipToInside(this, frame)
             translate(frame.bounds.centerX(), frame.bounds.centerY())
-            rotate(frame.gravityAngle)
+            rotate(frame.feltAngle)
             drawLiquid(this, frame, radius, radius - diagonal * frame.progress)
         }
     }
@@ -98,13 +98,13 @@ internal class WaveRenderer : LiquidRenderer() {
 
         if (!lastAngle.isNaN()) {
             // Shortest way round from the last angle to this one
-            val turned = abs((frame.gravityAngle - lastAngle + WRAP_OFFSET) % FULL_TURN_DEGREES - FULL_TURN_DEGREES / 2)
+            val turned = abs((frame.feltAngle - lastAngle + WRAP_OFFSET) % FULL_TURN_DEGREES - FULL_TURN_DEGREES / 2)
 
             slosh = min(1f, slosh + turned * SLOSH_PER_DEGREE)
         }
 
         slosh *= exp(-seconds * SLOSH_DECAY)
-        lastAngle = frame.gravityAngle
+        lastAngle = frame.feltAngle
         lastUptime = frame.uptimeMillis
     }
 
