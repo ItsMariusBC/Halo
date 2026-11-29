@@ -39,6 +39,7 @@ import carbon.widget.ConstraintLayout;
 public class GlanceConstraintLayout extends ConstraintLayout {
     public final float RADIUS_AUTO = -1;
     private Paint strokePaint;
+    private int strokeColor;
     private float strokeWidth;
     private float minRadius;
     private float maxRadius;
@@ -76,7 +77,7 @@ public class GlanceConstraintLayout extends ConstraintLayout {
         strokePaint.setStyle(Paint.Style.STROKE);
 
         strokeWidth = 0;
-        int strokeColor = Color.TRANSPARENT;
+        strokeColor = Color.TRANSPARENT;
 
         if (attrs != null) {
             TypedArray a = getContext().getTheme().obtainStyledAttributes(
@@ -94,6 +95,20 @@ public class GlanceConstraintLayout extends ConstraintLayout {
 
         strokePaint.setStrokeWidth(strokeWidth * 2);
         strokePaint.setColor(strokeColor);
+    }
+
+    /**
+     * How opaque the card and its edge are, from 0 to 1. What the card holds stays as it is.
+     */
+    public void setBackgroundOpacity(@FloatRange(from = 0f, to = 1f) float opacity) {
+        int alpha = Math.round(opacity * 255);
+
+        if (getBackground() != null) {
+            getBackground().mutate().setAlpha(alpha);
+        }
+
+        strokePaint.setAlpha(Math.round(Color.alpha(strokeColor) * opacity));
+        invalidate();
     }
 
     public void setMaxRadius(@FloatRange(from = 0f) float radius) {

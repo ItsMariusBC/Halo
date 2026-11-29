@@ -53,6 +53,12 @@ public class DynamicGridLayout extends ViewGroup {
     private static final int MIN_COLS_LANDSCAPE = 5;
     private static final int MIN_ROWS_PORTRAIT = 5;
     private static final int MIN_ROWS_LANDSCAPE = 3;
+
+    /**
+     * Each row of the grid is split into this many: blocks are placed and sized by a fraction
+     * of a row. Callers still give positions and sizes in whole rows.
+     */
+    public static final int ROW_STEPS = 4;
     private static final long REORDER_DELAY_MS = 300;
     private static final float HINT_SCALE = 0.85f;
     private static final float HINT_ALPHA = 0.85f;
@@ -66,6 +72,7 @@ public class DynamicGridLayout extends ViewGroup {
     private int cellHeight;
     private int colCount;
     private int rowCount;
+    private int wholeRowCount;
 
     private String warningMessage;
 
@@ -116,7 +123,8 @@ public class DynamicGridLayout extends ViewGroup {
         }
 
         this.colCount = MIN_COLS_PORTRAIT;
-        this.rowCount = MIN_ROWS_PORTRAIT;
+        this.wholeRowCount = MIN_ROWS_PORTRAIT;
+        this.rowCount = MIN_ROWS_PORTRAIT * ROW_STEPS;
         this.isRearrangeable = false;
         this.templateManager = new GridTemplateManager(
                 (Stario) context.getApplicationContext(), key, templateResourceId);
@@ -181,7 +189,11 @@ public class DynamicGridLayout extends ViewGroup {
      * @noinspection ReplaceNullCheck
      */
     public void addItem(DraggableGridItem view, ItemLayoutData defaultTemplateData) {
-        ItemLayoutData saved = templateManager.getLayoutForSize(colCount, rowCount).get(view.itemId);
+        if (defaultTemplateData != null) {
+            defaultTemplateData = ItemLayoutData.scaledRows(defaultTemplateData, ROW_STEPS);
+        }
+
+        ItemLayoutData saved = currentLayout().get(view.itemId);
         ItemLayoutData data;
 
         if (saved != null) {
@@ -435,6 +447,10 @@ public class DynamicGridLayout extends ViewGroup {
         return false;
     }
 
+    private Map<String, ItemLayoutData> currentLayout() {
+        return templateManager.getFineLayout(colCount, wholeRowCount, ROW_STEPS);
+    }
+
     public void removeItem(DraggableGridItem view) {
         if (view == null) {
             return;
@@ -475,10 +491,11 @@ public class DynamicGridLayout extends ViewGroup {
         while ((availableWidth / colCount) > (minCellSizePx * 2)) colCount++;
         cellWidth = availableWidth / colCount;
 
-        rowCount = Math.max(Measurements.isLandscape()
+        wholeRowCount = Math.max(Measurements.isLandscape()
                 ? MIN_ROWS_LANDSCAPE : MIN_ROWS_PORTRAIT, availableHeight / minCellSizePx);
 
-        while ((availableHeight / rowCount) > (minCellSizePx * 2)) rowCount++;
+        while ((availableHeight / wholeRowCount) > (minCellSizePx * 2)) wholeRowCount++;
+        rowCount = wholeRowCount * ROW_STEPS;
         cellHeight = availableHeight / rowCount;
 
         if (colCount != lastMeasuredCols || rowCount != lastMeasuredRows) {
@@ -514,7 +531,7 @@ public class DynamicGridLayout extends ViewGroup {
     }
 
     private void reloadLayoutForCurrentSize() {
-        Map<String, ItemLayoutData> newConfig = templateManager.getLayoutForSize(colCount, rowCount);
+        Map<String, ItemLayoutData> newConfig = currentLayout();
         if (newConfig == null) {
             newConfig = new HashMap<>();
         }
@@ -1194,8 +1211,7 @@ public class DynamicGridLayout extends ViewGroup {
     }
 
     private void saveLayoutState() {
-        Map<String, ItemLayoutData> existing =
-                templateManager.getLayoutForSize(colCount, rowCount);
+        Map<String, ItemLayoutData> existing = currentLayout();
 
         if (existing == null) {
             existing = new HashMap<>();
@@ -1226,7 +1242,7 @@ public class DynamicGridLayout extends ViewGroup {
             existing.put(childItem.itemId, data);
         }
 
-        templateManager.saveUserLayout(colCount, rowCount, existing);
+        templateManager.saveFineLayout(colCount, wholeRowCount, ROW_STEPS, existing);
     }
 
     private GridState simulateMove(GridState initialState, View activeItem, int targetCol, int targetRow, int spanX, int spanY) {
@@ -1407,6 +1423,26 @@ public class DynamicGridLayout extends ViewGroup {
             this.minHeight = -1;
             this.maxRowSpan = -1;
             this.maxHeight = -1;
+        }
+
+        /**
+         * A copy of {@code data} on rows split into {@code steps}: positions and sizes along
+         * the rows are multiplied, sizes in pixels and along the columns stay as they are.
+         */
+        static ItemLayoutData scaledRows(ItemLayoutData data, int steps) {
+            ItemLayoutData scaled = new ItemLayoutData(data.id, data.col, data.row * steps,
+                    data.colSpan, data.rowSpan * steps);
+
+            scaled.minColSpan = data.minColSpan;
+            scaled.maxColSpan = data.maxColSpan;
+            scaled.minWidth = data.minWidth;
+            scaled.maxWidth = data.maxWidth;
+            scaled.minHeight = data.minHeight;
+            scaled.maxHeight = data.maxHeight;
+            scaled.minRowSpan = data.minRowSpan > 0 ? data.minRowSpan * steps : data.minRowSpan;
+            scaled.maxRowSpan = data.maxRowSpan > 0 ? data.maxRowSpan * steps : data.maxRowSpan;
+
+            return scaled;
         }
     }
 }

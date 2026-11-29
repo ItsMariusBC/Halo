@@ -17,6 +17,7 @@
 
 package com.stario.launcher.blocks
 
+import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import androidx.compose.foundation.background
@@ -30,11 +31,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.unit.dp
+import androidx.core.content.edit
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.stario.launcher.activities.settings.Section
 import com.stario.launcher.activities.settings.SectionTitle
 import com.stario.launcher.activities.settings.dialogs.OPAQUE
+import com.stario.launcher.Stario
 import com.stario.launcher.activities.settings.dialogs.OpacityRow
+import com.stario.launcher.preferences.Entry
 import com.stario.launcher.themes.StarioTheme
 import com.stario.launcher.themes.ThemedActivity
 import com.stario.launcher.ui.dialogs.ActionDialog
@@ -57,21 +61,43 @@ fun Modifier.blockCard(opacity: Float, edge: Float = 1f): Modifier {
         .border(1.dp, colors.surfaceContainerHigh.copy(alpha = opacity * edge), shape)
 }
 
-/** The settings every block has, opened from its menu. */
-class BlockDialog(
+/** How opaque the background of each block is, from 0 to 1, kept in `Entry.BLOCKS`. */
+object BlockBackgrounds {
+    private const val KEY = "com.stario.BLOCK_BACKGROUND."
+
+    @JvmStatic
+    fun get(context: Context, block: Block): Float =
+        (context.applicationContext as Stario).getSharedPreferences(Entry.BLOCKS)
+            .getFloat(KEY + block.name, 1f)
+
+    @JvmStatic
+    fun set(context: Context, block: Block, opacity: Float) =
+        (context.applicationContext as Stario).getSharedPreferences(Entry.BLOCKS)
+            .edit { putFloat(KEY + block.name, opacity) }
+}
+
+/** Opens the background setting of a block from its menu, and keeps what is chosen. */
+class BackgroundDialog(
     activity: ThemedActivity,
-    private val block: HomeBlock,
-    private val onOpacity: (Float) -> Unit
+    private val block: Block,
+    private val onOpacity: OnOpacity
 ) : ActionDialog(activity) {
+    fun interface OnOpacity {
+        fun onOpacity(opacity: Float)
+    }
+
     override fun inflateContent(inflater: LayoutInflater): View =
         ComposeView(activity).apply {
             setContent {
                 StarioTheme(activity) {
                     Column(Modifier.padding(20.dp)) {
-                        SectionTitle(block.block.label, first = true)
+                        SectionTitle(block.label, first = true)
                         Section {
-                            OpacityRow((block.backgroundOpacity * OPAQUE).toInt()) { alpha ->
-                                onOpacity(alpha / OPAQUE.toFloat())
+                            OpacityRow((BlockBackgrounds.get(activity, block) * OPAQUE).toInt()) { alpha ->
+                                val opacity = alpha / OPAQUE.toFloat()
+
+                                BlockBackgrounds.set(activity, block, opacity)
+                                onOpacity.onOpacity(opacity)
                             }
                         }
                     }

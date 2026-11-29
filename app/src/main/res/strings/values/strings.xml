@@ -80,6 +80,10 @@
     <string name="background">Background</string>
     <string name="clock_settings">Clock settings</string>
     <string name="clock_seconds">Seconds</string>
+    <string name="clock_include_date">Include the date</string>
+    <string name="today">Today</string>
+    <string name="tomorrow">Tomorrow</string>
+    <string name="clock_events">Coming events</string>
     <string name="clock_style_liquid">Liquid</string>
     <string name="clock_style_wave">Wave</string>
     <string name="clock_style_hourglass">Hourglass</string>
@@ -93,9 +97,7 @@
     <string name="coming_soon">Coming soon</string>
     <string name="wallpapers_soon">A gallery of wallpapers for Halo will be here. Until then, the wallpaper is picked with the system.</string>
     <string name="themes_soon">Themes that change the whole launcher, colours and icons together, will be here.</string>
-    <string name="block_glance">At a glance</string>
     <string name="block_music">Music</string>
-    <string name="block_agenda">Agenda</string>
     <string name="block_battery">Battery</string>
     <string name="block_note">Note</string>
     <string name="block_contacts">Favourite contacts</string>
@@ -182,7 +184,6 @@
     <string name="move_right">Move right</string>
 
     <!-- Media -->
-    <string name="unknown_artist">Unknown Artist</string>
 
     <!-- Categories -->
     <string name="categories">Categories</string>

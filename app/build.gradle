@@ -110,9 +110,7 @@ android {
                            'src/main/res/home',
                            'src/main/res/widgets',
                            'src/main/res/media',
-                           'src/main/res/weather',
-                           'src/main/res/glance',
-                           'src/main/res/calendar']
+                           'src/main/res/weather']
             }
         }
     }

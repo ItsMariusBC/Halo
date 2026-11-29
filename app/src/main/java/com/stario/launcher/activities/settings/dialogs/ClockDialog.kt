@@ -17,10 +17,15 @@
 
 package com.stario.launcher.activities.settings.dialogs
 
+import android.Manifest
+import android.content.SharedPreferences
+import android.content.pm.PackageManager
 import android.graphics.Paint
 import android.os.SystemClock
 import android.view.LayoutInflater
 import android.view.View
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -49,6 +54,7 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -57,6 +63,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.edit
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.stario.launcher.R
+import com.stario.launcher.activities.launcher.widgets.glance.extensions.weather.Weather
 import com.stario.launcher.activities.settings.Label
 import com.stario.launcher.activities.settings.Section
 import com.stario.launcher.activities.settings.SectionTitle
@@ -67,6 +74,7 @@ import com.stario.launcher.themes.DmSansMedium
 import com.stario.launcher.themes.StarioTheme
 import com.stario.launcher.themes.ThemedActivity
 import com.stario.launcher.ui.common.StylizedClockView
+import com.stario.launcher.ui.common.clock.ClockEvents
 import com.stario.launcher.ui.common.clock.SecondsFrame
 import com.stario.launcher.ui.common.clock.SecondsStyle
 import com.stario.launcher.ui.dialogs.ActionDialog
@@ -86,39 +94,32 @@ private const val PREVIEW_CORNER = 0.25f
 class ClockDialog(activity: ThemedActivity) : ActionDialog(activity) {
     override fun inflateContent(inflater: LayoutInflater): View {
         val preferences = activity.applicationContext.getSharedPreferences(Entry.CLOCK)
+        val weatherPreferences = activity.applicationContext.getSharedPreferences(Entry.WEATHER)
 
         return ComposeView(activity).apply {
             setContent {
                 StarioTheme(activity) {
-                    var style by remember {
-                        mutableStateOf(SecondsStyle.from(preferences.getString(SecondsStyle.PREFERENCE, null)))
-                    }
-                    var imperial by remember {
-                        mutableStateOf(
-                            preferences.getBoolean(
-                                StylizedClockView.IMPERIAL_KEY, Utils.isSystemUsingImperial(activity)
-                            )
-                        )
-                    }
-
-                    ClockSettings(
-                        style = style,
-                        onStyle = {
-                            style = it
-                            preferences.edit { putString(SecondsStyle.PREFERENCE, it.key) }
-                        },
-                        backgroundAlpha = preferences.getInt(StylizedClockView.BACKGROUND_ALPHA_KEY, 0),
-                        onBackgroundAlpha = {
-                            preferences.edit { putInt(StylizedClockView.BACKGROUND_ALPHA_KEY, it) }
-                        },
-                        imperial = imperial,
-                        onImperial = {
-                            imperial = it
-                            preferences.edit { putBoolean(StylizedClockView.IMPERIAL_KEY, it) }
-                        }
-                    )
+                    ClockSettingsContent(preferences, weatherPreferences, ::setEvents)
                 }
             }
+        }
+    }
+
+    // The events need the calendar: it is asked for the first time they are turned on
+    private fun setEvents(preferences: SharedPreferences, wanted: Boolean, onResult: (Boolean) -> Unit) {
+        fun apply(value: Boolean) {
+            preferences.edit { putBoolean(StylizedClockView.INCLUDE_EVENTS_KEY, value) }
+            onResult(value)
+        }
+
+        if (!wanted || ClockEvents.canRead(activity)) {
+            apply(wanted)
+
+            return
+        }
+
+        activity.requestPermissions(arrayOf(Manifest.permission.READ_CALENDAR)) { results ->
+            apply(results.isNotEmpty() && results.all { it == PackageManager.PERMISSION_GRANTED })
         }
     }
 
@@ -128,13 +129,80 @@ class ClockDialog(activity: ThemedActivity) : ActionDialog(activity) {
 }
 
 @Composable
+private fun ClockSettingsContent(
+    preferences: SharedPreferences,
+    weatherPreferences: SharedPreferences,
+    setEvents: (SharedPreferences, Boolean, (Boolean) -> Unit) -> Unit
+) {
+    val activity = LocalContext.current
+    var style by remember {
+        mutableStateOf(SecondsStyle.from(preferences.getString(SecondsStyle.PREFERENCE, null)))
+    }
+    var imperial by remember {
+        mutableStateOf(
+            preferences.getBoolean(
+                StylizedClockView.IMPERIAL_KEY, Utils.isSystemUsingImperial(activity)
+            )
+        )
+    }
+    var includeDate by remember {
+        mutableStateOf(preferences.getBoolean(StylizedClockView.INCLUDE_DATE_KEY, false))
+    }
+    var includeWeather by remember {
+        mutableStateOf(weatherPreferences.getBoolean(Weather.FORECAST_KEY, true))
+    }
+    var includeEvents by remember {
+        mutableStateOf(
+            preferences.getBoolean(StylizedClockView.INCLUDE_EVENTS_KEY, false) &&
+                ClockEvents.canRead(activity)
+        )
+    }
+
+    ClockSettings(
+        style = style,
+        onStyle = {
+            style = it
+            preferences.edit { putString(SecondsStyle.PREFERENCE, it.key) }
+        },
+        backgroundAlpha = preferences.getInt(StylizedClockView.BACKGROUND_ALPHA_KEY, 0),
+        onBackgroundAlpha = {
+            preferences.edit { putInt(StylizedClockView.BACKGROUND_ALPHA_KEY, it) }
+        },
+        switches = listOf(
+            FeatureSwitch(R.drawable.ic_ruler, R.string.imperial_units, imperial) {
+                imperial = it
+                preferences.edit { putBoolean(StylizedClockView.IMPERIAL_KEY, it) }
+            },
+            FeatureSwitch(R.drawable.ic_label, R.string.clock_include_date, includeDate) {
+                includeDate = it
+                preferences.edit { putBoolean(StylizedClockView.INCLUDE_DATE_KEY, it) }
+            },
+            FeatureSwitch(R.drawable.ic_weather, R.string.weather, includeWeather) {
+                includeWeather = it
+                weatherPreferences.edit { putBoolean(Weather.FORECAST_KEY, it) }
+            },
+            FeatureSwitch(R.drawable.ic_notifications, R.string.clock_events, includeEvents) { wanted ->
+                setEvents(preferences, wanted) { includeEvents = it }
+            }
+        )
+    )
+}
+
+/** A line of the settings with a switch. */
+private class FeatureSwitch(
+    @DrawableRes val icon: Int,
+    @StringRes val label: Int,
+    val checked: Boolean,
+    val onChange: (Boolean) -> Unit
+)
+
+@Composable
 private fun ClockSettings(
     style: SecondsStyle,
     onStyle: (SecondsStyle) -> Unit,
     backgroundAlpha: Int,
     onBackgroundAlpha: (Int) -> Unit,
-    imperial: Boolean,
-    onImperial: (Boolean) -> Unit
+    switches: List<FeatureSwitch>
 ) {
     Column(
         Modifier
@@ -149,7 +217,9 @@ private fun ClockSettings(
         Section {
             OpacityRow(backgroundAlpha, onBackgroundAlpha)
 
-            SwitchRow(R.drawable.ic_ruler, stringResource(R.string.imperial_units), imperial, onImperial)
+            switches.forEach { feature ->
+                SwitchRow(feature.icon, stringResource(feature.label), feature.checked, feature.onChange)
+            }
         }
     }
 }

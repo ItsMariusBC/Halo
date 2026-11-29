@@ -33,6 +33,9 @@ import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 
 import com.stario.launcher.R;
 import com.stario.launcher.activities.settings.dialogs.search.engine.SearchEngineDialog;
+import com.stario.launcher.blocks.BackgroundDialog;
+import com.stario.launcher.blocks.Block;
+import com.stario.launcher.blocks.BlockBackgrounds;
 import com.stario.launcher.preferences.Vibrations;
 import com.stario.launcher.sheet.drawer.dialog.ApplicationsDialog;
 import com.stario.launcher.themes.ThemedActivity;
@@ -60,6 +63,7 @@ public class SearchWidget {
     private SharedPreferences.OnSharedPreferenceChangeListener listener;
     private DynamicGridLayout.ItemLayoutData layoutData;
     private DraggableGridItem gridItem;
+    private View background;
     private boolean isAttached;
 
     /**
@@ -89,7 +93,8 @@ public class SearchWidget {
         ViewGroup root = (ViewGroup) activity.getLayoutInflater()
                 .inflate(R.layout.home_search, gridItem, false);
 
-        View background = root.findViewById(R.id.background);
+        background = root.findViewById(R.id.background);
+        setBackgroundOpacity(BlockBackgrounds.get(activity, Block.SEARCH));
         LayoutSizeObserver.attach(background, LayoutSizeObserver.WIDTH | LayoutSizeObserver.HEIGHT,
                 new LayoutSizeObserver.OnChange() {
                     @Override
@@ -157,11 +162,22 @@ public class SearchWidget {
                 ResourcesCompat.getDrawable(resources, R.drawable.ic_search_engine, activity.getTheme()),
                 view -> new SearchEngineDialog(activity).show()));
 
+        menu.add(new PopupMenu.Item(resources.getString(R.string.background),
+                ResourcesCompat.getDrawable(resources, R.drawable.ic_opacity, activity.getTheme()),
+                view -> new BackgroundDialog(activity, Block.SEARCH, this::setBackgroundOpacity).show()));
+
         menu.add(new PopupMenu.Item(resources.getString(R.string.rearrange),
                 ResourcesCompat.getDrawable(resources, R.drawable.ic_move, activity.getTheme()),
                 view -> view.post(rearrange)));
 
         return menu;
+    }
+
+    // The magnifier stays as it is
+    private void setBackgroundOpacity(float opacity) {
+        if (background.getBackground() != null) {
+            background.getBackground().mutate().setAlpha(Math.round(opacity * 255));
+        }
     }
 
     private void updateContainerState(DynamicGridLayout container, boolean shouldBeVisible) {

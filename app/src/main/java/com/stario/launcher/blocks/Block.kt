@@ -44,7 +44,6 @@ enum class Block(
 ) {
     CLOCK(R.string.clock, R.drawable.ic_watch, ClockWidget.CLOCK_WIDGET_KEY),
     SEARCH(R.string.search, R.drawable.ic_search, SearchWidget.SEARCH_WIDGET_KEY),
-    GLANCE(R.string.block_glance, R.drawable.ic_home),
     PINNED_CATEGORY(R.string.pinned_category, R.drawable.ic_pin),
 
     /** Android widgets sharing one place: a swipe to the side shows the next one. */
@@ -64,12 +63,6 @@ enum class Block(
         R.string.block_music, R.drawable.ic_music,
         "com.stario.BLOCK_MUSIC", shownByDefault = false
     ),
-
-    /** Current conditions and the next hours. */
-    WEATHER(R.string.weather, R.drawable.ic_weather, available = false),
-
-    /** The next events of the calendar. */
-    AGENDA(R.string.block_agenda, R.drawable.ic_label, available = false),
 
     /** A note that stays on the home screen. */
     NOTE(R.string.block_note, R.drawable.ic_edit, available = false),

@@ -29,7 +29,6 @@ import androidx.core.content.res.ResourcesCompat
 import com.stario.launcher.R
 import com.stario.launcher.blocks.battery.BatteryBlock
 import com.stario.launcher.blocks.music.MusicBlock
-import com.stario.launcher.preferences.Entry
 import com.stario.launcher.blocks.widgets.RotatingWidgetsBlock
 import com.stario.launcher.sheet.SheetsFocusController
 import com.stario.launcher.themes.ThemedActivity
@@ -53,7 +52,6 @@ class HomeBlocks(
     private class Placed(val block: HomeBlock, val item: DraggableGridItem)
 
     private val settings: SharedPreferences = activity.applicationContext.settings
-    private val preferences = activity.applicationContext.getSharedPreferences(Entry.BLOCKS)
     private val placed = HashMap<Block, Placed>()
 
     private val factories: Map<Block, () -> HomeBlock> = mapOf(
@@ -95,7 +93,7 @@ class HomeBlocks(
     @SuppressLint("ClickableViewAccessibility")
     private fun add(block: Block) {
         val homeBlock = factories.getValue(block)()
-        homeBlock.backgroundOpacity = preferences.getFloat(BACKGROUND + block.name, 1f)
+        homeBlock.backgroundOpacity = BlockBackgrounds.get(activity, block)
         val item = DraggableGridItem(activity)
         item.itemId = ITEM_PREFIX + block.name
 
@@ -140,9 +138,8 @@ class HomeBlocks(
                 resources.getString(R.string.background),
                 ResourcesCompat.getDrawable(resources, R.drawable.ic_opacity, activity.theme)
             ) {
-                BlockDialog(activity, homeBlock) { opacity ->
+                BackgroundDialog(activity, homeBlock.block) { opacity ->
                     homeBlock.backgroundOpacity = opacity
-                    preferences.edit { putFloat(BACKGROUND + homeBlock.block.name, opacity) }
                 }.show()
             }
         )
@@ -189,7 +186,6 @@ class HomeBlocks(
 
     private companion object {
         const val ITEM_PREFIX = "Block."
-        const val BACKGROUND = "com.stario.BLOCK_BACKGROUND."
         const val FRAME_GAP_DP = 3f
     }
 }
