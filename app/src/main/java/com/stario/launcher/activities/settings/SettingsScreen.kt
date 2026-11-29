@@ -542,13 +542,14 @@ private fun AboutCard(version: String, onUrl: (String) -> Unit) {
                 .padding(20.dp),
             horizontalAlignment = ViewCenterHorizontally
         ) {
+            // The mark fills three quarters of its icon: 53dp shows it 40dp high
             Image(
-                painter = painterResource(R.drawable.ic_stario),
+                painter = painterResource(R.drawable.ic_halo),
                 contentDescription = null,
                 modifier = Modifier
-                    .padding(top = 10.dp)
+                    .padding(top = 4.dp)
                     .fillMaxWidth()
-                    .height(40.dp),
+                    .height(53.dp),
                 contentScale = ContentScale.Fit
             )
             Label(
@@ -562,7 +563,7 @@ private fun AboutCard(version: String, onUrl: (String) -> Unit) {
 
             Row(Modifier.padding(top = 4.dp)) {
                 LinkButton(R.drawable.ic_website, 7.dp) { onUrl("https://yutila.com/software/stario") }
-                LinkButton(R.drawable.ic_github, 11.dp) { onUrl("https://github.com/yutila-org/stario") }
+                LinkButton(R.drawable.ic_github, 11.dp) { onUrl("https://github.com/ItsMariusBC/Halo") }
                 LinkButton(R.drawable.ic_discord, 11.dp) { onUrl("https://discord.gg/ndZdYbzVGP") }
             }
         }
