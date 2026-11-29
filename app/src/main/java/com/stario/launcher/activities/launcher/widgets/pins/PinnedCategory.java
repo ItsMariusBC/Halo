@@ -135,6 +135,8 @@ public class PinnedCategory {
         adapter = new PinnedAppsAdapter(activity,
                 preferences, popUpShowListener, transitionListener);
         adapter.setAllowGroup(true);
+        // The group stands for several apps: its long press is the one of the block
+        adapter.setOnGroupLongClick(() -> menu.open(createMenu(rearrange)));
 
         recycler.setItemAnimator(null);
         recycler.setLayoutManager(manager);
