@@ -39,9 +39,6 @@ import com.stario.launcher.ui.recyclers.overscroll.OverScrollRecyclerView;
 public class BottomSheetBehavior<V extends View> extends SheetBehavior<V> {
     private Boolean rememberInterceptResult = null;
     private boolean flung;
-    // Whether the list was away from its top when the finger went down: the gesture then only
-    // brings the list back up, and pulling the sheet down takes a new one
-    private boolean listAwayFromTop;
     private int initialX;
 
     public BottomSheetBehavior(@NonNull Context context, @Nullable AttributeSet attrs) {
@@ -148,7 +145,7 @@ public class BottomSheetBehavior<V extends View> extends SheetBehavior<V> {
                 setStateInternal(STATE_DRAGGING);
             }
         } else if (dy < 0) { // Downward
-            if (!listAwayFromTop && !target.canScrollVertically(-1)) {
+            if (!target.canScrollVertically(-1)) {
                 if (newTop <= collapsedOffset) {
                     if (!draggable) {
                         // Prevent dragging
@@ -203,8 +200,7 @@ public class BottomSheetBehavior<V extends View> extends SheetBehavior<V> {
                 initial = (int) event.getY();
                 rememberInterceptResult = null;
 
-                View list = nestedScrollingChildRef != null ? nestedScrollingChildRef.get() : null;
-                listAwayFromTop = list != null && list.isShown() && list.canScrollVertically(-1);
+                followNestedScrollingChildAt(parent, child, initialX, initial);
 
                 // Only intercept nested scrolling events here if the view not being moved by the
                 // ViewDragHelper.
@@ -253,10 +249,6 @@ public class BottomSheetBehavior<V extends View> extends SheetBehavior<V> {
                 }
 
                 if (state == STATE_EXPANDED && activePointerId == pointerId) {
-                    if (listAwayFromTop) {
-                        return false;
-                    }
-
                     View scroll = nestedScrollingChildRef != null ? nestedScrollingChildRef.get() : null;
 
                     if (scroll instanceof OverScrollRecyclerView) {

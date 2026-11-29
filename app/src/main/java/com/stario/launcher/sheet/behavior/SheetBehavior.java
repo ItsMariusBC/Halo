@@ -560,6 +560,45 @@ public abstract class SheetBehavior<V extends View> extends CoordinatorLayout.Be
         return null;
     }
 
+    /**
+     * Follows the list under the finger. A pager keeps the pages beside the current one, and
+     * those still count as shown: without this, the sheet could watch the list of another page.
+     */
+    protected void followNestedScrollingChildAt(@NonNull CoordinatorLayout parent, @NonNull View view,
+                                                int x, int y) {
+        View list = findNestedScrollingChildAt(parent, view, x, y);
+
+        if (list != null) {
+            nestedScrollingChildRef = new WeakReference<>(list);
+        }
+    }
+
+    @Nullable
+    private View findNestedScrollingChildAt(CoordinatorLayout parent, View view, int x, int y) {
+        if (!view.isShown() || !parent.isPointInChildBounds(view, x, y)) {
+            return null;
+        }
+
+        if (ViewCompat.isNestedScrollingEnabled(view) && !(view instanceof SwipeRefreshLayout)) {
+            return view;
+        }
+
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+
+            // The last children are drawn on top
+            for (int index = group.getChildCount() - 1; index >= 0; index--) {
+                View list = findNestedScrollingChildAt(parent, group.getChildAt(index), x, y);
+
+                if (list != null) {
+                    return list;
+                }
+            }
+        }
+
+        return null;
+    }
+
     @Nullable
     private ViewPager findPager(View view) {
         if (view instanceof ViewPager) {
