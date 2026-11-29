@@ -107,6 +107,7 @@ public class StylizedClockView extends View implements SensorEventListener {
     private Paint weatherPaint;
     private final RectF weatherRect = new RectF();
     private final Rect weatherIconBounds = new Rect();
+    private final Rect weatherTextBounds = new Rect();
     private float weatherTextX;
     private float weatherTextY;
 
@@ -805,9 +806,15 @@ public class StylizedClockView extends View implements SensorEventListener {
         return Math.max(weatherIcon != null ? iconSize : 0, textWidth);
     }
 
+    // The temperature counts by the ink of its glyphs, so the column looks centred on the digits
     private float weatherHeight(float iconSize, float gap) {
-        Paint.FontMetrics metrics = weatherPaint.getFontMetrics();
-        float textHeight = weatherText != null ? metrics.descent - metrics.ascent : 0;
+        float textHeight = 0;
+
+        if (weatherText != null) {
+            weatherPaint.getTextBounds(weatherText, 0, weatherText.length(), weatherTextBounds);
+            textHeight = weatherTextBounds.height();
+        }
+
         float iconHeight = weatherIcon != null ? iconSize : 0;
 
         return iconHeight + textHeight + (weatherIcon != null && weatherText != null ? gap : 0);
@@ -815,7 +822,6 @@ public class StylizedClockView extends View implements SensorEventListener {
 
     // A column against the right edge, centred on the digits: the icon, the temperature under it
     private void layoutWeather(float right, float centerY, float iconSize, float gap) {
-        Paint.FontMetrics metrics = weatherPaint.getFontMetrics();
         float iconHeight = weatherIcon != null ? iconSize : 0;
         float height = weatherHeight(iconSize, gap);
         float width = weatherColumnWidth(iconSize);
@@ -827,7 +833,7 @@ public class StylizedClockView extends View implements SensorEventListener {
                 Math.round(centerX + iconHeight / 2f), Math.round(top + iconHeight));
 
         weatherTextX = centerX;
-        weatherTextY = top + height - metrics.descent;
+        weatherTextY = top + height - (weatherText != null ? weatherTextBounds.bottom : 0);
     }
 
     private void setEventSize(float size, float scaleX) {
