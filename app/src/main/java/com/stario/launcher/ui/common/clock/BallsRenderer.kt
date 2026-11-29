@@ -23,11 +23,12 @@ import kotlin.math.min
 import kotlin.math.sqrt
 
 /**
- * One ball per second gone by. Marbles fall and pile up where the phone leans; bubbles
- * ([rising]) do the opposite. The pill empties when the minute ends.
+ * One ball per second gone by. Marbles are glass: heavy, they fall fast, roll and knock into
+ * each other. Bubbles ([rising]) are air in water: light, they rise slowly against the drag
+ * and drift. The pill empties when the minute ends.
  */
 internal class BallsRenderer(private val rising: Boolean) : SecondsRenderer() {
-    private val simulation = BallSimulation(SECONDS)
+    private val simulation = BallSimulation(SECONDS, if (rising) BUBBLE_DRAG else MARBLE_DRAG)
     private val outline = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private var lastUptime = 0L
     private var backlog = 0f
@@ -162,6 +163,10 @@ internal class BallsRenderer(private val rising: Boolean) : SecondsRenderer() {
         const val BUBBLE_PULL = 2.2f
 
         const val SHAKE_GAIN = 1.5f
+
+        // Share of its speed a ball keeps each step: glass barely slows, air in water does
+        const val MARBLE_DRAG = 0.993f
+        const val BUBBLE_DRAG = 0.96f
 
         const val MARBLE_SIZE = 0.94f
         const val BUBBLE_SMALLEST = 0.7f

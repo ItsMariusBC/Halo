@@ -27,9 +27,18 @@ import kotlin.math.hypot
 import kotlin.math.min
 import kotlin.math.sin
 
-/** A liquid that rises as the minute goes by and stays level when the phone is tilted. */
+/**
+ * Water that rises as the minute goes by. Its surface is carried by the pull like a weight on a
+ * spring: it follows a tilt with a little lag, sloshes past level and settles.
+ */
 internal open class LiquidRenderer : SecondsRenderer() {
     private val fill = RectF()
+    private val water = Slosh()
+    private var lastFrame = 0L
+
+    /** The tilt of the surface this frame, as a rotation in degrees. */
+    protected var surfaceAngle = 0f
+        private set
 
     override fun draw(canvas: Canvas, frame: SecondsFrame) {
         val diagonal = hypot(frame.bounds.width(), frame.bounds.height())
@@ -37,10 +46,15 @@ internal open class LiquidRenderer : SecondsRenderer() {
 
         drawPill(canvas, frame)
 
+        val elapsed = (frame.uptimeMillis - lastFrame).coerceIn(0, MAX_FRAME_MILLIS)
+        val seconds = if (lastFrame == 0L) 0f else elapsed / MILLIS
+        lastFrame = frame.uptimeMillis
+        surfaceAngle = water.follow(frame.feltAngle, seconds)
+
         canvas.withSave {
             clipToInside(this, frame)
             translate(frame.bounds.centerX(), frame.bounds.centerY())
-            rotate(frame.feltAngle)
+            rotate(surfaceAngle)
             drawLiquid(this, frame, radius, radius - diagonal * frame.progress)
         }
     }
@@ -58,6 +72,8 @@ internal open class LiquidRenderer : SecondsRenderer() {
 
     protected companion object {
         const val OVERDRAW = 100f
+        const val MILLIS = 1000f
+        const val MAX_FRAME_MILLIS = 100L
     }
 }
 
@@ -98,13 +114,13 @@ internal class WaveRenderer : LiquidRenderer() {
 
         if (!lastAngle.isNaN()) {
             // Shortest way round from the last angle to this one
-            val turned = abs((frame.feltAngle - lastAngle + WRAP_OFFSET) % FULL_TURN_DEGREES - FULL_TURN_DEGREES / 2)
+            val turned = abs((surfaceAngle - lastAngle + WRAP_OFFSET) % FULL_TURN_DEGREES - FULL_TURN_DEGREES / 2)
 
             slosh = min(1f, slosh + turned * SLOSH_PER_DEGREE)
         }
 
         slosh *= exp(-seconds * SLOSH_DECAY)
-        lastAngle = frame.feltAngle
+        lastAngle = surfaceAngle
         lastUptime = frame.uptimeMillis
     }
 
@@ -112,8 +128,6 @@ internal class WaveRenderer : LiquidRenderer() {
         const val TURN = (2 * Math.PI).toFloat()
         const val FULL_TURN_DEGREES = 360f
         const val WRAP_OFFSET = 540f
-        const val MILLIS = 1000f
-        const val MAX_FRAME_MILLIS = 100L
 
         // Heights are shares of the height of the pill, lengths shares of its width
         const val REST_AMPLITUDE = 0.025f

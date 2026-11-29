@@ -29,7 +29,7 @@ import kotlin.math.sign
  * apart and balls that left the container are pushed back in. It is stable with large time
  * steps and cheap for the sixty balls of a minute.
  */
-internal class BallSimulation(capacity: Int) {
+internal class BallSimulation(capacity: Int, private val damping: Float = DAMPING) {
     val x = FloatArray(capacity)
     val y = FloatArray(capacity)
     val radius = FloatArray(capacity)
@@ -71,8 +71,8 @@ internal class BallSimulation(capacity: Int) {
     /** Advances by [seconds] under an acceleration in pixels per second squared. */
     fun step(seconds: Float, accelerationX: Float, accelerationY: Float) {
         for (i in 0 until count) {
-            val velocityX = (x[i] - previousX[i]) * DAMPING
-            val velocityY = (y[i] - previousY[i]) * DAMPING
+            val velocityX = (x[i] - previousX[i]) * damping
+            val velocityY = (y[i] - previousY[i]) * damping
 
             previousX[i] = x[i]
             previousY[i] = y[i]
@@ -148,7 +148,7 @@ internal class BallSimulation(capacity: Int) {
     }
 
     private companion object {
-        // Share of its speed a ball keeps from one step to the next
+        // Share of its speed a ball keeps from one step to the next, unless told otherwise
         const val DAMPING = 0.985f
         const val RELAXATIONS = 6
         const val NUDGE = 0.01f

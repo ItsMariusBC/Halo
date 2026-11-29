@@ -18,10 +18,13 @@
 package com.stario.launcher.ui.common.clock
 
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
+import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.withSave
 import kotlin.math.cos
+import kotlin.math.hypot
 import kotlin.math.min
 import kotlin.math.sin
 
@@ -43,23 +46,115 @@ private fun Canvas.drawPolygon(points: FloatArray, count: Int, path: Path, paint
     drawPath(path, paint)
 }
 
-private fun streamPaint() = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-    style = Paint.Style.STROKE
-    strokeCap = Paint.Cap.ROUND
+private const val MILLIS = 1000f
+private const val MAX_FRAME_MILLIS = 100L
+
+// The plastic number's sequence scatters points evenly over a square, without clumps
+private const val SCATTER_X = 0.7548777f
+private const val SCATTER_Y = 0.5698403f
+private const val HALF = 0.5f
+
+private fun fraction(value: Float): Float = value - value.toInt()
+
+/**
+ * The grains of a heap of sand: specks a little darker or lighter than the sand, fixed in the
+ * heap, so they turn with it when it slides.
+ */
+private class Grains {
+    private val dark = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val light = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    /** Draws over the sand already filled in [sand], in a heap settled for [angle] degrees. */
+    @Suppress("LongParameterList")
+    fun draw(canvas: Canvas, sand: Path, sandColor: Int, reach: Float, grain: Float, angle: Float) {
+        dark.color = ColorUtils.blendARGB(sandColor, Color.BLACK, SHADE)
+        light.color = ColorUtils.blendARGB(sandColor, Color.WHITE, SHADE)
+
+        canvas.withSave {
+            clipPath(sand)
+            rotate(angle)
+
+            for (i in 0 until COUNT) {
+                val x = (2 * fraction(HALF + SCATTER_X * i) - 1) * reach
+                val y = (2 * fraction(HALF + SCATTER_Y * i) - 1) * reach
+                val size = grain * (SMALLEST + RANGE * fraction(i * SCATTER_Y * SIZE_SPREAD))
+
+                drawCircle(x, y, size, if (i % 2 == 0) dark else light)
+            }
+        }
+    }
+
+    private companion object {
+        const val COUNT = 520
+        const val SHADE = 0.22f
+        const val SMALLEST = 0.6f
+        const val RANGE = 0.8f
+        const val SIZE_SPREAD = 7f
+    }
 }
+
+/**
+ * Sand running from one point to another as grains falling one after the other.
+ *
+ * @param size the width of the stream.
+ */
+@Suppress("LongParameterList")
+private fun Canvas.drawFallingGrains(
+    fromX: Float, fromY: Float, toX: Float, toY: Float, size: Float, uptime: Long, paint: Paint
+) {
+    val length = hypot(toX - fromX, toY - fromY)
+    if (length <= 0f) {
+        return
+    }
+
+    val spacing = size * GRAIN_SPACING
+    val fallen = uptime * size * FALL_SPEED % spacing
+    val alongX = (toX - fromX) / length
+    val alongY = (toY - fromY) / length
+    var distance = fallen
+    var index = (uptime * size * FALL_SPEED / spacing).toInt()
+
+    while (distance < length) {
+        // Each grain strays a little from the line, as it would falling through the neck
+        val stray = (fraction(index * SCATTER_X) - HALF) * size * STRAY
+
+        drawCircle(
+            fromX + alongX * distance - alongY * stray,
+            fromY + alongY * distance + alongX * stray,
+            size / 2, paint
+        )
+
+        distance += spacing
+        index--
+    }
+}
+
+// Grains fall this many stream widths a millisecond, about a pill in half a second
+private const val FALL_SPEED = 0.06f
+private const val GRAIN_SPACING = 1.7f
+private const val STRAY = 0.8f
+
+// The size of the grains of the heaps, as a share of the height of the pill
+private const val GRAIN = 0.02f
+
+private fun elapsedSeconds(last: Long, now: Long): Float =
+    if (last == 0L) 0f else (now - last).coerceIn(0, MAX_FRAME_MILLIS) / MILLIS
 
 /**
  * An hourglass drawn in place of the pill. The sand of the upper bulb runs into the lower one
  * over the minute, both settle where the phone leans, and the glass turns over when the minute ends.
  */
 internal class HourglassRenderer : SecondsRenderer() {
+    private val heap = GrainHeap()
+    private val grains = Grains()
+    private val upperPath = Path()
+    private var lastFrame = 0L
     private val upper = FloatArray(2 * POINTS)
     private val lower = FloatArray(2 * POINTS)
     private val upperSand = SandPile(POINTS)
     private val lowerSand = SandPile(POINTS)
     private val path = Path()
     private val lowerPath = Path()
-    private val stream = streamPaint()
     private val glass = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL_AND_STROKE
         strokeJoin = Paint.Join.ROUND
@@ -81,8 +176,11 @@ internal class HourglassRenderer : SecondsRenderer() {
         val turned = 1 - (frame.progress * MINUTE_MILLIS / TURN_MILLIS).coerceIn(0f, 1f)
         val rotation = HALF_TURN * turned * turned * (SMOOTH_STEP - 2 * turned)
 
-        // Gravity as the glass sees it
-        val angle = Math.toRadians((frame.feltAngle - rotation).toDouble())
+        // The sand settles at the pace of grains, and the glass sees it turned with itself
+        val settled = heap.follow(frame.feltAngle, hypot(frame.shakeX, frame.shakeY),
+            elapsedSeconds(lastFrame, frame.uptimeMillis))
+        lastFrame = frame.uptimeMillis
+        val angle = Math.toRadians((settled - rotation).toDouble())
         val gravityX = -sin(angle).toFloat()
         val gravityY = cos(angle).toFloat()
 
@@ -97,16 +195,18 @@ internal class HourglassRenderer : SecondsRenderer() {
 
             drawPolygon(upper, POINTS, path, glass)
             drawPolygon(lower, POINTS, lowerPath, glass)
-            drawPolygon(upperSand.points, upperSand.count, path, frame.foreground)
+            val reach = hypot(halfWidth, halfHeight)
+            val grain = height * GRAIN
+
+            drawPolygon(upperSand.points, upperSand.count, upperPath, frame.foreground)
+            grains.draw(this, upperPath, frame.foreground.color, reach, grain, settled - rotation)
             drawPolygon(lowerSand.points, lowerSand.count, path, frame.foreground)
+            grains.draw(this, path, frame.foreground.color, reach, grain, settled - rotation)
 
             // Sand only runs while the upper bulb is above the lower one
             if (gravityY > RUNNING_TILT && lowerSand.depth > 0 && frame.progress < 1) {
-                stream.color = frame.foreground.color
-                stream.strokeWidth = neck
-
                 clipPath(lowerPath)
-                drawLine(0f, 0f, lowerSand.apexX, lowerSand.apexY, stream)
+                drawFallingGrains(0f, 0f, lowerSand.apexX, lowerSand.apexY, neck, frame.uptimeMillis, frame.foreground)
             }
         }
     }
@@ -166,12 +266,17 @@ internal class HourglassRenderer : SecondsRenderer() {
     }
 }
 
-/** Sand running from the top of the pill and heaping up where the phone leans. */
+/**
+ * Sand running from the top of the pill, grain after grain, and heaping up where the phone
+ * leans. The heap holds under a small tilt and slides at the pace of grains past it.
+ */
 internal class SandRenderer : SecondsRenderer() {
     private val container = FloatArray(2 * POINTS)
     private val pile = SandPile(POINTS)
     private val path = Path()
-    private val stream = streamPaint()
+    private val heap = GrainHeap()
+    private val grains = Grains()
+    private var lastFrame = 0L
 
     override fun draw(canvas: Canvas, frame: SecondsFrame) {
         drawPill(canvas, frame)
@@ -185,20 +290,27 @@ internal class SandRenderer : SecondsRenderer() {
 
         shape(halfWidth, halfHeight, min(frame.cornerRadius - inset, min(halfWidth, halfHeight)))
 
+        val settled = heap.follow(frame.feltAngle, hypot(frame.shakeX, frame.shakeY),
+            elapsedSeconds(lastFrame, frame.uptimeMillis))
+        lastFrame = frame.uptimeMillis
+        val angle = Math.toRadians(settled.toDouble())
+
         // The sand comes in through the middle of the top edge
         pile.settle(
-            container, POINTS, 0f, -halfHeight, frame.feltX, frame.feltY, HEAP_SLOPE, frame.progress
+            container, POINTS, 0f, -halfHeight, -sin(angle).toFloat(), cos(angle).toFloat(),
+            HEAP_SLOPE, frame.progress
         )
 
         canvas.withSave {
             clipToInside(this, frame)
             translate(frame.bounds.centerX(), frame.bounds.centerY())
             drawPolygon(pile.points, pile.count, path, frame.foreground)
+            grains.draw(this, path, frame.foreground.color, hypot(halfWidth, halfHeight),
+                frame.bounds.height() * GRAIN, settled)
 
             if (pile.depth > 0 && frame.progress < 1) {
-                stream.color = frame.foreground.color
-                stream.strokeWidth = frame.bounds.height() * STREAM
-                drawLine(0f, -halfHeight, pile.apexX, pile.apexY, stream)
+                drawFallingGrains(0f, -halfHeight, pile.apexX, pile.apexY,
+                    frame.bounds.height() * STREAM, frame.uptimeMillis, frame.foreground)
             }
         }
     }
