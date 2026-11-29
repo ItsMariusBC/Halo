@@ -46,7 +46,7 @@ internal class DotsRenderer : SecondsRenderer() {
 
         val paint = frame.foreground
         val alpha = paint.alpha
-        val elapsed = frame.progress * SECONDS
+        val elapsed = frame.filled * SECONDS
 
         val cell = min(cellWidth, cellHeight)
         val shiftX = frame.shakeX * cell * SHAKE_SHIFT

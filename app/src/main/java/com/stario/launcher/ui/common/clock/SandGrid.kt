@@ -113,6 +113,44 @@ internal class SandGrid(val width: Int, val height: Int, private val random: Ran
         }
     }
 
+    /**
+     * Lets one grain in through the top edge, as close to its middle as there is room, or into
+     * the deepest free cell when the top is taken.
+     */
+    fun pour(gravityX: Float, gravityY: Float) {
+        val middle = width / 2
+        var column = -1
+
+        for (offset in 0 until width) {
+            val left = middle - (offset + 1) / 2 * (if (offset % 2 == 0) 1 else -1)
+
+            if (left in 0 until width && cells[left] == EMPTY) {
+                column = left
+                break
+            }
+        }
+
+        if (column < 0 || !add(column, 0)) {
+            fill(1, gravityX, gravityY)
+        }
+    }
+
+    /** Removes [count] grains where [where] allows, the ones furthest against the pull first. */
+    fun take(count: Int, gravityX: Float, gravityY: Float, where: (x: Int, y: Int) -> Boolean) {
+        sortFor(gravityX, gravityY)
+
+        var left = count
+        for (i in order.indices.reversed()) {
+            val index = order[i]
+
+            if (left > 0 && cells[index] == GRAIN && where(index % width, index / width)) {
+                cells[index] = EMPTY
+                grains--
+                left--
+            }
+        }
+    }
+
     /** Turns the contents over, as the glass of an hourglass is turned. */
     fun turnOver() {
         cells.reverse()

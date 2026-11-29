@@ -34,6 +34,13 @@ class SecondsFrame {
     /** Share of the current minute that has passed, from 0 to 1. */
     var progress = 0f
 
+    /**
+     * How full the seconds should be: 0 when the minute starts, rising evenly to 1 a second
+     * before it ends, so the last second shows them full and what moves has time to settle.
+     */
+    val filled: Float
+        get() = (progress * SECONDS_IN_MINUTE / (SECONDS_IN_MINUTE - 1)).coerceIn(0f, 1f)
+
     /** Where "down" is on screen, as a rotation in degrees: 0 when the phone is upright. */
     var gravityAngle = 0f
     var uptimeMillis = 0L
@@ -103,3 +110,5 @@ abstract class SecondsRenderer {
         const val INSET_DIVISOR = 3f
     }
 }
+
+private const val SECONDS_IN_MINUTE = 60f

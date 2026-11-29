@@ -125,4 +125,27 @@ class SandGridTest {
 
         assertEquals(SandGrid.GRAIN, grid.at(17, 16))
     }
+
+    @Test
+    fun pouringSpreadsAlongTheTopOnceTheMiddleIsTaken() {
+        val grid = grid(10, 3)
+
+        repeat(30) {
+            grid.pour(0f, 1f)
+            repeat(10) { grid.step(0f, 1f) }
+        }
+
+        assertEquals(30, grid.grains)
+    }
+
+    @Test
+    fun takingRemovesTheGrainsAtTheTopFirst() {
+        val grid = grid(4, 4)
+        grid.fill(8, 0f, 1f)
+
+        grid.take(4, 0f, 1f) { _, _ -> true }
+
+        assertEquals(4, grid.grains)
+        assertEquals(4, grid.grainsBelow(2))
+    }
 }

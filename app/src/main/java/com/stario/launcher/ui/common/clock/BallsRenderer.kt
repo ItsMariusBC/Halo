@@ -83,7 +83,7 @@ internal class BallsRenderer(private val rising: Boolean) : SecondsRenderer() {
     }
 
     private fun populate(frame: SecondsFrame, halfWidth: Float, halfHeight: Float, heading: Int) {
-        val wanted = (frame.progress * SECONDS).toInt().coerceIn(0, SECONDS)
+        val wanted = (frame.filled * SECONDS).toInt().coerceIn(0, SECONDS)
         if (wanted < simulation.count) {
             // A new minute
             simulation.clear()
@@ -154,9 +154,9 @@ internal class BallsRenderer(private val rising: Boolean) : SecondsRenderer() {
         const val GOLDEN_RATIO = 0.618034f
         const val SILVER_RATIO = 0.414214f
 
-        // Share of the pill that sixty balls cover
-        const val MARBLE_FILL = 0.5f
-        const val BUBBLE_FILL = 0.42f
+        // Share of the pill that sixty balls cover: piled up, they reach its top
+        const val MARBLE_FILL = 0.74f
+        const val BUBBLE_FILL = 0.68f
 
         // Acceleration, in heights of the pill per second squared
         const val MARBLE_PULL = 6f

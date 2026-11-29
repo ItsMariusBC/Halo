@@ -48,6 +48,45 @@ class SecondsPhysicsTest {
         assertEquals(slow.angle, fast.angle, 0.5f)
     }
 
+    @Test
+    fun stillWaterStaysFlat() {
+        val surface = WaterSurface()
+
+        repeat(60) { surface.step(FRAME) }
+
+        assertEquals(0f, surface.heights.maxOf { kotlin.math.abs(it) }, 0f)
+    }
+
+    @Test
+    fun aPushRunsAlongTheSurface() {
+        val surface = WaterSurface()
+        surface.push(0, 1f)
+
+        repeat(12) { surface.step(FRAME) }
+
+        assert(kotlin.math.abs(surface.heights[6]) > 0.0005f) { "the wave did not travel" }
+    }
+
+    @Test
+    fun wavesDieOut() {
+        val surface = WaterSurface()
+        surface.tilt(2f)
+
+        repeat((4f / FRAME).toInt()) { surface.step(FRAME) }
+
+        assert(surface.heights.maxOf { kotlin.math.abs(it) } < 0.002f)
+    }
+
+    @Test
+    fun tiltingRaisesOneSide() {
+        val surface = WaterSurface()
+        surface.tilt(1f)
+
+        repeat(3) { surface.step(FRAME) }
+
+        assert(surface.heightAt(1f) > 0f && surface.heightAt(0f) < 0f)
+    }
+
     private companion object {
         const val FRAME = 1f / 60
     }

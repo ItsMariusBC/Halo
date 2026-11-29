@@ -242,7 +242,7 @@ internal class HourglassRenderer : SecondsRenderer() {
         val gravityX = -sin(angle).toFloat()
         val gravityY = cos(angle).toFloat()
 
-        val sand = sandFor(halfWidth, halfHeight, gravityX, gravityY, frame.progress)
+        val sand = sandFor(halfWidth, halfHeight, gravityX, gravityY, frame.filled)
         settle(sand, frame, gravityX, gravityY)
 
         glass.color = frame.background.color
@@ -261,7 +261,7 @@ internal class HourglassRenderer : SecondsRenderer() {
 
     // A grid over the glass, filled as the minute so far would have left it
     private fun sandFor(
-        halfWidth: Float, halfHeight: Float, gravityX: Float, gravityY: Float, progress: Float
+        halfWidth: Float, halfHeight: Float, gravityX: Float, gravityY: Float, filled: Float
     ): SandGrid {
         val rows = ROWS
         val cell = 2 * halfHeight / rows
@@ -280,12 +280,11 @@ internal class HourglassRenderer : SecondsRenderer() {
         }
 
         total = (sand.cells.count { it == SandGrid.EMPTY } / 2 * FULL).toInt()
-        val below = (total * progress).toInt()
+        val below = (total * filled).toInt()
         sand.fill(total - below, gravityX, gravityY) { _, y -> y < rows / 2 }
         sand.fill(below, gravityX, gravityY) { _, y -> y >= rows / 2 }
 
         grid = sand
-        lastProgress = progress
 
         return sand
     }
@@ -299,7 +298,15 @@ internal class HourglassRenderer : SecondsRenderer() {
 
         // The neck lets through as many grains as the minute calls for so far
         val neckRow = sand.height / 2
-        sand.gate(neckRow, ((total * frame.progress).toInt() - sand.grainsBelow(neckRow)).coerceAtLeast(0))
+        val owed = (total * frame.filled).toInt() - sand.grainsBelow(neckRow)
+
+        // Far behind, as after the screen was off: the grains that should have run are moved at once
+        if (owed > CATCH_UP) {
+            sand.take(owed, gravityX, gravityY) { _, y -> y < neckRow }
+            sand.fill(owed, gravityX, gravityY) { _, y -> y >= neckRow }
+        }
+
+        sand.gate(neckRow, ((total * frame.filled).toInt() - sand.grainsBelow(neckRow)).coerceAtLeast(0))
 
         backlog = min(backlog + elapsedSeconds(lastFrame, frame.uptimeMillis) * STEPS_PER_SECOND, MAX_STEPS.toFloat())
         lastFrame = frame.uptimeMillis
@@ -350,8 +357,11 @@ internal class HourglassRenderer : SecondsRenderer() {
         const val HALF = 0.5f
         const val SEED = 11L
 
-        // Share of a bulb the sand fills
-        const val FULL = 0.8f
+        // Share of a bulb the sand fills: all but a little air, so it still shifts when tilted
+        const val FULL = 0.95f
+
+        // Grains owed beyond this are moved at once instead of through the neck
+        const val CATCH_UP = 40
 
         // Shares of the height of the pill
         const val WALL = 0.045f
@@ -406,12 +416,20 @@ internal class SandRenderer : SecondsRenderer() {
         backlog = min(backlog + elapsedSeconds(lastFrame, frame.uptimeMillis) * STEPS_PER_SECOND, MAX_STEPS.toFloat())
         lastFrame = frame.uptimeMillis
 
-        val wanted = (capacity * frame.progress).toInt()
+        val wanted = (capacity * frame.filled).toInt()
+
+        // Far behind, as after the screen was off: the grains that should have fallen land at once
+        if (wanted - sand.grains > CATCH_UP) {
+            sand.fill(wanted - sand.grains, frame.feltX, frame.feltY)
+        }
+
         val agitation = agitationOf(frame)
         while (backlog >= 1f) {
-            // A grain at a time falls in through the middle of the top edge
-            if (sand.grains < wanted) {
-                sand.add(sand.width / 2 - random.nextInt(2), 0)
+            // Grains fall in through the top edge, as close to its middle as there is room
+            repeat(GRAINS_PER_STEP) {
+                if (sand.grains < wanted) {
+                    sand.pour(frame.feltX, frame.feltY)
+                }
             }
 
             sand.step(frame.feltX, frame.feltY, agitation)
@@ -445,8 +463,8 @@ internal class SandRenderer : SecondsRenderer() {
             overX <= 0 || overY <= 0 || hypot(overX, overY) <= corner
         }
 
-        capacity = (sand.cells.count { it == SandGrid.EMPTY } * FULL).toInt()
-        sand.fill((capacity * frame.progress).toInt(), frame.feltX, frame.feltY)
+        capacity = sand.cells.count { it == SandGrid.EMPTY }
+        sand.fill((capacity * frame.filled).toInt(), frame.feltX, frame.feltY)
 
         grid = sand
         lastProgress = frame.progress
@@ -459,7 +477,10 @@ internal class SandRenderer : SecondsRenderer() {
         const val HALF = 0.5f
         const val SEED = 5L
 
-        // Share of the pill the sand of a whole minute fills
-        const val FULL = 0.55f
+        // Grains owed beyond this land at once instead of falling one by one
+        const val CATCH_UP = 120
+
+        // Up to this many grains enter each step, enough to fill the pill within the minute
+        const val GRAINS_PER_STEP = 2
     }
 }
