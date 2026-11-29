@@ -24,9 +24,11 @@ import android.graphics.Path
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.withSave
 import kotlin.math.cos
+import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.min
 import kotlin.math.sin
+import kotlin.random.Random
 
 private const val HEAP_SLOPE = 0.55f
 private const val TRIANGLE = 3
@@ -54,69 +56,91 @@ private const val SCATTER_X = 0.7548777f
 private const val SCATTER_Y = 0.5698403f
 private const val HALF = 0.5f
 
-private fun fraction(value: Float): Float = value - value.toInt()
+private fun fraction(value: Float): Float = value - floor(value)
 
 /**
- * The grains of a heap of sand: specks a little darker or lighter than the sand, fixed in the
- * heap, so they turn with it when it slides.
+ * The grains of a heap of sand: fine specks a little darker or lighter than the sand, scattered
+ * at random but always the same way, fixed in the heap so they turn with it when it slides.
  */
 private class Grains {
-    private val dark = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val light = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val spots = FloatArray(2 * COUNT)
+    private val placed = FloatArray(COUNT)
+    private val dark = grainPaint()
+    private val light = grainPaint()
+
+    init {
+        val random = Random(SEED)
+
+        for (i in spots.indices) {
+            spots[i] = 2 * random.nextFloat() - 1
+        }
+    }
 
     /** Draws over the sand already filled in [sand], in a heap settled for [angle] degrees. */
     @Suppress("LongParameterList")
     fun draw(canvas: Canvas, sand: Path, sandColor: Int, reach: Float, grain: Float, angle: Float) {
         dark.color = ColorUtils.blendARGB(sandColor, Color.BLACK, SHADE)
         light.color = ColorUtils.blendARGB(sandColor, Color.WHITE, SHADE)
+        dark.strokeWidth = grain
+        light.strokeWidth = grain
 
         canvas.withSave {
             clipPath(sand)
             rotate(angle)
 
-            for (i in 0 until COUNT) {
-                val x = (2 * fraction(HALF + SCATTER_X * i) - 1) * reach
-                val y = (2 * fraction(HALF + SCATTER_Y * i) - 1) * reach
-                val size = grain * (SMALLEST + RANGE * fraction(i * SCATTER_Y * SIZE_SPREAD))
-
-                drawCircle(x, y, size, if (i % 2 == 0) dark else light)
+            // The first half of the spots are dark grains, the second half light ones
+            for (i in placed.indices) {
+                placed[i] = spots[i] * reach
             }
+            drawPoints(placed, 0, COUNT, dark)
+
+            for (i in placed.indices) {
+                placed[i] = spots[COUNT + i] * reach
+            }
+            drawPoints(placed, 0, COUNT, light)
         }
     }
 
     private companion object {
-        const val COUNT = 520
-        const val SHADE = 0.22f
-        const val SMALLEST = 0.6f
-        const val RANGE = 0.8f
-        const val SIZE_SPREAD = 7f
+        // Points of each shade, two floats each
+        const val COUNT = 2 * 900
+        const val SHADE = 0.2f
+        const val SEED = 7L
     }
 }
 
+private fun grainPaint() = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    style = Paint.Style.STROKE
+    strokeCap = Paint.Cap.ROUND
+}
+
 /**
- * Sand running from one point to another as grains falling one after the other.
+ * Sand running from one point to another: fine grains falling one after the other, scattered
+ * across the width of the stream.
  *
- * @param size the width of the stream.
+ * @param grain the size of a grain.
+ * @param width the width of the stream.
  */
 @Suppress("LongParameterList")
 private fun Canvas.drawFallingGrains(
-    fromX: Float, fromY: Float, toX: Float, toY: Float, size: Float, uptime: Long, paint: Paint
+    fromX: Float, fromY: Float, toX: Float, toY: Float, grain: Float, width: Float, uptime: Long, paint: Paint
 ) {
     val length = hypot(toX - fromX, toY - fromY)
     if (length <= 0f) {
         return
     }
 
-    val spacing = size * GRAIN_SPACING
-    val fallen = uptime * size * FALL_SPEED % spacing
+    val spacing = grain * GRAIN_SPACING
+    val travelled = uptime * width * FALL_SPEED
     val alongX = (toX - fromX) / length
     val alongY = (toY - fromY) / length
-    var distance = fallen
-    var index = (uptime * size * FALL_SPEED / spacing).toInt()
+    var distance = travelled % spacing
+    var index = (travelled / spacing).toInt()
 
     while (distance < length) {
-        // Each grain strays a little from the line, as it would falling through the neck
-        val stray = (fraction(index * SCATTER_X) - HALF) * size * STRAY
+        // Each grain keeps its own place across the stream and its own size as it falls
+        val stray = (fraction(index * SCATTER_X) - HALF) * width
+        val size = grain * (SMALLEST_FALLING + fraction(index * SCATTER_Y))
 
         drawCircle(
             fromX + alongX * distance - alongY * stray,
@@ -131,11 +155,12 @@ private fun Canvas.drawFallingGrains(
 
 // Grains fall this many stream widths a millisecond, about a pill in half a second
 private const val FALL_SPEED = 0.06f
-private const val GRAIN_SPACING = 1.7f
-private const val STRAY = 0.8f
+private const val GRAIN_SPACING = 1.2f
+private const val SMALLEST_FALLING = 0.7f
 
-// The size of the grains of the heaps, as a share of the height of the pill
-private const val GRAIN = 0.02f
+// The size of the grains, as a share of the height of the pill
+private const val GRAIN = 0.009f
+private const val FALLING_GRAIN = 0.014f
 
 private fun elapsedSeconds(last: Long, now: Long): Float =
     if (last == 0L) 0f else (now - last).coerceIn(0, MAX_FRAME_MILLIS) / MILLIS
@@ -206,7 +231,8 @@ internal class HourglassRenderer : SecondsRenderer() {
             // Sand only runs while the upper bulb is above the lower one
             if (gravityY > RUNNING_TILT && lowerSand.depth > 0 && frame.progress < 1) {
                 clipPath(lowerPath)
-                drawFallingGrains(0f, 0f, lowerSand.apexX, lowerSand.apexY, neck, frame.uptimeMillis, frame.foreground)
+                drawFallingGrains(0f, 0f, lowerSand.apexX, lowerSand.apexY, height * FALLING_GRAIN, neck,
+                    frame.uptimeMillis, frame.foreground)
             }
         }
     }
@@ -309,7 +335,7 @@ internal class SandRenderer : SecondsRenderer() {
                 frame.bounds.height() * GRAIN, settled)
 
             if (pile.depth > 0 && frame.progress < 1) {
-                drawFallingGrains(0f, -halfHeight, pile.apexX, pile.apexY,
+                drawFallingGrains(0f, -halfHeight, pile.apexX, pile.apexY, frame.bounds.height() * FALLING_GRAIN,
                     frame.bounds.height() * STREAM, frame.uptimeMillis, frame.foreground)
             }
         }
