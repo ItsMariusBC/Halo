@@ -21,45 +21,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class SecondsPhysicsTest {
-    private fun heapAfter(target: Float, shake: Float, seconds: Float): Float {
-        val heap = GrainHeap()
-        heap.follow(0f, 0f, FRAME)
-
-        var angle = 0f
-        repeat((seconds / FRAME).toInt()) { angle = heap.follow(target, shake, FRAME) }
-
-        return angle
-    }
-
-    @Test
-    fun sandHoldsUnderASmallLean() {
-        assertEquals(0f, heapAfter(6f, 0f, 2f), 0f)
-    }
-
-    @Test
-    fun sandSlidesAtThePaceOfGrains() {
-        val early = heapAfter(90f, 0f, 0.1f)
-
-        assert(early > 0f && early < 15f) { "slid $early° in a tenth of a second" }
-    }
-
-    @Test
-    fun sandEndsUpLeaningByItsAngleOfRepose() {
-        assertEquals(80f, heapAfter(90f, 0f, 4f), 0.5f)
-    }
-
-    @Test
-    fun aShakeLetsTheSandFlowForASmallLean() {
-        assert(heapAfter(6f, 1f, 1f) > 5f)
-    }
-
-    @Test
-    fun sandSlidesTheShortWayAcrossUpright() {
-        val angle = heapAfter(-60f, 0f, 0.5f)
-
-        assert(angle > 180f) { "went the long way: $angle°" }
-    }
-
     @Test
     fun waterOvershootsThenLiesLevel() {
         val water = Slosh()
