@@ -25,7 +25,6 @@ import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
 import android.os.SystemClock;
 import android.util.AttributeSet;
-import android.view.Surface;
 import android.view.View;
 import android.view.WindowManager;
 
@@ -37,6 +36,7 @@ import com.stario.launcher.R;
 import com.stario.launcher.Stario;
 import com.stario.launcher.preferences.Entry;
 import com.stario.launcher.ui.Measurements;
+import com.stario.launcher.ui.common.clock.ClockGravity;
 import com.stario.launcher.ui.common.clock.SecondsFrame;
 import com.stario.launcher.ui.common.clock.SecondsRenderer;
 import com.stario.launcher.ui.common.clock.SecondsStyle;
@@ -51,8 +51,6 @@ public class StylizedClockView extends View implements SensorEventListener {
     public static final String IMPERIAL_KEY = "com.stario.IMPERIAL";
 
     private static final float MIN_SCALING_RATIO_THRESHOLD = 0.2f;
-    private static final float LYING_ON_TABLE_THRESHOLD = 8.5f;
-    private static final float TILT_DEADZONE = 1.2f;
     private static final float TEST_HOUR_SIZE = 100f;
     private static final float BASE_GAP = 5f;
 
@@ -223,59 +221,14 @@ public class StylizedClockView extends View implements SensorEventListener {
         float y = event.values[1];
         float z = event.values[2];
 
-        float flatAmount = Math.min(1f,
-                Math.max(0f, Math.abs(z) - LYING_ON_TABLE_THRESHOLD));
         int rotation = ((WindowManager) stario.getSystemService(Context.WINDOW_SERVICE))
                 .getDefaultDisplay()
                 .getRotation();
+        float target = ClockGravity.INSTANCE.target(x, y, z, rotation, gravityAngle);
 
-        float adjustedX = x;
-        float adjustedY = y;
-        switch (rotation) {
-            // portrait
-            case Surface.ROTATION_0:
-                adjustedX = -x;
-                adjustedY = y;
-
-                break;
-            // landscape
-            case Surface.ROTATION_90:
-                adjustedX = y;
-                adjustedY = x;
-
-                break;
-            // reverse portrait
-            case android.view.Surface.ROTATION_180:
-                adjustedX = x;
-                adjustedY = -y;
-
-                break;
-            // reverse landscape
-            case android.view.Surface.ROTATION_270:
-                adjustedX = -y;
-                adjustedY = -x;
-
-                break;
-        }
-
-        float rawAngle = ((float) Math.toDegrees(Math.atan2(-adjustedX, adjustedY)) + 360f) % 360f;
-        if (z < 0) {
-            rawAngle += 180f;
-        }
-
-        if ((float) Math.sqrt(x * x + y * y) < TILT_DEADZONE) {
-            rawAngle = gravityAngle;
-        }
-
-        gravityAngle += 0.08f *
-                ((getDegreeStrengthBias(rawAngle, flatAmount) - gravityAngle + 540f) % 360f - 180f);
+        gravityAngle += 0.08f * ((target - gravityAngle + 540f) % 360f - 180f);
 
         invalidate();
-    }
-
-    private float getDegreeStrengthBias(float angle, float factor) {
-        float delta = ((0 - angle + 540f) % 360f) - 180f;
-        return (angle + delta * factor + 360f) % 360f;
     }
 
     @Override
