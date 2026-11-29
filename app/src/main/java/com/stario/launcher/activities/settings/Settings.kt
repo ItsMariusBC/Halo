@@ -51,6 +51,7 @@ import com.stario.launcher.activities.settings.dialogs.theme.ThemeDialog
 import com.stario.launcher.apps.IconPackManager
 import com.stario.launcher.apps.LauncherApplication
 import com.stario.launcher.apps.ProfileManager
+import com.stario.launcher.apps.categories.CategoriesDialog
 import com.stario.launcher.preferences.Entry
 import com.stario.launcher.preferences.NotificationDots
 import com.stario.launcher.preferences.Vibrations
@@ -196,6 +197,7 @@ class Settings : ThemedActivity() {
 
         return SettingsActions(
             onPageManager = ::openPageManager,
+            onCategories = showOnce({ CategoriesDialog(this) }),
             onTheme = showTheme(),
             onHiddenApps = showHiddenApps(),
             onIcons = showOnce({ IconsDialog(this) }, ::updateIconPackName),

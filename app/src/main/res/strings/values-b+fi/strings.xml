@@ -135,7 +135,6 @@
     <string name="application_label">Nimi</string>
     <string name="category_name_warning">Tämä luokka on jo olemassa.</string>
     <string name="application_label_warning">Nimen on oltava vähintään yhden merkin pituinen.</string>
-    <string name="category_warning">Tämä luo uuden luokan annetulla nimellä.</string>
 
     <string name="briefing">Yhteenveto</string>
     <string name="briefing_configurator">Yhteenveto</string>

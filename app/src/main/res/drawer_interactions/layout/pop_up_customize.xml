@@ -180,53 +180,13 @@
 
                 </LinearLayout>
 
-                <LinearLayout
-                    android:id="@+id/category_warning"
+                <androidx.compose.ui.platform.ComposeView
+                    android:id="@+id/category_picker"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="30dp"
+                    android:layout_marginStart="20dp"
                     android:layout_marginTop="10dp"
-                    android:layout_marginEnd="30dp"
-                    android:layout_marginBottom="10dp"
-                    android:gravity="center_vertical"
-                    android:visibility="gone">
-
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:src="@drawable/ic_warning_category" />
-
-                    <Space
-                        android:layout_width="20dp"
-                        android:layout_height="0px" />
-
-                    <TextView
-                        android:layout_width="0px"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:fontFamily="@font/dm_sans_regular"
-                        android:text="@string/category_warning"
-                        android:textColor="?attr/colorOnSurface"
-                        android:textSize="18sp" />
-
-                </LinearLayout>
-
-                <com.stario.launcher.ui.keyboard.extract.ExtractEditText
-                    android:id="@+id/category"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="30dp"
-                    android:layout_marginTop="10dp"
-                    android:layout_marginEnd="30dp"
-                    android:background="@drawable/label_background"
-                    android:fontFamily="@font/dm_sans_regular"
-                    android:imeOptions="actionGo"
-                    android:lines="1"
-                    android:maxLines="1"
-                    android:padding="15dp"
-                    android:singleLine="true"
-                    android:textColor="?attr/colorOnPrimaryContainer"
-                    android:textSize="18sp" />
+                    android:layout_marginEnd="20dp" />
 
             </LinearLayout>
 

@@ -135,7 +135,6 @@
     <string name="application_label">Etikett</string>
     <string name="category_name_warning">Den här kategorin finns redan.</string>
     <string name="application_label_warning">Etiketten måste vara minst ett tecken lång.</string>
-    <string name="category_warning">Detta kommer att skapa en ny kategori med det angivna namnet.</string>
 
     <string name="briefing">Din briefing</string>
     <string name="briefing_configurator">Briefing</string>

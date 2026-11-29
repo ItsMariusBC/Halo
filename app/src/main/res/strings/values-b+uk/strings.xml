@@ -153,7 +153,6 @@
     <string name="application_label">Мітка</string>
     <string name="category_name_warning">Така категорія вже існує.</string>
     <string name="application_label_warning">Мітка має містити щонайменше один символ.</string>
-    <string name="category_warning">Це створить нову категорію із вказаною назвою.</string>
 
     <!-- Briefing -->
     <string name="briefing">Ваш дайджест</string>

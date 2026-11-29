@@ -205,8 +205,23 @@
     <string name="browse_all_icons">Browse all icons</string>
     <string name="application_label">Label</string>
     <string name="category_name_warning">This category already exists.</string>
+    <string name="category_new">New category</string>
+    <string name="category_edit">Edit category</string>
+    <string name="category_icon">Icon</string>
+    <string name="category_create">Create</string>
+    <string name="category_save">Save</string>
+    <string name="category_delete">Delete category</string>
+    <string name="category_empty">No apps</string>
+    <string name="category_automatic">Automatic</string>
+    <plurals name="category_apps">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
+    <plurals name="category_delete_detail">
+        <item quantity="one">Its app goes back to its automatic category</item>
+        <item quantity="other">Its %d apps go back to their automatic category</item>
+    </plurals>
     <string name="application_label_warning">Label must be at least one character long.</string>
-    <string name="category_warning">This will create a new category with the provided name.</string>
 
     <!-- Briefing -->
     <string name="briefing">Your briefing</string>

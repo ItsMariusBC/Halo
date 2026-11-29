@@ -135,7 +135,6 @@
     <string name="application_label">Popis</string>
     <string name="category_name_warning">Táto kategória už existuje.</string>
     <string name="application_label_warning">Popis musí mať aspoň jeden znak.</string>
-    <string name="category_warning">Tým sa vytvorí nová kategória s poskytnutým názvom.</string>
 
     <string name="briefing">Vaše zhrnutie</string>
     <string name="briefing_configurator">Zhrnutie</string>

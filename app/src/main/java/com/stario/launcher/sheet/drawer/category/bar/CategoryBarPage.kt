@@ -82,9 +82,8 @@ import androidx.viewpager.widget.ViewPager
 import com.stario.launcher.R
 import com.stario.launcher.apps.Category
 import com.stario.launcher.apps.CategoryManager
-import com.stario.launcher.apps.families.AppFamily
-import com.stario.launcher.apps.families.AppFamilyResolver
-import com.stario.launcher.apps.popup.RenameCategoryDialog
+import com.stario.launcher.apps.categories.CategoryEditDialog
+import com.stario.launcher.apps.categories.CategoryIcons
 import com.stario.launcher.preferences.Entry
 import com.stario.launcher.sheet.drawer.category.Categories
 import com.stario.launcher.sheet.drawer.dialog.ApplicationsDialog
@@ -281,7 +280,7 @@ class CategoryBarPage : Fragment() {
             CategoryTab(
                 category.identifier,
                 manager.getCategoryName(category.identifier).orEmpty(),
-                iconOf(category.identifier)
+                CategoryIcons.of(category.identifier)
             )
         }
 
@@ -363,20 +362,7 @@ class CategoryBarPage : Fragment() {
     private fun rename() {
         val identifier = selected ?: return
 
-        RenameCategoryDialog(requireActivity() as ThemedActivity, identifier).show()
-    }
-
-    @DrawableRes
-    private fun iconOf(identifier: UUID): Int {
-        val family = AppFamily.entries.firstOrNull {
-            AppFamilyResolver.identifierOf(it) == identifier
-        }
-
-        return when {
-            family != null -> family.icon
-            CategoryManager.isManaged(identifier) -> R.drawable.ic_family_work
-            else -> R.drawable.ic_family_other
-        }
+        CategoryEditDialog(requireActivity() as ThemedActivity, identifier).show()
     }
 
     private inner class PagesAdapter : FragmentPagerAdapter(
@@ -409,17 +395,6 @@ class CategoryBarPage : Fragment() {
         private const val LIST_FADE_DP = 14f
     }
 }
-
-private val AppFamily.icon: Int
-    @DrawableRes get() = when (this) {
-        AppFamily.COMMUNICATION -> R.drawable.ic_family_communication
-        AppFamily.INTERNET -> R.drawable.ic_family_internet
-        AppFamily.GAMES -> R.drawable.ic_family_games
-        AppFamily.MEDIA -> R.drawable.ic_family_media
-        AppFamily.FINANCE -> R.drawable.ic_family_finance
-        AppFamily.SMART_HOME -> R.drawable.ic_family_smart_home
-        AppFamily.UTILITIES -> R.drawable.ic_family_utilities
-    }
 
 // The header and the bar each keep a zone of the page to themselves
 private const val HEADER_HEIGHT_DP = 64f

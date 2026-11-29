@@ -38,7 +38,9 @@ import com.stario.launcher.utils.Utils;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -63,6 +65,7 @@ public final class CategoryManager {
     private final CategoryMappings.Comparator<Category> comparator;
     private final List<CategoryListener> categoryListeners;
     private final SharedPreferences customCategoryNames;
+    private final SharedPreferences categoryIcons;
     private final SharedPreferences remappedCategories;
     private final AppFamilyResolver familyResolver;
     private final PackageManager packageManager;
@@ -72,6 +75,7 @@ public final class CategoryManager {
         this.categories = Collections.synchronizedList(new ArrayList<>());
         this.remappedCategories = stario.getSharedPreferences(Entry.CATEGORIES);
         this.customCategoryNames = stario.getSharedPreferences(Entry.CATEGORY_NAMES);
+        this.categoryIcons = stario.getSharedPreferences(Entry.CATEGORY_ICONS);
         this.packageManager = stario.getPackageManager();
         this.familyResolver = new AppFamilyResolver(packageManager);
         this.resolvedCategoryResources = new HashMap<>();
@@ -205,42 +209,6 @@ public final class CategoryManager {
         return null;
     }
 
-    public UUID getIdentifier(String name) {
-        return getIdentifier(name, false);
-    }
-
-    public UUID getIdentifier(String name, boolean includeDefaults) {
-        if (name == null) {
-            return null;
-        }
-
-        ArrayList<UUID> testedDefaults = new ArrayList<>();
-
-        for (Category category : categories) {
-            String categoryName = getCategoryName(category.identifier);
-
-            if (categoryName != null && categoryName.equalsIgnoreCase(name)) {
-                return category.identifier;
-            }
-
-            if (resolvedCategoryResources.containsKey(category.identifier.toString())) {
-                testedDefaults.add(category.identifier);
-            }
-        }
-
-        if (includeDefaults) {
-            for (Map.Entry<String, String> tester : resolvedCategoryResources.entrySet()) {
-                if (tester.getValue().equalsIgnoreCase(name) &&
-                        !testedDefaults.contains(UUID.fromString(tester.getKey()))) {
-
-                    return UUID.fromString(tester.getKey());
-                }
-            }
-        }
-
-        return null;
-    }
-
     public String getCategoryName(UUID identifier) {
         String name = customCategoryNames.getString(identifier.toString(), null);
 
@@ -267,28 +235,6 @@ public final class CategoryManager {
 
     public List<Category> getAll() {
         return Collections.unmodifiableList(categories);
-    }
-
-    public String getSuggestion(String input) {
-        if (input == null) {
-            return null;
-        }
-
-        for (String tester : resolvedCategoryResources.values()) {
-            if (tester.toLowerCase().startsWith(input.toLowerCase())) {
-                return tester;
-            }
-        }
-
-        for (Category category : categories) {
-            String name = getCategoryName(category.identifier);
-
-            if (name != null && name.toLowerCase().startsWith(input.toLowerCase())) {
-                return name;
-            }
-        }
-
-        return null;
     }
 
     private String getRemappedCategoryKey(@NonNull ApplicationInfo info, @NonNull UserHandle handle) {
@@ -321,6 +267,12 @@ public final class CategoryManager {
             }
         }
 
+        return getAutomaticCategory(applicationInfo, handle, systemLabel);
+    }
+
+    // Where the application goes when the user has not moved it
+    private @NonNull UUID getAutomaticCategory(@NonNull ApplicationInfo applicationInfo, @NonNull UserHandle handle,
+                                               @Nullable String systemLabel) {
         if (!handle.equals(ProfileManager.getOwner())) {
             return Utils.intToUUID(MANAGED_CATEGORY);
         }
@@ -331,6 +283,31 @@ public final class CategoryManager {
 
         return AppFamilyResolver.identifierOf(
                 familyResolver.familyOf(applicationInfo, systemLabel));
+    }
+
+    /**
+     * @return the category the application would be sorted in if the user had not moved it
+     */
+    public @NonNull UUID getAutomaticCategory(@NonNull LauncherApplication application) {
+        return getAutomaticCategory(application.info, application.handle, null);
+    }
+
+    /**
+     * @return whether the application is where the automatic sorting put it
+     */
+    public boolean isSortedAutomatically(@NonNull LauncherApplication application) {
+        return !remappedCategories.contains(getRemappedCategoryKey(application.info, application.handle));
+    }
+
+    /**
+     * Gives the application back to the automatic sorting.
+     */
+    public void sortAutomatically(@NonNull LauncherApplication application) {
+        remappedCategories.edit()
+                .remove(getRemappedCategoryKey(application.info, application.handle))
+                .apply();
+
+        place(application, getCategoryIdentifier(application.info, application.handle));
     }
 
     /**
@@ -417,24 +394,11 @@ public final class CategoryManager {
         return left;
     }
 
-    public UUID addCustomCategory(String name) {
-        UUID identifier = getIdentifier(name, true);
-        if (identifier == null) {
-            identifier = UUID.randomUUID();
-
-            customCategoryNames.edit()
-                    .putString(identifier.toString(), name).apply();
-        } else {
-            if (indexOf(identifier) == NO_CATEGORY) {
-                addCategory(identifier);
-            }
-        }
-
-        return identifier;
-    }
-
+    /**
+     * Puts the application in the category, where it stays whatever the automatic sorting says.
+     */
     public void updateCategory(LauncherApplication application, UUID uuid) {
-        if (uuid == null || application.getCategory().equals(uuid)) {
+        if (uuid == null) {
             return;
         }
 
@@ -442,8 +406,10 @@ public final class CategoryManager {
                 .putString(getRemappedCategoryKey(application.info, application.handle), uuid.toString())
                 .apply();
 
-        UUID category = getCategoryIdentifier(application.info, application.handle);
+        place(application, getCategoryIdentifier(application.info, application.handle));
+    }
 
+    private void place(LauncherApplication application, UUID category) {
         if (!application.category.equals(category)) {
             removeApplication(application);
             application.category = category;
@@ -451,17 +417,172 @@ public final class CategoryManager {
         }
     }
 
-    public void updateCategory(UUID categoryIdentifier, String text) {
-        if (getIdentifier(text, true) != null) {
-            return;
+    /**
+     * @return whether the category was created by the user, as opposed to a family or the
+     * category of the work profile
+     */
+    public boolean isCustom(@NonNull UUID identifier) {
+        return !resolvedCategoryResources.containsKey(identifier.toString());
+    }
+
+    /**
+     * Every category an application can be put in, in the order of the drawer: the ones
+     * holding applications, then the families and the categories of the user that are empty.
+     * The category of the work profile is left out.
+     */
+    public List<UUID> getChoices() {
+        LinkedHashSet<UUID> identifiers = new LinkedHashSet<>();
+
+        synchronized (categories) {
+            for (Category category : categories) {
+                identifiers.add(category.identifier);
+            }
+        }
+
+        for (AppFamily family : AppFamily.values()) {
+            identifiers.add(AppFamilyResolver.identifierOf(family));
+        }
+
+        for (String key : customCategoryNames.getAll().keySet()) {
+            try {
+                UUID identifier = UUID.fromString(key);
+
+                if (isCustom(identifier)) {
+                    identifiers.add(identifier);
+                }
+            } catch (IllegalArgumentException exception) {
+                // Not a category
+            }
+        }
+
+        identifiers.remove(Utils.intToUUID(MANAGED_CATEGORY));
+
+        ArrayList<UUID> choices = new ArrayList<>(identifiers);
+        choices.sort(Comparator.comparingInt((UUID identifier) -> {
+                    int index = indexOf(identifier);
+
+                    return index == NO_CATEGORY ? Integer.MAX_VALUE : index;
+                })
+                .thenComparingInt(AppFamilyResolver::defaultRank)
+                .thenComparing(identifier -> String.valueOf(getCategoryName(identifier)),
+                        String.CASE_INSENSITIVE_ORDER));
+
+        return choices;
+    }
+
+    // Names are compared without case, as the drawer shows them
+    private boolean isNameTaken(String name, @Nullable UUID except) {
+        for (UUID identifier : getChoices()) {
+            if (!identifier.equals(except) && name.equalsIgnoreCase(getCategoryName(identifier))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Creates an empty category. It shows in the drawer once an application is put in it.
+     *
+     * @return the new category, or {@code null} when the name is empty or already used
+     */
+    public @Nullable UUID createCategory(@Nullable String name) {
+        String trimmed = name != null ? name.trim() : "";
+
+        if (trimmed.isEmpty() || isNameTaken(trimmed, null)) {
+            return null;
+        }
+
+        UUID identifier = UUID.randomUUID();
+        customCategoryNames.edit()
+                .putString(identifier.toString(), trimmed)
+                .apply();
+
+        return identifier;
+    }
+
+    /**
+     * @return whether the category took the name, which fails when it is empty or used by another
+     */
+    public boolean renameCategory(@NonNull UUID identifier, @Nullable String name) {
+        String trimmed = name != null ? name.trim() : "";
+
+        if (trimmed.isEmpty() || isNameTaken(trimmed, identifier)) {
+            return false;
         }
 
         customCategoryNames.edit()
-                .putString(categoryIdentifier.toString(), text)
+                .putString(identifier.toString(), trimmed)
                 .apply();
+        notifyChanged(identifier);
 
-        for (CategoryListener listener : categoryListeners) {
-            listener.onChanged(get(categoryIdentifier));
+        return true;
+    }
+
+    /**
+     * @return the key of the icon the user chose for the category, {@code null} for its own
+     */
+    public @Nullable String getCategoryIcon(@NonNull UUID identifier) {
+        return categoryIcons.getString(identifier.toString(), null);
+    }
+
+    public void setCategoryIcon(@NonNull UUID identifier, @Nullable String icon) {
+        if (icon == null) {
+            categoryIcons.edit().remove(identifier.toString()).apply();
+        } else {
+            categoryIcons.edit().putString(identifier.toString(), icon).apply();
+        }
+
+        notifyChanged(identifier);
+    }
+
+    /**
+     * Deletes a category the user created. Its applications go back to the category the
+     * automatic sorting puts them in.
+     */
+    public void deleteCategory(@NonNull UUID identifier) {
+        if (!isCustom(identifier)) {
+            return;
+        }
+
+        String key = identifier.toString();
+        SharedPreferences.Editor editor = remappedCategories.edit();
+
+        for (Map.Entry<String, ?> entry : remappedCategories.getAll().entrySet()) {
+            if (key.equals(entry.getValue())) {
+                editor.remove(entry.getKey());
+            }
+        }
+
+        editor.apply();
+        customCategoryNames.edit().remove(key).apply();
+        categoryIcons.edit().remove(key).apply();
+
+        Category category = get(identifier);
+        if (category == null) {
+            return;
+        }
+
+        // All the removals are posted before the additions, so the index they captured holds
+        List<LauncherApplication> applications = new ArrayList<>(category.getAll());
+
+        for (LauncherApplication application : applications) {
+            removeApplication(application);
+        }
+
+        for (LauncherApplication application : applications) {
+            application.category = getCategoryIdentifier(application.info, application.handle);
+            addApplication(application);
+        }
+    }
+
+    private void notifyChanged(UUID identifier) {
+        Category category = get(identifier);
+
+        if (category != null) {
+            for (CategoryListener listener : categoryListeners) {
+                listener.onChanged(category);
+            }
         }
     }
 
