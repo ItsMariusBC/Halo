@@ -44,7 +44,6 @@ import androidx.appcompat.content.res.AppCompatResources;
 
 import com.stario.launcher.R;
 import com.stario.launcher.preferences.Entry;
-import com.stario.launcher.preferences.Vibrations;
 import com.stario.launcher.sheet.SheetDialogFragment;
 import com.stario.launcher.sheet.SheetType;
 import com.stario.launcher.sheet.widgets.Widget;
@@ -53,6 +52,8 @@ import com.stario.launcher.sheet.widgets.configurator.WidgetConfigurator;
 import com.stario.launcher.themes.ThemedActivity;
 import com.stario.launcher.ui.Measurements;
 import com.stario.launcher.ui.common.FadingEdgeLayout;
+import com.stario.launcher.ui.common.frame.FramedMenu;
+import com.stario.launcher.ui.common.frame.MenuFrame;
 import com.stario.launcher.ui.popup.PopupMenu;
 import com.stario.launcher.ui.utils.animation.Animation;
 import com.stario.launcher.ui.widgets.WidgetContainer;
@@ -66,6 +67,7 @@ import java.util.List;
 import java.util.PriorityQueue;
 
 public class WidgetsDialog extends SheetDialogFragment {
+    private static final int WIDGET_FRAME_RADIUS_DP = 20;
     private static final String TAG = "WidgetsDialog";
     private static final int HOST_ID = 219672;
     private static final int MAX_COUNT = 15;
@@ -328,9 +330,10 @@ public class WidgetsDialog extends SheetDialogFragment {
         AppWidgetHostView host = requireWidgetHost()
                 .createView(activity.getApplicationContext(), widget.id, info);
 
-        host.setOnLongClickListener(v -> {
-            Vibrations.getInstance().vibrate();
+        FramedMenu framedMenu = new FramedMenu(activity, host,
+                MenuFrame.inside(host, Measurements.dpToPx(WIDGET_FRAME_RADIUS_DP)));
 
+        host.setOnLongClickListener(v -> {
             PopupMenu menu = new PopupMenu(activity);
             Resources resources = getResources();
 
@@ -381,12 +384,10 @@ public class WidgetsDialog extends SheetDialogFragment {
                     AppCompatResources.getDrawable(activity, R.drawable.ic_move_down),
                     view -> moveWidgetUpDown(widget, -1)));
 
-            menu.setOnDismissListener(() -> host.animate().scaleY(1)
+            framedMenu.open(menu, true, () -> host.animate().scaleY(1)
                     .scaleX(1)
                     .alpha(1)
                     .setDuration(Animation.SHORT.getDuration()));
-
-            menu.show(activity, host, PopupMenu.PIVOT_CENTER_HORIZONTAL, true);
 
             return true;
         });

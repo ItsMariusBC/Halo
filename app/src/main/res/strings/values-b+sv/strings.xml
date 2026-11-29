@@ -45,13 +45,20 @@
     <string name="lock_gesture">Dubbeltryck för att låsa</string>
     <string name="legacy_lock_animation">Gammal låsanimering</string>
     <string name="imperial_units">Imperialenheter</string>
-    <string name="weather_forecast">Väderprognos</string>
     <string name="weather_location">Plats</string>
     <string name="location_ip_based">IP-geolokaliserad (ungefärlig)</string>
     <string name="precise_location">Nuvarande plats (exakt)</string>
-    <string name="search_shortcut">Sökgenväg</string>
     <string name="clock">Klocka</string>
     <string name="background">Bakgrund</string>
+    <string name="clock_settings">Klockinställningar</string>
+    <string name="clock_seconds">Sekunder</string>
+    <string name="clock_style_liquid">Vätska</string>
+    <string name="clock_style_wave">Våg</string>
+    <string name="clock_style_hourglass">Timglas</string>
+    <string name="clock_style_sand">Sand</string>
+    <string name="clock_style_marbles">Kulor</string>
+    <string name="clock_style_bubbles">Bubblor</string>
+    <string name="clock_style_dots">Prickar</string>
     <string name="weather">Väder</string>
     <string name="lock">lås</string>
 
@@ -66,12 +73,12 @@
     <string name="proceed_button">Fortsätt</string>
 
     <string name="read_notifications">Läs aviseringar</string>
-    <string name="notifications_access">Stario behöver åtkomst till aviseringar för att denna funktion ska fungera.</string>
+    <string name="notifications_access">Halo behöver åtkomst till aviseringar för att denna funktion ska fungera.</string>
 
     <string name="location_reasoning">Tillåt platsåtkomst från systeminställningarna.</string>
 
     <string name="use_accessibility">Använd tillgänglighetstjänster</string>
-    <string name="accessibility_notice">Stario behöver åtkomst till tillgänglighetstjänster för att denna funktion ska fungera.</string>
+    <string name="accessibility_notice">Halo behöver åtkomst till tillgänglighetstjänster för att denna funktion ska fungera.</string>
 
     <string name="dynamic">Dynamisk</string>
     <string name="monochrome">Monokrom</string>
@@ -107,23 +114,16 @@
     <string name="widget_one">widget</string>
     <string name="widget_many">widgets</string>
 
-    <string name="unknown_artist">Okänd artist</string>
 
     <string name="categories">Kategorier</string>
-    <string name="unsorted">Osorterade</string>
     <string name="games">Spel</string>
-    <string name="audio">Musik</string>
-    <string name="video">Underhållning</string>
-    <string name="images">Fotografi</string>
-    <string name="social">Sociala medier</string>
-    <string name="news">Nyheter</string>
-    <string name="maps">Navigering</string>
-    <string name="productivity">Produktivitet</string>
-    <string name="accessibility">Tillgänglighet</string>
+    <string name="communication">Kommunikation</string>
+    <string name="internet">Internet</string>
+    <string name="media">Media</string>
     <string name="finance">Ekonomi</string>
-    <string name="health">Hälsa</string>
-    <string name="personalization">Personalisering</string>
-    <string name="sports">Sport</string>
+    <string name="smart_home">Smarta hem</string>
+    <string name="utilities">Verktyg</string>
+    <string name="category_bar">Kategorifält</string>
 
     <string name="uninstall">Avinstallera</string>
     <string name="hide">Dölj</string>
@@ -135,7 +135,6 @@
     <string name="application_label">Etikett</string>
     <string name="category_name_warning">Den här kategorin finns redan.</string>
     <string name="application_label_warning">Etiketten måste vara minst ett tecken lång.</string>
-    <string name="category_warning">Detta kommer att skapa en ny kategori med det angivna namnet.</string>
 
     <string name="briefing">Din briefing</string>
     <string name="briefing_configurator">Briefing</string>
@@ -157,7 +156,7 @@
     <string name="search_hidden_apps">Sök i dolda appar</string>
     <string name="unauthorized">Kagi-servrar rapporterade obehörig åtkomst. Är din API-nyckel giltig?</string>
     <string name="to_search">för att söka med Kagi</string>
-    <string name="kagi_dependency">Stario förlitar sig på data från Kagi för att tillhandahålla sökresultat.</string>
+    <string name="kagi_dependency">Halo förlitar sig på data från Kagi för att tillhandahålla sökresultat.</string>
     <string name="kagi_api_key">API-nyckel för Kagi</string>
     <string name="api_key">API-nyckel</string>
 

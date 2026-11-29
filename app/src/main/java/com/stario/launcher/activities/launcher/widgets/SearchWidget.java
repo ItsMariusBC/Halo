@@ -21,18 +21,29 @@ import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.Resources;
+import android.graphics.Path;
+import android.graphics.Rect;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.animation.LinearInterpolator;
 
+import androidx.core.content.res.ResourcesCompat;
 import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 
 import com.stario.launcher.R;
+import com.stario.launcher.activities.settings.dialogs.search.engine.SearchEngineDialog;
+import com.stario.launcher.blocks.BackgroundDialog;
+import com.stario.launcher.blocks.Block;
+import com.stario.launcher.blocks.BlockBackgrounds;
 import com.stario.launcher.preferences.Vibrations;
-import com.stario.launcher.sheet.SheetsFocusController;
 import com.stario.launcher.sheet.drawer.dialog.ApplicationsDialog;
 import com.stario.launcher.themes.ThemedActivity;
+import com.stario.launcher.ui.Measurements;
+import com.stario.launcher.ui.common.frame.FramedMenu;
 import com.stario.launcher.ui.common.grid.DraggableGridItem;
 import com.stario.launcher.ui.common.grid.DynamicGridLayout;
+import com.stario.launcher.ui.popup.PopupMenu;
 import com.stario.launcher.ui.utils.LayoutSizeObserver;
 import com.stario.launcher.ui.utils.UiUtils;
 
@@ -40,18 +51,28 @@ public class SearchWidget {
     public static final String SEARCH_WIDGET_KEY = "com.stario.HOMESCREEN_SEARCH_WIDGET_VISIBLE";
 
     private static final String SEARCH_TAG = "SearchWidget";
+    private static final int FRAME_GAP_DP = 4;
+
+    // How far the lobes of the button reach, as a share of half its view
+    private static final float BUTTON_REACH = 1.08f;
 
     private final SharedPreferences preferences;
     private final ThemedActivity activity;
+    private final Runnable rearrange;
 
     private SharedPreferences.OnSharedPreferenceChangeListener listener;
     private DynamicGridLayout.ItemLayoutData layoutData;
     private DraggableGridItem gridItem;
+    private View background;
     private boolean isAttached;
 
-    public SearchWidget(ThemedActivity activity) {
+    /**
+     * @param rearrange puts the home screen in rearrange mode
+     */
+    public SearchWidget(ThemedActivity activity, Runnable rearrange) {
         this.isAttached = false;
         this.activity = activity;
+        this.rearrange = rearrange;
 
         this.preferences = activity.getApplicationContext().getSettings();
     }
@@ -69,10 +90,11 @@ public class SearchWidget {
         layoutData.maxColSpan = 1;
         layoutData.maxRowSpan = 1;
 
-        View root = activity.getLayoutInflater()
+        ViewGroup root = (ViewGroup) activity.getLayoutInflater()
                 .inflate(R.layout.home_search, gridItem, false);
 
-        View background = root.findViewById(R.id.background);
+        background = root.findViewById(R.id.background);
+        setBackgroundOpacity(BlockBackgrounds.get(activity, Block.SEARCH));
         LayoutSizeObserver.attach(background, LayoutSizeObserver.WIDTH | LayoutSizeObserver.HEIGHT,
                 new LayoutSizeObserver.OnChange() {
                     @Override
@@ -90,14 +112,34 @@ public class SearchWidget {
         rotate.setInterpolator(new LinearInterpolator());
         rotate.start();
 
-        root.setOnTouchListener(SheetsFocusController.createClickTouchListener(
+        // A circle around the button, wide enough for its lobes. Drawn on the grid item,
+        // which is not clipped: the circle is wider than this view.
+        Rect button = new Rect();
+        FramedMenu menu = new FramedMenu(activity, gridItem, (path, side) -> {
+            button.set(0, 0, background.getWidth(), background.getHeight());
+            gridItem.offsetDescendantRectToMyCoords(background, button);
+
+            path.addCircle(button.exactCenterX(), button.exactCenterY(),
+                    Math.min(button.width(), button.height()) / 2f * BUTTON_REACH
+                            + Measurements.dpToPx(FRAME_GAP_DP), Path.Direction.CW);
+        });
+        // The button stops turning while it is framed
+        menu.setFramedListener(framed -> {
+            if (framed) {
+                rotate.pause();
+            } else {
+                rotate.resume();
+            }
+        });
+
+        root.setOnTouchListener(menu.touchListener(
                 view1 -> {
                     Vibrations.getInstance().vibrate();
 
                     //noinspection deprecation
                     LocalBroadcastManager.getInstance(activity)
                             .sendBroadcastSync(new Intent(ApplicationsDialog.INTENT_LAUNCH_SEARCH));
-                }));
+                }, this::createMenu));
 
         gridItem.addView(root);
 
@@ -110,6 +152,32 @@ public class SearchWidget {
         preferences.registerOnSharedPreferenceChangeListener(listener);
 
         updateContainerState(container, preferences.getBoolean(SEARCH_WIDGET_KEY, true));
+    }
+
+    private PopupMenu createMenu() {
+        PopupMenu menu = new PopupMenu(activity);
+        Resources resources = activity.getResources();
+
+        menu.add(new PopupMenu.Item(resources.getString(R.string.search_engine),
+                ResourcesCompat.getDrawable(resources, R.drawable.ic_search_engine, activity.getTheme()),
+                view -> new SearchEngineDialog(activity).show()));
+
+        menu.add(new PopupMenu.Item(resources.getString(R.string.background),
+                ResourcesCompat.getDrawable(resources, R.drawable.ic_opacity, activity.getTheme()),
+                view -> new BackgroundDialog(activity, Block.SEARCH, this::setBackgroundOpacity).show()));
+
+        menu.add(new PopupMenu.Item(resources.getString(R.string.rearrange),
+                ResourcesCompat.getDrawable(resources, R.drawable.ic_move, activity.getTheme()),
+                view -> view.post(rearrange)));
+
+        return menu;
+    }
+
+    // The magnifier stays as it is
+    private void setBackgroundOpacity(float opacity) {
+        if (background.getBackground() != null) {
+            background.getBackground().mutate().setAlpha(Math.round(opacity * 255));
+        }
     }
 
     private void updateContainerState(DynamicGridLayout container, boolean shouldBeVisible) {

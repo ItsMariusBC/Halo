@@ -58,6 +58,7 @@ public class DraggableGridItem extends FrameLayout {
     private float borderAlpha;
 
     public String itemId;
+
     public int minColSpan;
     public int minWidth;
     public int maxColSpan;

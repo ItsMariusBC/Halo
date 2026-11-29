@@ -45,13 +45,20 @@
     <string name="lock_gesture">Dubbeltik om te vergrendelen</string>
     <string name="legacy_lock_animation">Klassieke vergrendelanimatie</string>
     <string name="imperial_units">Imperiale eenheden</string>
-    <string name="weather_forecast">Weersverwachting</string>
     <string name="weather_location">Locatie</string>
     <string name="location_ip_based">IP-geolocatie (Bij benadering)</string>
     <string name="precise_location">Huidige locatie (Exact)</string>
-    <string name="search_shortcut">Zoeksnelkoppeling</string>
     <string name="clock">Klok</string>
     <string name="background">Achtergrond</string>
+    <string name="clock_settings">Klokinstellingen</string>
+    <string name="clock_seconds">Seconden</string>
+    <string name="clock_style_liquid">Vloeistof</string>
+    <string name="clock_style_wave">Golf</string>
+    <string name="clock_style_hourglass">Zandloper</string>
+    <string name="clock_style_sand">Zand</string>
+    <string name="clock_style_marbles">Knikkers</string>
+    <string name="clock_style_bubbles">Bubbels</string>
+    <string name="clock_style_dots">Stippen</string>
     <string name="weather">Weer</string>
     <string name="lock">vergrendelen</string>
 
@@ -66,12 +73,12 @@
     <string name="proceed_button">Doorgaan</string>
 
     <string name="read_notifications">Meldingen lezen</string>
-    <string name="notifications_access">Stario heeft toegang tot meldingen nodig om deze functie te laten werken.</string>
+    <string name="notifications_access">Halo heeft toegang tot meldingen nodig om deze functie te laten werken.</string>
 
     <string name="location_reasoning">Sta locatietoegang toe in de systeeminstellingen.</string>
 
     <string name="use_accessibility">Toegankelijkheid gebruiken</string>
-    <string name="accessibility_notice">Stario heeft toegang tot toegankelijkheidsservices nodig om deze functie te laten werken.</string>
+    <string name="accessibility_notice">Halo heeft toegang tot toegankelijkheidsservices nodig om deze functie te laten werken.</string>
 
     <string name="dynamic">Dynamisch</string>
     <string name="monochrome">Monochroom</string>
@@ -107,23 +114,16 @@
     <string name="widget_one">widget</string>
     <string name="widget_many">widgets</string>
 
-    <string name="unknown_artist">Onbekende artiest</string>
 
     <string name="categories">Categorieën</string>
-    <string name="unsorted">Ongeordend</string>
     <string name="games">Games</string>
-    <string name="audio">Muziek</string>
-    <string name="video">Entertainment</string>
-    <string name="images">Fotografie</string>
-    <string name="social">Sociaal</string>
-    <string name="news">Nieuws</string>
-    <string name="maps">Navigatie</string>
-    <string name="productivity">Productiviteit</string>
-    <string name="accessibility">Toegankelijkheid</string>
+    <string name="communication">Communicatie</string>
+    <string name="internet">Internet</string>
+    <string name="media">Media</string>
     <string name="finance">Financiën</string>
-    <string name="health">Gezondheid</string>
-    <string name="personalization">Personalisatie</string>
-    <string name="sports">Sport</string>
+    <string name="smart_home">Smart home</string>
+    <string name="utilities">Hulpmiddelen</string>
+    <string name="category_bar">Categoriebalk</string>
 
     <string name="uninstall">Verwijderen</string>
     <string name="hide">Verbergen</string>
@@ -135,7 +135,6 @@
     <string name="application_label">Label</string>
     <string name="category_name_warning">Deze categorie bestaat al.</string>
     <string name="application_label_warning">Het label moet minstens één teken lang zijn.</string>
-    <string name="category_warning">Dit maakt een nieuwe categorie aan met de opgegeven naam.</string>
 
     <string name="briefing">Jouw briefing</string>
     <string name="briefing_configurator">Briefing</string>
@@ -157,7 +156,7 @@
     <string name="search_hidden_apps">Verborgen apps doorzoeken</string>
     <string name="unauthorized">Kagi-servers melden ongeoorloofde toegang. Is je API-sleutel geldig?</string>
     <string name="to_search">om te zoeken met Kagi</string>
-    <string name="kagi_dependency">Stario vertrouwt op gegevens van Kagi om zoekresultaten te tonen.</string>
+    <string name="kagi_dependency">Halo vertrouwt op gegevens van Kagi om zoekresultaten te tonen.</string>
     <string name="kagi_api_key">Kagi API-sleutel</string>
     <string name="api_key">API-sleutel</string>
 

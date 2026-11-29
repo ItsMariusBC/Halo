@@ -54,6 +54,7 @@ class PinnedAppsAdapter extends RecyclerApplicationAdapter {
     private int itemCount;
     private int offset = 0;
     private boolean allowGroup = true;
+    private Runnable onGroupLongClick;
 
     public PinnedAppsAdapter(ThemedActivity activity,
                              SharedPreferences settings,
@@ -146,6 +147,13 @@ class PinnedAppsAdapter extends RecyclerApplicationAdapter {
         this.allowGroup = allowGroup;
     }
 
+    /**
+     * What a long press on the group of the last apps does; nothing when not set.
+     */
+    public void setOnGroupLongClick(Runnable onGroupLongClick) {
+        this.onGroupLongClick = onGroupLongClick;
+    }
+
     public Category getCategory() {
         return category;
     }
@@ -190,7 +198,15 @@ class PinnedAppsAdapter extends RecyclerApplicationAdapter {
 
         @Override
         public View.OnLongClickListener getOnLongClickListener() {
-            return null;
+            return view -> {
+                if (onGroupLongClick == null) {
+                    return false;
+                }
+
+                onGroupLongClick.run();
+
+                return true;
+            };
         }
     }
 

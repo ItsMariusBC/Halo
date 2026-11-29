@@ -45,13 +45,20 @@
     <string name="lock_gesture">雙擊鎖定</string>
     <string name="legacy_lock_animation">舊版鎖定動畫</string>
     <string name="imperial_units">英制單位</string>
-    <string name="weather_forecast">天氣預報</string>
     <string name="weather_location">位置</string>
     <string name="location_ip_based">IP 地理位置 (概略)</string>
     <string name="precise_location">當前位置 (精確)</string>
-    <string name="search_shortcut">搜尋捷徑</string>
     <string name="clock">時鐘</string>
     <string name="background">背景</string>
+    <string name="clock_settings">時鐘設定</string>
+    <string name="clock_seconds">秒</string>
+    <string name="clock_style_liquid">液體</string>
+    <string name="clock_style_wave">波浪</string>
+    <string name="clock_style_hourglass">沙漏</string>
+    <string name="clock_style_sand">沙子</string>
+    <string name="clock_style_marbles">彈珠</string>
+    <string name="clock_style_bubbles">氣泡</string>
+    <string name="clock_style_dots">圓點</string>
     <string name="weather">天氣</string>
     <string name="lock">鎖定</string>
 
@@ -66,12 +73,12 @@
     <string name="proceed_button">繼續</string>
 
     <string name="read_notifications">讀取通知</string>
-    <string name="notifications_access">Stario 需要通知存取權限才能使用此功能。</string>
+    <string name="notifications_access">Halo 需要通知存取權限才能使用此功能。</string>
 
     <string name="location_reasoning">請從系統設定中允許位置存取。</string>
 
     <string name="use_accessibility">使用輔助功能</string>
-    <string name="accessibility_notice">Stario 需要輔助功能權限才能使用此功能。</string>
+    <string name="accessibility_notice">Halo 需要輔助功能權限才能使用此功能。</string>
 
     <string name="dynamic">動態</string>
     <string name="monochrome">單色</string>
@@ -107,23 +114,16 @@
     <string name="widget_one">小工具</string>
     <string name="widget_many">個小工具</string>
 
-    <string name="unknown_artist">未知藝人</string>
 
     <string name="categories">類別</string>
-    <string name="unsorted">未分類</string>
     <string name="games">遊戲</string>
-    <string name="audio">音樂</string>
-    <string name="video">影視娛樂</string>
-    <string name="images">攝影</string>
-    <string name="social">社交</string>
-    <string name="news">新聞</string>
-    <string name="maps">導航</string>
-    <string name="productivity">生產力</string>
-    <string name="accessibility">輔助功能</string>
+    <string name="communication">通訊</string>
+    <string name="internet">網際網路</string>
+    <string name="media">媒體</string>
     <string name="finance">財務</string>
-    <string name="health">健康</string>
-    <string name="personalization">個人化</string>
-    <string name="sports">運動</string>
+    <string name="smart_home">智慧家庭</string>
+    <string name="utilities">工具</string>
+    <string name="category_bar">分類列</string>
 
     <string name="uninstall">解除安裝</string>
     <string name="hide">隱藏</string>
@@ -135,7 +135,6 @@
     <string name="application_label">標籤</string>
     <string name="category_name_warning">此類別已存在。</string>
     <string name="application_label_warning">標籤長度至少需為一個字元。</string>
-    <string name="category_warning">這將建立一個指定名稱的新類別。</string>
 
     <string name="briefing">你的簡報</string>
     <string name="briefing_configurator">簡報設定</string>
@@ -157,7 +156,7 @@
     <string name="search_hidden_apps">搜尋隱藏的應用程式</string>
     <string name="unauthorized">Kagi 伺服器回報未經授權。你的 API 金鑰是否有效？</string>
     <string name="to_search">以使用 Kagi 搜尋</string>
-    <string name="kagi_dependency">Stario 依賴 Kagi 提供的數據來顯示搜尋結果。</string>
+    <string name="kagi_dependency">Halo 依賴 Kagi 提供的數據來顯示搜尋結果。</string>
     <string name="kagi_api_key">Kagi API 金鑰</string>
     <string name="api_key">API 金鑰</string>
 

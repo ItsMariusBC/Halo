@@ -45,13 +45,20 @@
     <string name="lock_gesture">Dupla koppintás a lezáráshoz</string>
     <string name="legacy_lock_animation">Hagyományos zárási animáció</string>
     <string name="imperial_units">Imperiális mértékegységek</string>
-    <string name="weather_forecast">Időjárás előrejelzés</string>
     <string name="weather_location">Helyszín</string>
     <string name="location_ip_based">IP-alapú helymeghatározás (hozzávetőleges)</string>
     <string name="precise_location">Jelenlegi tartózkodási hely (pontos)</string>
-    <string name="search_shortcut">Keresési parancsikon</string>
     <string name="clock">Óra</string>
     <string name="background">Háttér</string>
+    <string name="clock_settings">Óra beállításai</string>
+    <string name="clock_seconds">Másodpercek</string>
+    <string name="clock_style_liquid">Folyadék</string>
+    <string name="clock_style_wave">Hullám</string>
+    <string name="clock_style_hourglass">Homokóra</string>
+    <string name="clock_style_sand">Homok</string>
+    <string name="clock_style_marbles">Golyók</string>
+    <string name="clock_style_bubbles">Buborékok</string>
+    <string name="clock_style_dots">Pontok</string>
     <string name="weather">Időjárás</string>
     <string name="lock">lezárás</string>
 
@@ -66,12 +73,12 @@
     <string name="proceed_button">Folytatás</string>
 
     <string name="read_notifications">Értesítések olvasása</string>
-    <string name="notifications_access">A funkció működéséhez a Starionak hozzá kell férnie az értesítésekhez.</string>
+    <string name="notifications_access">A funkció működéséhez a Halonak hozzá kell férnie az értesítésekhez.</string>
 
     <string name="location_reasoning">Engedélyezze a helyhozzáférést a rendszerbeállításokban.</string>
 
     <string name="use_accessibility">Kisegítő lehetőségek használata</string>
-    <string name="accessibility_notice">A funkció működéséhez a Starionak hozzá kell férnie a kisegítő szolgáltatásokhoz.</string>
+    <string name="accessibility_notice">A funkció működéséhez a Halonak hozzá kell férnie a kisegítő szolgáltatásokhoz.</string>
 
     <string name="dynamic">Dinamikus</string>
     <string name="monochrome">Monokróm</string>
@@ -107,23 +114,16 @@
     <string name="widget_one">widget</string>
     <string name="widget_many">widget</string>
 
-    <string name="unknown_artist">Ismeretlen előadó</string>
 
     <string name="categories">Kategóriák</string>
-    <string name="unsorted">Rendezetlen</string>
     <string name="games">Játékok</string>
-    <string name="audio">Zene</string>
-    <string name="video">Szórakozás</string>
-    <string name="images">Fotózás</string>
-    <string name="social">Közösségi</string>
-    <string name="news">Hírek</string>
-    <string name="maps">Navigáció</string>
-    <string name="productivity">Produktivitás</string>
-    <string name="accessibility">Kisegítő lehetőségek</string>
+    <string name="communication">Kommunikáció</string>
+    <string name="internet">Internet</string>
+    <string name="media">Média</string>
     <string name="finance">Pénzügy</string>
-    <string name="health">Egészség</string>
-    <string name="personalization">Személyre szabás</string>
-    <string name="sports">Sport</string>
+    <string name="smart_home">Okosotthon</string>
+    <string name="utilities">Segédprogramok</string>
+    <string name="category_bar">Kategóriasáv</string>
 
     <string name="uninstall">Eltávolítás</string>
     <string name="hide">Elrejtés</string>
@@ -135,7 +135,6 @@
     <string name="application_label">Címke</string>
     <string name="category_name_warning">Ez a kategória már létezik.</string>
     <string name="application_label_warning">A címkének legalább egy karakterből kell állnia.</string>
-    <string name="category_warning">Ez egy új kategóriát hoz létre a megadott névvel.</string>
 
     <string name="briefing">Összefoglaló</string>
     <string name="briefing_configurator">Összefoglaló</string>
@@ -157,7 +156,7 @@
     <string name="search_hidden_apps">Keresés a rejtett alkalmazásokban</string>
     <string name="unauthorized">A Kagi szerverek jogosulatlan hozzáférést jeleztek. Érvényes az API-kulcsod?</string>
     <string name="to_search">a Kagi kereséshez</string>
-    <string name="kagi_dependency">A Stario a Kagi által szolgáltatott adatokra támaszkodik a találatok megjelenítéséhez.</string>
+    <string name="kagi_dependency">A Halo a Kagi által szolgáltatott adatokra támaszkodik a találatok megjelenítéséhez.</string>
     <string name="kagi_api_key">Kagi API-kulcs</string>
     <string name="api_key">API-kulcs</string>
 

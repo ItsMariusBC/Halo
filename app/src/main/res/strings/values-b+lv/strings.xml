@@ -45,13 +45,20 @@
     <string name="lock_gesture">Dubultskāriens, lai bloķētu</string>
     <string name="legacy_lock_animation">Klasiskā bloķēšanas animācija</string>
     <string name="imperial_units">Imperiālās mērvienības</string>
-    <string name="weather_forecast">Laika ziņas</string>
     <string name="weather_location">Atrašanās vieta</string>
     <string name="location_ip_based">IP ģeolokācija (aptuvena)</string>
     <string name="precise_location">Pašreizējā atrašanās vieta (precīza)</string>
-    <string name="search_shortcut">Meklēšanas īsceļš</string>
     <string name="clock">Pulkstenis</string>
     <string name="background">Fons</string>
+    <string name="clock_settings">Pulksteņa iestatījumi</string>
+    <string name="clock_seconds">Sekundes</string>
+    <string name="clock_style_liquid">Šķidrums</string>
+    <string name="clock_style_wave">Vilnis</string>
+    <string name="clock_style_hourglass">Smilšu pulkstenis</string>
+    <string name="clock_style_sand">Smiltis</string>
+    <string name="clock_style_marbles">Bumbiņas</string>
+    <string name="clock_style_bubbles">Burbuļi</string>
+    <string name="clock_style_dots">Punkti</string>
     <string name="weather">Laikapstākļi</string>
     <string name="lock">bloķēt</string>
 
@@ -66,12 +73,12 @@
     <string name="proceed_button">Turpināt</string>
 
     <string name="read_notifications">Lasīt paziņojumus</string>
-    <string name="notifications_access">Stario nepieciešama piekļuve paziņojumiem, lai šī funkcija darbotos.</string>
+    <string name="notifications_access">Halo nepieciešama piekļuve paziņojumiem, lai šī funkcija darbotos.</string>
 
     <string name="location_reasoning">Atļaujiet piekļuvi atrašanās vietai sistēmas iestatījumos.</string>
 
     <string name="use_accessibility">Izmantot pieejamību</string>
-    <string name="accessibility_notice">Stario nepieciešama piekļuve pieejamības pakalpojumiem, lai šī funkcija darbotos.</string>
+    <string name="accessibility_notice">Halo nepieciešama piekļuve pieejamības pakalpojumiem, lai šī funkcija darbotos.</string>
 
     <string name="dynamic">Dinamisks</string>
     <string name="monochrome">Melnbalts</string>
@@ -107,23 +114,16 @@
     <string name="widget_one">logrīks</string>
     <string name="widget_many">logrīki</string>
 
-    <string name="unknown_artist">Nezināms izpildītājs</string>
 
     <string name="categories">Kategorijas</string>
-    <string name="unsorted">Nešķiroti</string>
     <string name="games">Spēles</string>
-    <string name="audio">Mūzika</string>
-    <string name="video">Izklaide</string>
-    <string name="images">Foto</string>
-    <string name="social">Sociālie tīkli</string>
-    <string name="news">Ziņas</string>
-    <string name="maps">Navigācija</string>
-    <string name="productivity">Produktivitāte</string>
-    <string name="accessibility">Pieejamība</string>
+    <string name="communication">Saziņa</string>
+    <string name="internet">Internets</string>
+    <string name="media">Multivide</string>
     <string name="finance">Finanses</string>
-    <string name="health">Veselība</string>
-    <string name="personalization">Personalizācija</string>
-    <string name="sports">Sports</string>
+    <string name="smart_home">Viedā māja</string>
+    <string name="utilities">Rīki</string>
+    <string name="category_bar">Kategoriju josla</string>
 
     <string name="uninstall">Atinstalēt</string>
     <string name="hide">Paslēpt</string>
@@ -135,7 +135,6 @@
     <string name="application_label">Nosaukums</string>
     <string name="category_name_warning">Šī kategorija jau eksistē.</string>
     <string name="application_label_warning">Nosaukumam jābūt vismaz vienu rakstzīmi garam.</string>
-    <string name="category_warning">Tiks izveidota jauna kategorija ar norādīto nosaukumu.</string>
 
     <string name="briefing">Jūsu apskats</string>
     <string name="briefing_configurator">Apskats</string>
@@ -157,7 +156,7 @@
     <string name="search_hidden_apps">Meklēt slēptās lietotnes</string>
     <string name="unauthorized">Kagi serveri ziņoja par neautorizētu piekļuvi. Vai API atslēga ir derīga?</string>
     <string name="to_search">lai meklētu ar Kagi</string>
-    <string name="kagi_dependency">Stario meklēšanas rezultāti ir atkarīgi no Kagi sniegtajiem datiem.</string>
+    <string name="kagi_dependency">Halo meklēšanas rezultāti ir atkarīgi no Kagi sniegtajiem datiem.</string>
     <string name="kagi_api_key">Kagi API atslēga</string>
     <string name="api_key">API atslēga</string>
 

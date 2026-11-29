@@ -45,13 +45,20 @@
     <string name="lock_gesture">Двойное касание для блокировки</string>
     <string name="legacy_lock_animation">Устаревшая анимация блокировки</string>
     <string name="imperial_units">Имперские единицы</string>
-    <string name="weather_forecast">Прогноз погоды</string>
     <string name="weather_location">Местоположение</string>
     <string name="location_ip_based">IP-геолокация (приблизительно)</string>
     <string name="precise_location">Текущее местоположение (точно)</string>
-    <string name="search_shortcut">Ярлык поиска</string>
     <string name="clock">Часы</string>
     <string name="background">Фон</string>
+    <string name="clock_settings">Настройки часов</string>
+    <string name="clock_seconds">Секунды</string>
+    <string name="clock_style_liquid">Жидкость</string>
+    <string name="clock_style_wave">Волна</string>
+    <string name="clock_style_hourglass">Песочные часы</string>
+    <string name="clock_style_sand">Песок</string>
+    <string name="clock_style_marbles">Шарики</string>
+    <string name="clock_style_bubbles">Пузырьки</string>
+    <string name="clock_style_dots">Точки</string>
     <string name="weather">Погода</string>
     <string name="lock">заблокировать</string>
 
@@ -66,12 +73,12 @@
     <string name="proceed_button">Продолжить</string>
 
     <string name="read_notifications">Чтение уведомлений</string>
-    <string name="notifications_access">Для работы этой функции Stario требуется доступ к уведомлениям.</string>
+    <string name="notifications_access">Для работы этой функции Halo требуется доступ к уведомлениям.</string>
 
     <string name="location_reasoning">Разрешите доступ к местоположению в системных настройках.</string>
 
     <string name="use_accessibility">Использовать специальные возможности</string>
-    <string name="accessibility_notice">Для работы этой функции Stario требуется доступ к службам специальных возможностей.</string>
+    <string name="accessibility_notice">Для работы этой функции Halo требуется доступ к службам специальных возможностей.</string>
 
     <string name="dynamic">Динамическая</string>
     <string name="monochrome">Монохромная</string>
@@ -111,23 +118,16 @@
     <string name="move_left">Переместить влево</string>
     <string name="move_right">Переместить вправо</string>
 
-    <string name="unknown_artist">Неизвестный исполнитель</string>
 
     <string name="categories">Категории</string>
-    <string name="unsorted">Без категории</string>
     <string name="games">Игры</string>
-    <string name="audio">Музыка</string>
-    <string name="video">Развлечения</string>
-    <string name="images">Фотография</string>
-    <string name="social">Социальные сети</string>
-    <string name="news">Новости</string>
-    <string name="maps">Навигация</string>
-    <string name="productivity">Продуктивность</string>
-    <string name="accessibility">Спец. возможности</string>
+    <string name="communication">Общение</string>
+    <string name="internet">Интернет</string>
+    <string name="media">Медиа</string>
     <string name="finance">Финансы</string>
-    <string name="health">Здоровье</string>
-    <string name="personalization">Персонализация</string>
-    <string name="sports">Спорт</string>
+    <string name="smart_home">Умный дом</string>
+    <string name="utilities">Утилиты</string>
+    <string name="category_bar">Панель категорий</string>
 
     <string name="uninstall">Удалить</string>
     <string name="hide">Скрыть</string>
@@ -139,7 +139,6 @@
     <string name="application_label">Метка</string>
     <string name="category_name_warning">Эта категория уже существует.</string>
     <string name="application_label_warning">Метка должна содержать хотя бы один символ.</string>
-    <string name="category_warning">Будет создана новая категория с указанным названием.</string>
 
     <string name="briefing">Ваш дайджест</string>
     <string name="briefing_configurator">Дайджест</string>
@@ -161,7 +160,7 @@
     <string name="search_hidden_apps">Поиск в скрытых приложениях</string>
     <string name="unauthorized">Серверы Kagi сообщили о несанкционированном доступе. Ваш API-ключ действителен?</string>
     <string name="to_search">для поиска с Kagi</string>
-    <string name="kagi_dependency">Stario полагается на данные, предоставляемые Kagi, для предоставления результатов поиска.</string>
+    <string name="kagi_dependency">Halo полагается на данные, предоставляемые Kagi, для предоставления результатов поиска.</string>
     <string name="kagi_api_key">API-ключ Kagi</string>
     <string name="api_key">API-ключ</string>
 

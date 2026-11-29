@@ -45,13 +45,20 @@
     <string name="lock_gesture">Dvojitým klepnutím zamknúť</string>
     <string name="legacy_lock_animation">Pôvodná animácia uzamknutia</string>
     <string name="imperial_units">Imperiálne jednotky</string>
-    <string name="weather_forecast">Predpoveď počasia</string>
     <string name="weather_location">Lokalita</string>
     <string name="location_ip_based">Geolokácia IP (približná)</string>
     <string name="precise_location">Aktuálna poloha (presná)</string>
-    <string name="search_shortcut">Skratka vyhľadávania</string>
     <string name="clock">Hodiny</string>
     <string name="background">Pozadie</string>
+    <string name="clock_settings">Nastavenia hodín</string>
+    <string name="clock_seconds">Sekundy</string>
+    <string name="clock_style_liquid">Kvapalina</string>
+    <string name="clock_style_wave">Vlna</string>
+    <string name="clock_style_hourglass">Presýpacie hodiny</string>
+    <string name="clock_style_sand">Piesok</string>
+    <string name="clock_style_marbles">Guľôčky</string>
+    <string name="clock_style_bubbles">Bubliny</string>
+    <string name="clock_style_dots">Bodky</string>
     <string name="weather">Počasie</string>
     <string name="lock">zamknúť</string>
 
@@ -66,12 +73,12 @@
     <string name="proceed_button">Pokračovať</string>
 
     <string name="read_notifications">Čítať upozornenia</string>
-    <string name="notifications_access">Na fungovanie tejto funkcie potrebuje Stario prístup k upozorneniam.</string>
+    <string name="notifications_access">Na fungovanie tejto funkcie potrebuje Halo prístup k upozorneniam.</string>
 
     <string name="location_reasoning">Povoľte prístup k polohe v nastaveniach systému.</string>
 
     <string name="use_accessibility">Použiť zjednodušenie ovládania</string>
-    <string name="accessibility_notice">Na fungovanie tejto funkcie potrebuje Stario prístup k službám zjednodušenia ovládania.</string>
+    <string name="accessibility_notice">Na fungovanie tejto funkcie potrebuje Halo prístup k službám zjednodušenia ovládania.</string>
 
     <string name="dynamic">Dynamická</string>
     <string name="monochrome">Monochromatická</string>
@@ -107,23 +114,16 @@
     <string name="widget_one">widget</string>
     <string name="widget_many">widgety</string>
 
-    <string name="unknown_artist">Neznámy umelec</string>
 
     <string name="categories">Kategórie</string>
-    <string name="unsorted">Nezaradené</string>
     <string name="games">Hry</string>
-    <string name="audio">Hudba</string>
-    <string name="video">Zábava</string>
-    <string name="images">Fotografia</string>
-    <string name="social">Sociálne siete</string>
-    <string name="news">Správy</string>
-    <string name="maps">Navigácia</string>
-    <string name="productivity">Produktivita</string>
-    <string name="accessibility">Zjednodušenie ovládania</string>
+    <string name="communication">Komunikácia</string>
+    <string name="internet">Internet</string>
+    <string name="media">Médiá</string>
     <string name="finance">Financie</string>
-    <string name="health">Zdravie</string>
-    <string name="personalization">Personalizácia</string>
-    <string name="sports">Šport</string>
+    <string name="smart_home">Inteligentná domácnosť</string>
+    <string name="utilities">Nástroje</string>
+    <string name="category_bar">Panel kategórií</string>
 
     <string name="uninstall">Odinštalovať</string>
     <string name="hide">Skryť</string>
@@ -135,7 +135,6 @@
     <string name="application_label">Popis</string>
     <string name="category_name_warning">Táto kategória už existuje.</string>
     <string name="application_label_warning">Popis musí mať aspoň jeden znak.</string>
-    <string name="category_warning">Tým sa vytvorí nová kategória s poskytnutým názvom.</string>
 
     <string name="briefing">Vaše zhrnutie</string>
     <string name="briefing_configurator">Zhrnutie</string>
@@ -157,7 +156,7 @@
     <string name="search_hidden_apps">Hľadať skryté aplikácie</string>
     <string name="unauthorized">Servery Kagi nahlásili neoprávnený prístup. Je váš kľúč API platný?</string>
     <string name="to_search">na vyhľadávanie pomocou Kagi</string>
-    <string name="kagi_dependency">Stario sa pri poskytovaní výsledkov vyhľadávania spolieha na údaje dodávané spoločnosťou Kagi.</string>
+    <string name="kagi_dependency">Halo sa pri poskytovaní výsledkov vyhľadávania spolieha na údaje dodávané spoločnosťou Kagi.</string>
     <string name="kagi_api_key">Kľúč API Kagi</string>
     <string name="api_key">Kľúč API</string>
 

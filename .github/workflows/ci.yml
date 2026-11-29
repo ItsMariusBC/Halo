@@ -1,69 +1,113 @@
 name: CI
 
+# One pipeline for both long-lived branches:
+#   develop -> checks, then a canary pre-release (debug build)
+#   main    -> checks, then a signed release tagged v<versionName>
+# Pull requests into either branch only run the checks.
+
 on:
   push:
     branches:
       - main
+      - develop
   pull_request:
+    branches:
+      - main
+      - develop
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  # Never cancel a run that may be publishing a release
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
+
+env:
+  JAVA_VERSION: '17'
 
 jobs:
   build:
     name: Gradle Build
     runs-on: ubuntu-latest
-    
+    timeout-minutes: 30
+
     steps:
       - name: Checkout code
-        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup Java
-        uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654 # v5
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: ${{ env.JAVA_VERSION }}
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
-      - name: Make gradlew executable
-        run: chmod +x gradlew
+      - name: Use the commit date as build timestamp
+        run: echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
 
       - name: Gradle Build
         run: ./gradlew build
 
+      - name: Upload lint reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lint-reports
+          path: '**/build/reports/lint-results-*'
+          if-no-files-found: ignore
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
+
   detekt:
     name: Detekt Static Analysis
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup Java
-        uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654 # v5
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: ${{ env.JAVA_VERSION }}
 
       - name: Install Detekt CLI
+        env:
+          DETEKT_VERSION: '1.23.8'
+          DETEKT_SHA256: 'ff9f9258879ff2ec4349114740221498afec46a85cf6302c9f80b06eb4429501'
         run: |
-          DETEKT_VERSION="1.23.8"
           curl -sSLO "https://github.com/detekt/detekt/releases/download/v${DETEKT_VERSION}/detekt-cli-${DETEKT_VERSION}.zip"
-          unzip "detekt-cli-${DETEKT_VERSION}.zip"
-          chmod +x "detekt-cli-${DETEKT_VERSION}/bin/detekt-cli"
-          echo "detekt-cli-${DETEKT_VERSION}/bin" >> "$GITHUB_PATH"
+          echo "${DETEKT_SHA256}  detekt-cli-${DETEKT_VERSION}.zip" | sha256sum --check
+          unzip -q "detekt-cli-${DETEKT_VERSION}.zip"
+          echo "${PWD}/detekt-cli-${DETEKT_VERSION}/bin" >> "$GITHUB_PATH"
 
       - name: Run Detekt
         run: |
           detekt-cli \
             --input app/src,hidden/src \
+            --config detekt.yml \
+            --build-upon-default-config \
             --report txt:detekt-report.txt \
             --report xml:detekt-report.xml
 
       - name: Upload Detekt report
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: detekt-report
           path: |
@@ -73,12 +117,16 @@ jobs:
   trivy:
     name: SAST & File System Scan
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+
     steps:
-      - name: Checkout Architecture
-        uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Execute Trivy Scanner
-        uses: aquasecurity/trivy-action@master
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: 'fs'
           format: 'json'
@@ -89,17 +137,23 @@ jobs:
   secret-scan:
     name: Secret Entropy Detection
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+
     steps:
-      - name: Checkout Architecture
-        uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Install Gitleaks
+        env:
+          GITLEAKS_VERSION: '8.30.1'
+          GITLEAKS_SHA256: '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb'
         run: |
-          GITLEAKS_VERSION="8.24.0"
           curl -sSLO "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
-          tar -xzf "gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | sha256sum --check
+          tar -xzf "gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" gitleaks
           sudo install gitleaks /usr/local/bin/
 
       - name: Execute Gitleaks
@@ -108,12 +162,234 @@ jobs:
   sbom:
     name: Software Bill of Materials
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+
     steps:
-      - name: Checkout Architecture
-        uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Execute Syft
-        uses: anchore/sbom-action@v0
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           format: 'spdx-json'
           output-file: 'sbom-results.json'
+
+  version:
+    name: Version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      name: ${{ steps.read.outputs.name }}
+      released: ${{ steps.read.outputs.released }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Read the version and look for its release tag
+        id: read
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          name="$(./bump-version.sh --print)"
+          if gh api "repos/${GH_REPO}/git/ref/tags/v${name}" > /dev/null 2>&1; then
+            released=true
+          else
+            released=false
+          fi
+
+          echo "name=${name}" >> "$GITHUB_OUTPUT"
+          echo "released=${released}" >> "$GITHUB_OUTPUT"
+          echo "Version ${name} (already released: ${released})"
+
+      - name: Require a new version for production
+        if: github.event_name == 'pull_request' && github.base_ref == 'main' && steps.read.outputs.released == 'true'
+        env:
+          VERSION: ${{ steps.read.outputs.name }}
+        run: |
+          echo "::error::v${VERSION} is already released. Run ./bump-version.sh before merging into main."
+          exit 1
+
+  # The only status check branch protection needs to require
+  ci-passed:
+    name: CI passed
+    if: always()
+    needs:
+      - build
+      - detekt
+      - trivy
+      - secret-scan
+      - sbom
+      - version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check the result of every job
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Job results: ${RESULTS}"
+          case " ${RESULTS} " in
+            *" failure "* | *" cancelled "*) exit 1 ;;
+          esac
+
+  canary:
+    name: Canary pre-release
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    needs: ci-passed
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: 'temurin'
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: Use the commit date as canary version
+        run: |
+          timestamp="$(git log -1 --format=%ct)"
+          echo "SOURCE_DATE_EPOCH=${timestamp}" >> "$GITHUB_ENV"
+          echo "CANARY_TIME=${timestamp}" >> "$GITHUB_ENV"
+
+      - name: Configure signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.SIGNING_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          if [ -z "${KEYSTORE_BASE64}" ]; then
+            echo "::warning::Signing secrets are not set: this canary is signed with a throwaway debug key and cannot update a previous install."
+            exit 0
+          fi
+
+          echo "${KEYSTORE_BASE64}" | base64 --decode > "${RUNNER_TEMP}/keystore.jks"
+          {
+            echo "ORG_GRADLE_PROJECT_keystorePath=${RUNNER_TEMP}/keystore.jks"
+            echo "ORG_GRADLE_PROJECT_keystorePassword=${KEYSTORE_PASSWORD}"
+            echo "ORG_GRADLE_PROJECT_keyAlias=${KEY_ALIAS}"
+            echo "ORG_GRADLE_PROJECT_keyPassword=${KEY_PASSWORD}"
+          } >> "$GITHUB_ENV"
+
+      - name: Build the debug APK
+        run: ./gradlew assembleDebug
+
+      - name: Publish the pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: c${{ env.CANARY_TIME }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk halo.apk
+
+          # A re-run for the same commit replaces its pre-release
+          gh release delete "${TAG}" --cleanup-tag --yes 2> /dev/null || true
+          gh release create "${TAG}" halo.apk \
+            --prerelease \
+            --target "${GITHUB_SHA}" \
+            --title "Canary ${TAG}" \
+            --notes "Canary build of \`develop\` at ${GITHUB_SHA}. Intended for early testing; it installs next to the stable release."
+
+      - name: Keep the five most recent canaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release list --limit 100 --json tagName,isPrerelease \
+            --jq '[.[] | select(.isPrerelease and (.tagName | test("^c[0-9]+$"))) | .tagName] | sort | reverse | .[5:][]' |
+            while read -r tag; do
+              gh release delete "${tag}" --cleanup-tag --yes
+            done
+
+  release:
+    name: Production release
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.version.outputs.released == 'false'
+    needs:
+      - ci-passed
+      - version
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Configure signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.SIGNING_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          if [ -z "${KEYSTORE_BASE64}" ] || [ -z "${KEYSTORE_PASSWORD}" ] || [ -z "${KEY_ALIAS}" ] || [ -z "${KEY_PASSWORD}" ]; then
+            echo "::error::A production release needs the SIGNING_KEYSTORE_BASE64, SIGNING_KEYSTORE_PASSWORD, SIGNING_KEY_ALIAS and SIGNING_KEY_PASSWORD secrets."
+            exit 1
+          fi
+
+          echo "${KEYSTORE_BASE64}" | base64 --decode > "${RUNNER_TEMP}/keystore.jks"
+          {
+            echo "ORG_GRADLE_PROJECT_keystorePath=${RUNNER_TEMP}/keystore.jks"
+            echo "ORG_GRADLE_PROJECT_keystorePassword=${KEYSTORE_PASSWORD}"
+            echo "ORG_GRADLE_PROJECT_keyAlias=${KEY_ALIAS}"
+            echo "ORG_GRADLE_PROJECT_keyPassword=${KEY_PASSWORD}"
+          } >> "$GITHUB_ENV"
+
+      - name: Setup Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: 'temurin'
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: Use the commit date as build timestamp
+        run: echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
+
+      - name: Build the signed APK and bundle
+        run: ./gradlew assembleRelease bundleRelease
+
+      - name: Collect and verify the artifacts
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk halo.apk
+          cp app/build/outputs/bundle/release/app-release.aab halo.aab
+
+          apksigner="$(find "${ANDROID_HOME}/build-tools" -name apksigner | sort -V | tail -n 1)"
+          "${apksigner}" verify --print-certs halo.apk
+
+          sha256sum halo.apk halo.aab > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: v${{ needs.version.outputs.name }}
+        run: |
+          gh release create "${TAG}" halo.apk halo.aab SHA256SUMS \
+            --target "${GITHUB_SHA}" \
+            --title "${TAG}" \
+            --generate-notes

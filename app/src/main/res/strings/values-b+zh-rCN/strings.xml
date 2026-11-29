@@ -45,13 +45,20 @@
     <string name="lock_gesture">双击锁定</string>
     <string name="legacy_lock_animation">传统锁定动画</string>
     <string name="imperial_units">英制单位</string>
-    <string name="weather_forecast">天气预报</string>
     <string name="weather_location">位置</string>
     <string name="location_ip_based">IP 地理位置（粗略）</string>
     <string name="precise_location">当前位置（精准）</string>
-    <string name="search_shortcut">搜索快捷方式</string>
     <string name="clock">时钟</string>
     <string name="background">背景</string>
+    <string name="clock_settings">时钟设置</string>
+    <string name="clock_seconds">秒</string>
+    <string name="clock_style_liquid">液体</string>
+    <string name="clock_style_wave">波浪</string>
+    <string name="clock_style_hourglass">沙漏</string>
+    <string name="clock_style_sand">沙子</string>
+    <string name="clock_style_marbles">弹珠</string>
+    <string name="clock_style_bubbles">气泡</string>
+    <string name="clock_style_dots">圆点</string>
     <string name="weather">天气</string>
     <string name="lock">锁定</string>
 
@@ -66,12 +73,12 @@
     <string name="proceed_button">继续</string>
 
     <string name="read_notifications">读取通知</string>
-    <string name="notifications_access">Stario 需要通知访问权限才能运行。</string>
+    <string name="notifications_access">Halo 需要通知访问权限才能运行。</string>
 
     <string name="location_reasoning">请在系统设置中允许位置访问。</string>
 
     <string name="use_accessibility">使用无障碍服务</string>
-    <string name="accessibility_notice">Stario 需要无障碍服务权限才能运行。</string>
+    <string name="accessibility_notice">Halo 需要无障碍服务权限才能运行。</string>
 
     <string name="dynamic">动态</string>
     <string name="monochrome">单色</string>
@@ -107,23 +114,16 @@
     <string name="widget_one">小部件</string>
     <string name="widget_many">个小部件</string>
 
-    <string name="unknown_artist">未知艺术家</string>
 
     <string name="categories">类别</string>
-    <string name="unsorted">未分类</string>
     <string name="games">游戏</string>
-    <string name="audio">音乐</string>
-    <string name="video">娱乐</string>
-    <string name="images">摄影</string>
-    <string name="social">社交</string>
-    <string name="news">新闻</string>
-    <string name="maps">导航</string>
-    <string name="productivity">效率</string>
-    <string name="accessibility">无障碍</string>
+    <string name="communication">通讯</string>
+    <string name="internet">互联网</string>
+    <string name="media">媒体</string>
     <string name="finance">财务</string>
-    <string name="health">健康</string>
-    <string name="personalization">个性化</string>
-    <string name="sports">运动</string>
+    <string name="smart_home">智能家居</string>
+    <string name="utilities">工具</string>
+    <string name="category_bar">分类栏</string>
 
     <string name="uninstall">卸载</string>
     <string name="hide">隐藏</string>
@@ -135,7 +135,6 @@
     <string name="application_label">标签</string>
     <string name="category_name_warning">此类别已存在。</string>
     <string name="application_label_warning">标签长度必须至少为一个字符。</string>
-    <string name="category_warning">这将创建一个具有指定名称的新类别。</string>
 
     <string name="briefing">简报</string>
     <string name="briefing_configurator">简报配置</string>
@@ -157,7 +156,7 @@
     <string name="search_hidden_apps">搜索隐藏应用</string>
     <string name="unauthorized">Kagi 服务器报告未经授权。您的 API 密钥是否有效？</string>
     <string name="to_search">以使用 Kagi 搜索</string>
-    <string name="kagi_dependency">Stario 依赖 Kagi 提供的数据获取搜索结果。</string>
+    <string name="kagi_dependency">Halo 依赖 Kagi 提供的数据获取搜索结果。</string>
     <string name="kagi_api_key">Kagi API 密钥</string>
     <string name="api_key">API 密钥</string>
 

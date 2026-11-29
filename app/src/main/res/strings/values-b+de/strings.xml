@@ -45,13 +45,20 @@
     <string name="lock_gesture">Doppeltippen zum Sperren</string>
     <string name="legacy_lock_animation">Klassische Sperranimation</string>
     <string name="imperial_units">Imperiale Einheiten</string>
-    <string name="weather_forecast">Wettervorhersage</string>
     <string name="weather_location">Standort</string>
     <string name="location_ip_based">IP-Geolokalisierung (Grob)</string>
     <string name="precise_location">Aktueller Standort (Genaue)</string>
-    <string name="search_shortcut">Suche-Verknüpfung</string>
     <string name="clock">Uhr</string>
     <string name="background">Hintergrund</string>
+    <string name="clock_settings">Uhr-Einstellungen</string>
+    <string name="clock_seconds">Sekunden</string>
+    <string name="clock_style_liquid">Flüssigkeit</string>
+    <string name="clock_style_wave">Welle</string>
+    <string name="clock_style_hourglass">Sanduhr</string>
+    <string name="clock_style_sand">Sand</string>
+    <string name="clock_style_marbles">Murmeln</string>
+    <string name="clock_style_bubbles">Blasen</string>
+    <string name="clock_style_dots">Punkte</string>
     <string name="weather">Wetter</string>
     <string name="lock">Sperren</string>
 
@@ -66,12 +73,12 @@
     <string name="proceed_button">Fortfahren</string>
 
     <string name="read_notifications">Benachrichtigungen lesen</string>
-    <string name="notifications_access">Stario benötigt Zugriff auf Benachrichtigungen, damit diese Funktion funktioniert.</string>
+    <string name="notifications_access">Halo benötigt Zugriff auf Benachrichtigungen, damit diese Funktion funktioniert.</string>
 
     <string name="location_reasoning">Erlaube den Standortzugriff in den Systemeinstellungen.</string>
 
     <string name="use_accessibility">Eingabehilfe nutzen</string>
-    <string name="accessibility_notice">Stario benötigt Zugriff auf die Barrierefreiheitsdienste, damit diese Funktion funktioniert.</string>
+    <string name="accessibility_notice">Halo benötigt Zugriff auf die Barrierefreiheitsdienste, damit diese Funktion funktioniert.</string>
 
     <string name="dynamic">Dynamisch</string>
     <string name="monochrome">Monochrom</string>
@@ -107,23 +114,16 @@
     <string name="widget_one">Widget</string>
     <string name="widget_many">Widgets</string>
 
-    <string name="unknown_artist">Unbekannter Künstler</string>
 
     <string name="categories">Kategorien</string>
-    <string name="unsorted">Unsortiert</string>
     <string name="games">Spiele</string>
-    <string name="audio">Musik</string>
-    <string name="video">Unterhaltung</string>
-    <string name="images">Fotografie</string>
-    <string name="social">Soziales</string>
-    <string name="news">Nachrichten</string>
-    <string name="maps">Navigation</string>
-    <string name="productivity">Produktivität</string>
-    <string name="accessibility">Barrierefreiheit</string>
+    <string name="communication">Kommunikation</string>
+    <string name="internet">Internet</string>
+    <string name="media">Medien</string>
     <string name="finance">Finanzen</string>
-    <string name="health">Gesundheit</string>
-    <string name="personalization">Personalisierung</string>
-    <string name="sports">Sport</string>
+    <string name="smart_home">Smart Home</string>
+    <string name="utilities">Werkzeuge</string>
+    <string name="category_bar">Kategorieleiste</string>
 
     <string name="uninstall">Deinstallieren</string>
     <string name="hide">Ausblenden</string>
@@ -135,7 +135,6 @@
     <string name="application_label">Bezeichnung</string>
     <string name="category_name_warning">Diese Kategorie existiert bereits.</string>
     <string name="application_label_warning">Die Bezeichnung muss mindestens ein Zeichen lang sein.</string>
-    <string name="category_warning">Dadurch wird eine neue Kategorie mit dem angegebenen Namen erstellt.</string>
 
     <string name="briefing">Dein Briefing</string>
     <string name="briefing_configurator">Briefing</string>
@@ -157,7 +156,7 @@
     <string name="search_hidden_apps">Versteckte Apps durchsuchen</string>
     <string name="unauthorized">Kagi-Server meldete unbefugten Zugriff. Ist dein API-Key gültig?</string>
     <string name="to_search">um mit Kagi zu suchen</string>
-    <string name="kagi_dependency">Stario verlässt sich auf die von Kagi bereitgestellten Daten für Suchergebnisse.</string>
+    <string name="kagi_dependency">Halo verlässt sich auf die von Kagi bereitgestellten Daten für Suchergebnisse.</string>
     <string name="kagi_api_key">Kagi API-Key</string>
     <string name="api_key">API-Key</string>
 

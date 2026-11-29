@@ -200,6 +200,8 @@ public class BottomSheetBehavior<V extends View> extends SheetBehavior<V> {
                 initial = (int) event.getY();
                 rememberInterceptResult = null;
 
+                followNestedScrollingChildAt(parent, child, initialX, initial);
+
                 // Only intercept nested scrolling events here if the view not being moved by the
                 // ViewDragHelper.
                 if (state != STATE_SETTLING) {

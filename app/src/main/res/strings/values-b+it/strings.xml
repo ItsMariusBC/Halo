@@ -45,13 +45,20 @@
     <string name="lock_gesture">Doppio tocco per bloccare</string>
     <string name="legacy_lock_animation">Animazione di blocco classica</string>
     <string name="imperial_units">Unità imperiali</string>
-    <string name="weather_forecast">Previsioni meteo</string>
     <string name="weather_location">Posizione</string>
     <string name="location_ip_based">Geolocalizzazione IP (Approssimativa)</string>
     <string name="precise_location">Posizione attuale (Esatta)</string>
-    <string name="search_shortcut">Scorciatoia di ricerca</string>
     <string name="clock">Orologio</string>
     <string name="background">Sfondo</string>
+    <string name="clock_settings">Impostazioni orologio</string>
+    <string name="clock_seconds">Secondi</string>
+    <string name="clock_style_liquid">Liquido</string>
+    <string name="clock_style_wave">Onda</string>
+    <string name="clock_style_hourglass">Clessidra</string>
+    <string name="clock_style_sand">Sabbia</string>
+    <string name="clock_style_marbles">Biglie</string>
+    <string name="clock_style_bubbles">Bolle</string>
+    <string name="clock_style_dots">Punti</string>
     <string name="weather">Meteo</string>
     <string name="lock">blocca</string>
 
@@ -66,12 +73,12 @@
     <string name="proceed_button">Continua</string>
 
     <string name="read_notifications">Leggi notifiche</string>
-    <string name="notifications_access">Stario richiede l’accesso alle notifiche per funzionare.</string>
+    <string name="notifications_access">Halo richiede l’accesso alle notifiche per funzionare.</string>
 
     <string name="location_reasoning">Consenti l’accesso alla posizione nelle impostazioni di sistema.</string>
 
     <string name="use_accessibility">Usa accessibilità</string>
-    <string name="accessibility_notice">Stario richiede l’accesso ai servizi di accessibilità per funzionare.</string>
+    <string name="accessibility_notice">Halo richiede l’accesso ai servizi di accessibilità per funzionare.</string>
 
     <string name="dynamic">Dinamico</string>
     <string name="monochrome">Monocromatico</string>
@@ -107,23 +114,16 @@
     <string name="widget_one">widget</string>
     <string name="widget_many">widget</string>
 
-    <string name="unknown_artist">Artista sconosciuto</string>
 
     <string name="categories">Categorie</string>
-    <string name="unsorted">Non categorizzate</string>
     <string name="games">Giochi</string>
-    <string name="audio">Musica</string>
-    <string name="video">Intrattenimento</string>
-    <string name="images">Fotografia</string>
-    <string name="social">Social</string>
-    <string name="news">Notizie</string>
-    <string name="maps">Navigazione</string>
-    <string name="productivity">Produttività</string>
-    <string name="accessibility">Accessibilità</string>
+    <string name="communication">Comunicazione</string>
+    <string name="internet">Internet</string>
+    <string name="media">Multimedia</string>
     <string name="finance">Finanza</string>
-    <string name="health">Salute</string>
-    <string name="personalization">Personalizzazione</string>
-    <string name="sports">Sport</string>
+    <string name="smart_home">Domotica</string>
+    <string name="utilities">Utilità</string>
+    <string name="category_bar">Barra delle categorie</string>
 
     <string name="uninstall">Disinstalla</string>
     <string name="hide">Nascondi</string>
@@ -135,7 +135,6 @@
     <string name="application_label">Etichetta</string>
     <string name="category_name_warning">Questa categoria esiste già.</string>
     <string name="application_label_warning">L’etichetta deve contenere almeno un carattere.</string>
-    <string name="category_warning">Verrà creata una nuova categoria con il nome fornito.</string>
 
     <string name="briefing">Il tuo briefing</string>
     <string name="briefing_configurator">Briefing</string>
@@ -157,7 +156,7 @@
     <string name="search_hidden_apps">Cerca tra le app nascoste</string>
     <string name="unauthorized">I server Kagi hanno segnalato un accesso non autorizzato. La tua chiave API è valida?</string>
     <string name="to_search">per cercare con Kagi</string>
-    <string name="kagi_dependency">Stario si affida ai dati forniti da Kagi per i risultati di ricerca.</string>
+    <string name="kagi_dependency">Halo si affida ai dati forniti da Kagi per i risultati di ricerca.</string>
     <string name="kagi_api_key">Chiave API Kagi</string>
     <string name="api_key">Chiave API</string>
 

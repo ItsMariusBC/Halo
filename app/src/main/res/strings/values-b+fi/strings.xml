@@ -45,13 +45,20 @@
     <string name="lock_gesture">Kaksoisnapautus lukitaksesi</string>
     <string name="legacy_lock_animation">Vanha lukitusanimaatio</string>
     <string name="imperial_units">Brittiläiset yksiköt</string>
-    <string name="weather_forecast">Sääennuste</string>
     <string name="weather_location">Sijainti</string>
     <string name="location_ip_based">IP-geosijainti (arvioitu)</string>
     <string name="precise_location">Nykyinen sijainti (tarkka)</string>
-    <string name="search_shortcut">Haun pikakuvake</string>
     <string name="clock">Kello</string>
     <string name="background">Tausta</string>
+    <string name="clock_settings">Kellon asetukset</string>
+    <string name="clock_seconds">Sekunnit</string>
+    <string name="clock_style_liquid">Neste</string>
+    <string name="clock_style_wave">Aalto</string>
+    <string name="clock_style_hourglass">Tiimalasi</string>
+    <string name="clock_style_sand">Hiekka</string>
+    <string name="clock_style_marbles">Kuulat</string>
+    <string name="clock_style_bubbles">Kuplat</string>
+    <string name="clock_style_dots">Pisteet</string>
     <string name="weather">Sää</string>
     <string name="lock">lukitus</string>
 
@@ -66,12 +73,12 @@
     <string name="proceed_button">Jatka</string>
 
     <string name="read_notifications">Lue ilmoitukset</string>
-    <string name="notifications_access">Stario tarvitsee pääsyn ilmoituksiin, jotta tämä ominaisuus toimii.</string>
+    <string name="notifications_access">Halo tarvitsee pääsyn ilmoituksiin, jotta tämä ominaisuus toimii.</string>
 
     <string name="location_reasoning">Salli sijainnin käyttö järjestelmäasetuksista.</string>
 
     <string name="use_accessibility">Käytä helppokäyttöisyyttä</string>
-    <string name="accessibility_notice">Stario tarvitsee pääsyn helppokäyttöisyyspalveluihin, jotta tämä ominaisuus toimii.</string>
+    <string name="accessibility_notice">Halo tarvitsee pääsyn helppokäyttöisyyspalveluihin, jotta tämä ominaisuus toimii.</string>
 
     <string name="dynamic">Dynaaminen</string>
     <string name="monochrome">Mustavalkoinen</string>
@@ -107,22 +114,16 @@
     <string name="widget_one">widget</string>
     <string name="widget_many">widgetit</string>
 
-    <string name="unknown_artist">Tuntematon esittäjä</string>
 
     <string name="categories">Kategoriat</string>
-    <string name="unsorted">Lajittelematon</string> <string name="games">Pelit</string>
-    <string name="audio">Musiikki</string>
-    <string name="video">Viihde</string>
-    <string name="images">Valokuvaus</string>
-    <string name="social">Sosiaalinen</string>
-    <string name="news">Uutiset</string>
-    <string name="maps">Navigointi</string>
-    <string name="productivity">Tuottavuus</string>
-    <string name="accessibility">Helppokäyttöisyys</string>
+    <string name="games">Pelit</string>
+    <string name="communication">Viestintä</string>
+    <string name="internet">Internet</string>
+    <string name="media">Media</string>
     <string name="finance">Rahoitus</string>
-    <string name="health">Terveys</string>
-    <string name="personalization">Personointi</string>
-    <string name="sports">Urheilu</string>
+    <string name="smart_home">Älykoti</string>
+    <string name="utilities">Työkalut</string>
+    <string name="category_bar">Luokkapalkki</string>
 
     <string name="uninstall">Poista asennus</string>
     <string name="hide">Piilota</string>
@@ -134,7 +135,6 @@
     <string name="application_label">Nimi</string>
     <string name="category_name_warning">Tämä luokka on jo olemassa.</string>
     <string name="application_label_warning">Nimen on oltava vähintään yhden merkin pituinen.</string>
-    <string name="category_warning">Tämä luo uuden luokan annetulla nimellä.</string>
 
     <string name="briefing">Yhteenveto</string>
     <string name="briefing_configurator">Yhteenveto</string>
@@ -156,7 +156,7 @@
     <string name="search_hidden_apps">Hae piilotetuista sovelluksista</string>
     <string name="unauthorized">Kagi-palvelimet ilmoittivat luvattomasta käytöstä. Onko API-avaimesi voimassa?</string>
     <string name="to_search">hakeaksesi Kagilla</string>
-    <string name="kagi_dependency">Stario tukeutuu Kagin toimittamiin tietoihin hakutulosten tarjoamiseksi.</string>
+    <string name="kagi_dependency">Halo tukeutuu Kagin toimittamiin tietoihin hakutulosten tarjoamiseksi.</string>
     <string name="kagi_api_key">Kagi API-avain</string>
     <string name="api_key">API-avain</string>
 

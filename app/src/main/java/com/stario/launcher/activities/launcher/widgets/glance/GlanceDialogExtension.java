@@ -35,6 +35,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.fragment.app.DialogFragment;
+import androidx.fragment.app.FragmentActivity;
 
 import com.stario.launcher.preferences.Vibrations;
 import com.stario.launcher.themes.ThemedActivity;
@@ -64,7 +65,7 @@ public abstract class GlanceDialogExtension extends DialogFragment
     private float targetTranslationY;
     private HomeWatcher homeWatcher;
     private boolean isHiding;
-    private Glance glance;
+    private Anchor anchor;
 
     protected GlanceDialogExtension() {
         super();
@@ -87,11 +88,23 @@ public abstract class GlanceDialogExtension extends DialogFragment
         return dialog;
     }
 
-    public void attach(Glance glance) {
-        this.glance = glance;
+    /**
+     * Gets the dialog ready; it opens over {@code anchor}, which it grows out of.
+     */
+    public void attach(FragmentActivity activity, Anchor anchor) {
+        this.anchor = anchor;
 
-        show(glance.getActivity().getSupportFragmentManager(), getTag());
-        glance.attachViewExtension(getViewExtensionPreview(), v -> show());
+        show(activity.getSupportFragmentManager(), getTag());
+    }
+
+    /** Opens the dialog over its anchor. */
+    public void open() {
+        show();
+    }
+
+    /** Whether the dialog is open. */
+    public boolean isOpen() {
+        return isShowing();
     }
 
     @Override
@@ -178,12 +191,12 @@ public abstract class GlanceDialogExtension extends DialogFragment
     }
 
     private void recalculatePosition() {
-        View anchor = glance.getRootView();
+        View view = anchor != null ? anchor.getAnchorView() : null;
 
-        if (anchor != null && dialog != null && dialog.isShowing()) {
+        if (view != null && dialog != null && dialog.isShowing()) {
             int[] location = new int[2];
-            anchor.getLocationInWindow(location);
-            updateLayout(location, anchor.getWidth(), anchor.getHeight());
+            view.getLocationInWindow(location);
+            updateLayout(location, view.getWidth(), view.getHeight());
 
             if (!isHiding && container.getScaleY() == 1f) {
                 container.setTranslationY(targetTranslationY);
@@ -263,8 +276,7 @@ public abstract class GlanceDialogExtension extends DialogFragment
 
                     recalculatePosition();
 
-                    float scale = glance.getHeight() /
-                            container.getMeasuredHeight();
+                    float scale = anchorHeight() / container.getMeasuredHeight();
 
                     if (scale >= 0 && !Float.isInfinite(scale)) {
                         container.setScaleY(scale);
@@ -339,8 +351,7 @@ public abstract class GlanceDialogExtension extends DialogFragment
         isHiding = true;
 
         if (container.getScaleY() == 1 || force) {
-            float targetScale = glance.getHeight() /
-                    container.getMeasuredHeight();
+            float targetScale = anchorHeight() / container.getMeasuredHeight();
 
             container.animate()
                     .scaleY(targetScale)
@@ -394,7 +405,13 @@ public abstract class GlanceDialogExtension extends DialogFragment
         container.invalidate();
     }
 
-    void updateSheetSystemUI(boolean lightMode) {
+    private float anchorHeight() {
+        View view = anchor != null ? anchor.getAnchorView() : null;
+
+        return view != null ? view.getHeight() : 0;
+    }
+
+    public void updateSheetSystemUI(boolean lightMode) {
         if (dialog == null) {
             return;
         }
@@ -430,12 +447,16 @@ public abstract class GlanceDialogExtension extends DialogFragment
         void onProgressFraction(float fraction);
     }
 
+    /** The view the dialog grows out of. */
+    public interface Anchor {
+        @Nullable
+        View getAnchorView();
+    }
+
     abstract public String getTAG();
 
     abstract protected GlanceConstraintLayout inflateExpanded(LayoutInflater inflater,
                                                               ConstraintLayout container);
-
-    abstract protected GlanceViewExtension getViewExtensionPreview();
 
     abstract protected boolean isEnabled();
 

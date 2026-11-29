@@ -50,13 +50,20 @@
     <string name="lock_gesture">Подвійний дотик для блокування</string>
     <string name="legacy_lock_animation">Застаріла анімація блокування</string>
     <string name="imperial_units">Імперські одиниці</string>
-    <string name="weather_forecast">Прогноз погоди</string>
     <string name="weather_location">Розташування</string>
     <string name="location_ip_based">Розташування за IP (Приблизне)</string>
     <string name="precise_location">Поточне розташування (Точне)</string>
-    <string name="search_shortcut">Ярлик пошуку</string>
     <string name="clock">Годинник</string>
     <string name="background">Тло</string>
+    <string name="clock_settings">Налаштування годинника</string>
+    <string name="clock_seconds">Секунди</string>
+    <string name="clock_style_liquid">Рідина</string>
+    <string name="clock_style_wave">Хвиля</string>
+    <string name="clock_style_hourglass">Пісковий годинник</string>
+    <string name="clock_style_sand">Пісок</string>
+    <string name="clock_style_marbles">Кульки</string>
+    <string name="clock_style_bubbles">Бульбашки</string>
+    <string name="clock_style_dots">Крапки</string>
     <string name="weather">Погода</string>
     <string name="lock">Блокування</string>
 
@@ -74,14 +81,14 @@
 
     <!-- Notifications pop-up -->
     <string name="read_notifications">Читання сповіщень</string>
-    <string name="notifications_access">Stario потребує доступу до сповіщень для роботи цієї функції.</string>
+    <string name="notifications_access">Halo потребує доступу до сповіщень для роботи цієї функції.</string>
 
     <!-- Location pop-up -->
     <string name="location_reasoning">Дозвольте доступ до розташування в системних налаштуваннях.</string>
 
     <!-- Accessibility pop-up -->
     <string name="use_accessibility">Використання спеціальних можливостей</string>
-    <string name="accessibility_notice">Stario потребує доступу до служб спеціальних можливостей для роботи цієї функції.</string>
+    <string name="accessibility_notice">Halo потребує доступу до служб спеціальних можливостей для роботи цієї функції.</string>
 
     <!-- Theme pop-up -->
     <string name="dynamic">Динамічна</string>
@@ -123,24 +130,17 @@
     <string name="widget_many">віджетів</string>
 
     <!-- Media -->
-    <string name="unknown_artist">Невідомий виконавець</string>
 
     <!-- Categories -->
     <string name="categories">Категорії</string>
-    <string name="unsorted">Без категорії</string>
     <string name="games">Ігри</string>
-    <string name="audio">Музика</string>
-    <string name="video">Розваги</string>
-    <string name="images">Фотографія</string>
-    <string name="social">Соціальні мережі</string>
-    <string name="news">Новини</string>
-    <string name="maps">Навігація</string>
-    <string name="productivity">Продуктивність</string>
-    <string name="accessibility">Спеціальні можливості</string>
+    <string name="communication">Спілкування</string>
+    <string name="internet">Інтернет</string>
+    <string name="media">Медіа</string>
     <string name="finance">Фінанси</string>
-    <string name="health">Здоров\'я</string>
-    <string name="personalization">Персоналізація</string>
-    <string name="sports">Спорт</string>
+    <string name="smart_home">Розумний дім</string>
+    <string name="utilities">Утиліти</string>
+    <string name="category_bar">Панель категорій</string>
 
     <!-- Applications -->
     <string name="uninstall">Видалити</string>
@@ -153,7 +153,6 @@
     <string name="application_label">Мітка</string>
     <string name="category_name_warning">Така категорія вже існує.</string>
     <string name="application_label_warning">Мітка має містити щонайменше один символ.</string>
-    <string name="category_warning">Це створить нову категорію із вказаною назвою.</string>
 
     <!-- Briefing -->
     <string name="briefing">Ваш дайджест</string>
@@ -177,7 +176,7 @@
     <string name="search_hidden_apps">Шукати приховані застосунки</string>
     <string name="unauthorized">Сервери Kagi повідомили про неавторизований доступ. Чи дійсний ваш API-ключ?</string>
     <string name="to_search">для пошуку з Kagi</string>
-    <string name="kagi_dependency">Stario використовує дані з Kagi для надання результатів пошуку.</string>
+    <string name="kagi_dependency">Halo використовує дані з Kagi для надання результатів пошуку.</string>
     <string name="kagi_api_key">API-ключ Kagi</string>
     <string name="api_key">API-ключ</string>
 

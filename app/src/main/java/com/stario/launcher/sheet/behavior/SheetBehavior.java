@@ -560,6 +560,52 @@ public abstract class SheetBehavior<V extends View> extends CoordinatorLayout.Be
         return null;
     }
 
+    /**
+     * Follows the list the user sees under the finger. Pagers keep the pages beside the current
+     * one, and the drawer lays its pages on top of each other: those still count as shown, so
+     * the sheet could otherwise watch the list of a page that is not on screen.
+     */
+    protected void followNestedScrollingChildAt(@NonNull CoordinatorLayout parent, @NonNull View view,
+                                                int x, int y) {
+        int[] location = new int[2];
+        parent.getLocationInWindow(location);
+
+        View list = findNestedScrollingChildAt(view, x + location[0], y + location[1], new Rect());
+
+        if (list != null) {
+            nestedScrollingChildRef = new WeakReference<>(list);
+        }
+    }
+
+    // The point is in window coordinates; the visible rectangle takes translations and clipping
+    // into account, where the bounds of the layout do not
+    @Nullable
+    private View findNestedScrollingChildAt(View view, int x, int y, Rect visible) {
+        if (!view.isShown() || view.getAlpha() == 0f
+                || !view.getGlobalVisibleRect(visible) || !visible.contains(x, y)) {
+            return null;
+        }
+
+        if (ViewCompat.isNestedScrollingEnabled(view) && !(view instanceof SwipeRefreshLayout)) {
+            return view;
+        }
+
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+
+            // The last children are drawn on top
+            for (int index = group.getChildCount() - 1; index >= 0; index--) {
+                View list = findNestedScrollingChildAt(group.getChildAt(index), x, y, visible);
+
+                if (list != null) {
+                    return list;
+                }
+            }
+        }
+
+        return null;
+    }
+
     @Nullable
     private ViewPager findPager(View view) {
         if (view instanceof ViewPager) {

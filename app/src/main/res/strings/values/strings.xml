@@ -17,7 +17,7 @@
 
 <resources>
     <!-- Non translatable -->
-    <string name="app_name" translatable="false">Stario</string>
+    <string name="app_name" translatable="false">Halo</string>
     <string name="affinity" translatable="false">com.stario</string>
 
     <!-- General -->
@@ -40,7 +40,7 @@
     <string name="home_no_space_warning">No space available on homescreen to add this item!</string>
 
     <!-- Home pop-up -->
-    <string name="settings">Home Settings</string>
+    <string name="settings">Halo settings</string>
     <string name="wallpaper">Wallpaper &amp; Style</string>
     <string name="rearrange">Rearrange</string>
 
@@ -71,13 +71,48 @@
     <string name="lock_gesture">Double tap to lock</string>
     <string name="legacy_lock_animation">Legacy lock animation</string>
     <string name="imperial_units">Imperial units</string>
-    <string name="weather_forecast">Weather forecast</string>
     <string name="weather_location">Location</string>
     <string name="location_ip_based">IP Geolocation (Approximated)</string>
     <string name="precise_location">Current Location (Exact)</string>
-    <string name="search_shortcut">Search shortcut</string>
     <string name="clock">Clock</string>
     <string name="background">Background</string>
+    <string name="clock_settings">Clock settings</string>
+    <string name="pinned_category_settings">Block settings</string>
+    <string name="clock_seconds">Seconds</string>
+    <string name="clock_include_date">Include the date</string>
+    <string name="today">Today</string>
+    <string name="tomorrow">Tomorrow</string>
+    <string name="clock_events">Coming events</string>
+    <string name="clock_style_liquid">Liquid</string>
+    <string name="clock_style_wave">Wave</string>
+    <string name="clock_style_hourglass">Hourglass</string>
+    <string name="clock_style_sand">Sand</string>
+    <string name="clock_style_marbles">Marbles</string>
+    <string name="clock_style_bubbles">Bubbles</string>
+    <string name="clock_style_dots">Dots</string>
+    <string name="wallpapers">Wallpapers</string>
+    <string name="themes">Themes</string>
+    <string name="blocks">Blocks</string>
+    <string name="coming_soon">Coming soon</string>
+    <string name="wallpapers_soon">A gallery of wallpapers for Halo will be here. Until then, the wallpaper is picked with the system.</string>
+    <string name="themes_soon">Themes that change the whole launcher, colours and icons together, will be here.</string>
+    <string name="block_music">Music</string>
+    <string name="block_battery">Battery</string>
+    <string name="block_note">Note</string>
+    <string name="block_contacts">Favourite contacts</string>
+    <string name="block_timer">Timer</string>
+    <string name="block_rotating_widgets">Rotating widgets</string>
+    <string name="remove_block">Remove the block</string>
+    <string name="remove_widget">Remove this widget</string>
+    <string name="battery_charging">Charging</string>
+    <string name="music_nothing">Nothing playing</string>
+    <string name="music_access">Allow notification access to see what is playing</string>
+    <string name="rearrange_hint">Move and resize the blocks</string>
+    <string name="settings_hint">Apps, search, pages and more</string>
+    <string name="add_block">Add a block</string>
+    <string name="blocks_hint">Music, weather, agenda and more</string>
+    <string name="wallpapers_hint">Gallery and system wallpaper</string>
+    <string name="themes_hint">Colours and icons of the whole launcher</string>
     <string name="weather">Weather</string>
     <string name="lock">lock</string>
 
@@ -95,14 +130,14 @@
 
     <!-- Notifications pop-up -->
     <string name="read_notifications">Read notifications</string>
-    <string name="notifications_access">Stario needs access to notifications for this feature to work.</string>
+    <string name="notifications_access">Halo needs access to notifications for this feature to work.</string>
 
     <!-- Location pop-up -->
     <string name="location_reasoning">Allow location access from system settings.</string>
 
     <!-- Accessibility pop-up -->
     <string name="use_accessibility">Use accessibility</string>
-    <string name="accessibility_notice">Stario needs access to accessibility services for this feature to work.</string>
+    <string name="accessibility_notice">Halo needs access to accessibility services for this feature to work.</string>
 
     <!-- Theme pop-up -->
     <string name="dynamic">Dynamic</string>
@@ -148,24 +183,17 @@
     <string name="move_right">Move right</string>
 
     <!-- Media -->
-    <string name="unknown_artist">Unknown Artist</string>
 
     <!-- Categories -->
     <string name="categories">Categories</string>
-    <string name="unsorted">Unsorted</string>
     <string name="games">Games</string>
-    <string name="audio">Music</string>
-    <string name="video">Entertainment</string>
-    <string name="images">Photography</string>
-    <string name="social">Social</string>
-    <string name="news">News</string>
-    <string name="maps">Navigation</string>
-    <string name="productivity">Productivity</string>
-    <string name="accessibility">Accessibility</string>
+    <string name="communication">Communication</string>
+    <string name="internet">Internet</string>
+    <string name="media">Media</string>
     <string name="finance">Finance</string>
-    <string name="health">Health</string>
-    <string name="personalization">Personalization</string>
-    <string name="sports">Sports</string>
+    <string name="smart_home">Smart home</string>
+    <string name="utilities">Utilities</string>
+    <string name="category_bar">Category bar</string>
 
     <!-- Applications -->
     <string name="uninstall">Uninstall</string>
@@ -177,8 +205,23 @@
     <string name="browse_all_icons">Browse all icons</string>
     <string name="application_label">Label</string>
     <string name="category_name_warning">This category already exists.</string>
+    <string name="category_new">New category</string>
+    <string name="category_edit">Edit category</string>
+    <string name="category_icon">Icon</string>
+    <string name="category_create">Create</string>
+    <string name="category_save">Save</string>
+    <string name="category_delete">Delete category</string>
+    <string name="category_empty">No apps</string>
+    <string name="category_automatic">Automatic</string>
+    <plurals name="category_apps">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
+    <plurals name="category_delete_detail">
+        <item quantity="one">Its app goes back to its automatic category</item>
+        <item quantity="other">Its %d apps go back to their automatic category</item>
+    </plurals>
     <string name="application_label_warning">Label must be at least one character long.</string>
-    <string name="category_warning">This will create a new category with the provided name.</string>
 
     <!-- Briefing -->
     <string name="briefing">Your briefing</string>
@@ -206,7 +249,7 @@
     <string name="search_hidden_apps">Search hidden apps</string>
     <string name="unauthorized">Kagi servers reported unauthorized access. Is your API key valid?</string>
     <string name="to_search">to search with Kagi</string>
-    <string name="kagi_dependency">Stario relies on data supplied by Kagi to provide search results.</string>
+    <string name="kagi_dependency">Halo relies on data supplied by Kagi to provide search results.</string>
     <string name="kagi_api_key">Kagi API key</string>
     <string name="api_key">API key</string>
 

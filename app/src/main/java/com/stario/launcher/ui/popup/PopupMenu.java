@@ -76,9 +76,9 @@ public class PopupMenu {
     private static final int MAX_SHORTCUT_COUNT = 4;
     private static final float INSET_FRACTION = 0.2f;
     private static final int ICON_SIZE = 64;
-    private static final int SCREEN_MARGIN_DP = 20;
-    private static final int PADDING = 9;
-    private static final int WIDTH = 220;
+    public static final int SCREEN_MARGIN_DP = 20;
+    public static final int PADDING = 9;
+    public static final int WIDTH = 220;
 
     private final PopupWindow.OnDismissListener dismissListener;
     private final HashMap<Integer,
@@ -375,6 +375,37 @@ public class PopupMenu {
         root.post(() -> root.setPadding(0, 0, 0, 0));
 
         return showAtLocation(parent, location, gravity, pivotAxis, interceptTouches);
+    }
+
+    /**
+     * Height the menu will take once shown.
+     */
+    public int measureHeight() {
+        int width = View.MeasureSpec.makeMeasureSpec(
+                Measurements.dpToPx(WIDTH), View.MeasureSpec.EXACTLY);
+        int height = 0;
+
+        for (Map.Entry<RecyclerView, RecyclerAdapter> entry : recyclers.values()) {
+            entry.getKey().measure(width, View.MeasureSpec.UNSPECIFIED);
+            height += entry.getKey().getMeasuredHeight();
+        }
+
+        return height;
+    }
+
+    /**
+     * Shows the menu with its top left corner at a position of the window.
+     *
+     * @param parent a view of the window to show the menu in
+     */
+    public PopupWindow showAt(Activity activity, View parent, int x, int y,
+                              short pivotAxis, boolean interceptTouches) {
+        if (activity.getWindow() == null) {
+            return null;
+        }
+
+        return showAtLocation(parent, new int[]{x, y},
+                Gravity.LEFT | Gravity.TOP, pivotAxis, interceptTouches);
     }
 
     public PopupWindow showAtLocation(Activity activity, View parent,

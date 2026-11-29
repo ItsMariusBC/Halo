@@ -45,13 +45,20 @@
     <string name="lock_gesture">Kilitlemek için çift dokunun</string>
     <string name="legacy_lock_animation">Eski kilit animasyonu</string>
     <string name="imperial_units">İngiliz ölçü birimleri</string>
-    <string name="weather_forecast">Hava tahmini</string>
     <string name="weather_location">Konum</string>
     <string name="location_ip_based">IP Coğrafi Konum (Yaklaşık)</string>
     <string name="precise_location">Mevcut Konum (Tam)</string>
-    <string name="search_shortcut">Arama kısayolu</string>
     <string name="clock">Saat</string>
     <string name="background">Arka plan</string>
+    <string name="clock_settings">Saat ayarları</string>
+    <string name="clock_seconds">Saniyeler</string>
+    <string name="clock_style_liquid">Sıvı</string>
+    <string name="clock_style_wave">Dalga</string>
+    <string name="clock_style_hourglass">Kum saati</string>
+    <string name="clock_style_sand">Kum</string>
+    <string name="clock_style_marbles">Bilyeler</string>
+    <string name="clock_style_bubbles">Baloncuklar</string>
+    <string name="clock_style_dots">Noktalar</string>
     <string name="weather">Hava Durumu</string>
     <string name="lock">kilit</string>
 
@@ -66,12 +73,12 @@
     <string name="proceed_button">Devam Et</string>
 
     <string name="read_notifications">Bildirimleri oku</string>
-    <string name="notifications_access">Bu özelliğin çalışması için Stario\'nun bildirimlere erişmesi gerekir.</string>
+    <string name="notifications_access">Bu özelliğin çalışması için Halo\'nun bildirimlere erişmesi gerekir.</string>
 
     <string name="location_reasoning">Sistem ayarlarından konum erişimine izin verin.</string>
 
     <string name="use_accessibility">Erişilebilirliği kullan</string>
-    <string name="accessibility_notice">Bu özelliğin çalışması için Stario\'nun erişilebilirlik hizmetlerine erişmesi gerekir.</string>
+    <string name="accessibility_notice">Bu özelliğin çalışması için Halo\'nun erişilebilirlik hizmetlerine erişmesi gerekir.</string>
 
     <string name="dynamic">Dinamik</string>
     <string name="monochrome">Monokrom</string>
@@ -107,23 +114,16 @@
     <string name="widget_one">widget</string>
     <string name="widget_many">widget\'lar</string>
 
-    <string name="unknown_artist">Bilinmeyen Sanatçı</string>
 
     <string name="categories">Kategoriler</string>
-    <string name="unsorted">Sıralanmamış</string>
     <string name="games">Oyunlar</string>
-    <string name="audio">Müzik</string>
-    <string name="video">Eğlence</string>
-    <string name="images">Fotoğrafçılık</string>
-    <string name="social">Sosyal</string>
-    <string name="news">Haberler</string>
-    <string name="maps">Navigasyon</string>
-    <string name="productivity">Verimlilik</string>
-    <string name="accessibility">Erişilebilirlik</string>
+    <string name="communication">İletişim</string>
+    <string name="internet">İnternet</string>
+    <string name="media">Medya</string>
     <string name="finance">Finans</string>
-    <string name="health">Sağlık</string>
-    <string name="personalization">Kişiselleştirme</string>
-    <string name="sports">Spor</string>
+    <string name="smart_home">Akıllı ev</string>
+    <string name="utilities">Araçlar</string>
+    <string name="category_bar">Kategori çubuğu</string>
 
     <string name="uninstall">Kaldır</string>
     <string name="hide">Gizle</string>
@@ -135,7 +135,6 @@
     <string name="application_label">Etiket</string>
     <string name="category_name_warning">Bu kategori zaten mevcut.</string>
     <string name="application_label_warning">Etiket en az bir karakter uzunluğunda olmalıdır.</string>
-    <string name="category_warning">Bu, sağlanan adla yeni bir kategori oluşturacaktır.</string>
 
     <string name="briefing">Brifinginiz</string>
     <string name="briefing_configurator">Brifing</string>
@@ -157,7 +156,7 @@
     <string name="search_hidden_apps">Gizli uygulamaları ara</string>
     <string name="unauthorized">Kagi sunucuları yetkisiz erişim bildirdi. API anahtarınız geçerli mi?</string>
     <string name="to_search">Kagi ile aramak için</string>
-    <string name="kagi_dependency">Stario, arama sonuçlarını sağlamak için Kagi tarafından sağlanan verilere güvenir.</string>
+    <string name="kagi_dependency">Halo, arama sonuçlarını sağlamak için Kagi tarafından sağlanan verilere güvenir.</string>
     <string name="kagi_api_key">Kagi API anahtarı</string>
     <string name="api_key">API anahtarı</string>
 

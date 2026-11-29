@@ -52,6 +52,7 @@ import com.stario.launcher.sheet.behavior.SheetBehavior;
 import com.stario.launcher.sheet.drawer.DrawerAdapter;
 import com.stario.launcher.sheet.drawer.DrawerPage;
 import com.stario.launcher.sheet.drawer.category.Categories;
+import com.stario.launcher.sheet.drawer.category.bar.CategoryBarPage;
 import com.stario.launcher.sheet.drawer.search.SearchEngine;
 import com.stario.launcher.sheet.drawer.search.SearchFragment;
 import com.stario.launcher.themes.ThemedActivity;
@@ -73,8 +74,10 @@ public class ApplicationsDialog extends SheetDialogFragment {
     private ThemedActivity activity;
     private ResumeListener listener;
     private FadingEdgeLayout fader;
+    private View categoryBarView;
     private Drawable swipeDrawable;
     private DrawerAdapter adapter;
+    private boolean categoryBar;
     private ViewPager pager;
     private EditText search;
 
@@ -112,6 +115,7 @@ public class ApplicationsDialog extends SheetDialogFragment {
         fader = root.findViewById(R.id.fader);
         pager = root.findViewById(R.id.pager);
         search = root.findViewById(R.id.search);
+        categoryBarView = root.findViewById(R.id.category_bar);
         ViewGroup searchContainer = (ViewGroup) search.getParent();
 
         setOnBackPressed(() -> {
@@ -212,15 +216,11 @@ public class ApplicationsDialog extends SheetDialogFragment {
             searchContainer.setPadding(searchContainer.getPaddingLeft(), searchContainer.getPaddingTop(),
                     searchContainer.getPaddingRight(), value + Measurements.dpToPx(20));
 
-            fader.setFadeSizes(Measurements.isLandscape() ?
-                            Measurements.getSysUIHeight() : Measurements.dpToPx(Measurements.HEADER_SIZE_DP / 2f),
-                    0, value + Measurements.getDefaultPadding() + search.getMeasuredHeight(), 0);
+            updateFadeSizes();
         });
 
         search.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) ->
-                fader.setFadeSizes(Measurements.isLandscape() ?
-                                Measurements.getSysUIHeight() : Measurements.dpToPx(Measurements.HEADER_SIZE_DP / 2f),
-                        0, Measurements.getNavHeight() + Measurements.getDefaultPadding() + search.getMeasuredHeight(), 0));
+                updateFadeSizes());
 
         search.setInputType(0);
 
@@ -299,6 +299,7 @@ public class ApplicationsDialog extends SheetDialogFragment {
                 }
 
                 search.setVisibility(View.GONE);
+                categoryBarView.setVisibility(View.GONE);
             }
         });
 
@@ -318,7 +319,7 @@ public class ApplicationsDialog extends SheetDialogFragment {
                         .setInterpolator(transition.getInterpolator())
                         .withEndAction(() -> notifySelection(true));
 
-                search.setVisibility(View.VISIBLE);
+                updateSearchBarVisibility();
             }
         });
 
@@ -341,7 +342,11 @@ public class ApplicationsDialog extends SheetDialogFragment {
         pager.setOverScrollMode(View.OVER_SCROLL_NEVER);
         pager.setSaveEnabled(true);
 
-        adapter = new DrawerAdapter(getChildFragmentManager());
+        categoryBar = activity.getApplicationContext()
+                .getSharedPreferences(Entry.DRAWER)
+                .getBoolean(CategoryBarPage.ENABLED, false);
+
+        adapter = new DrawerAdapter(getChildFragmentManager(), categoryBar);
         pager.setOffscreenPageLimit(100);
         pager.setAdapter(adapter);
 
@@ -381,6 +386,8 @@ public class ApplicationsDialog extends SheetDialogFragment {
                             .putInt(APPLICATIONS_PAGE, position)
                             .apply();
                 }
+
+                updateSearchBarVisibility();
             }
 
             @Override
@@ -396,6 +403,34 @@ public class ApplicationsDialog extends SheetDialogFragment {
                 .getApplicationContext()
                 .getSharedPreferences(Entry.DRAWER)
                 .getInt(APPLICATIONS_PAGE, DrawerAdapter.CATEGORIES_POSITION), false);
+
+        updateSearchBarVisibility();
+    }
+
+    // The category bar takes the place of the search bar on its page, which keeps its size
+    // as the other pages lay themselves out around it
+    private void updateSearchBarVisibility() {
+        boolean hidden = isCategoryBarShown();
+
+        search.setVisibility(hidden ? View.INVISIBLE : View.VISIBLE);
+        categoryBarView.setVisibility(hidden ? View.VISIBLE : View.GONE);
+
+        updateFadeSizes();
+    }
+
+    private boolean isCategoryBarShown() {
+        return categoryBar && pager.getCurrentItem() == DrawerAdapter.CATEGORIES_POSITION;
+    }
+
+    private void updateFadeSizes() {
+        if (isCategoryBarShown()) {
+            // That page keeps its list between its header and the bar, and fades it itself
+            fader.setFadeSizes(0, 0, 0, 0);
+        } else {
+            fader.setFadeSizes(Measurements.isLandscape() ?
+                            Measurements.getSysUIHeight() : Measurements.dpToPx(Measurements.HEADER_SIZE_DP / 2f),
+                    0, Measurements.getNavHeight() + Measurements.getDefaultPadding() + search.getMeasuredHeight(), 0);
+        }
     }
 
     private void notifySelection(boolean focused) {

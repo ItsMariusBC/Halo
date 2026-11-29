@@ -2,8 +2,8 @@ plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
     id 'dev.rikka.tools.refine' version '4.4.0'
-    id 'org.jetbrains.kotlin.plugin.compose' version '2.2.21'
-    id 'com.github.spotbugs' version '6.1.12'
+    id 'org.jetbrains.kotlin.plugin.compose' version '2.4.21'
+    id 'com.github.spotbugs' version '6.5.15'
 }
 
 spotbugs {
@@ -13,7 +13,7 @@ spotbugs {
 }
 
 dependencies {
-    spotbugsPlugins 'com.h3xstream.findsecbugs:findsecbugs-plugin:1.13.0'
+    spotbugsPlugins 'com.h3xstream.findsecbugs:findsecbugs-plugin:1.14.0'
 }
 
 def hasSigningConfig = ['keystorePath', 'keystorePassword', 'keyAlias', 'keyPassword']
@@ -26,14 +26,18 @@ def canaryTime = project.findProperty('canaryTime') ?:
 
 android {
     namespace 'com.stario.launcher'
-    compileSdk 36
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
-        applicationId 'com.stario.launcher'
+        applicationId 'com.clyse.halo'
         minSdkVersion 29
         targetSdkVersion 36
-        versionCode 99
-        versionName '3.1'
+        versionCode 100
+        versionName '0.1.0'
     }
 
     signingConfigs {
@@ -64,6 +68,10 @@ android {
             debuggable true
             applicationIdSuffix ".debug"
             buildConfigField "String", "DISPLAY_VERSION", "\"c${canaryTime}\""
+            // Canary builds need a stable signature to update in place
+            if (hasSigningConfig) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 
@@ -102,9 +110,7 @@ android {
                            'src/main/res/home',
                            'src/main/res/widgets',
                            'src/main/res/media',
-                           'src/main/res/weather',
-                           'src/main/res/glance',
-                           'src/main/res/calendar']
+                           'src/main/res/weather']
             }
         }
     }
@@ -148,48 +154,48 @@ dependencies {
 
     // Transitive dependencies
     // noinspection KtxExtensionAvailable
-    implementation 'androidx.activity:activity:1.11.0'
-    implementation 'androidx.annotation:annotation:1.9.1'
-    implementation 'androidx.appcompat:appcompat-resources:1.7.1'
-    implementation 'androidx.appcompat:appcompat:1.7.1'
+    implementation 'androidx.activity:activity:1.13.0'
+    implementation 'androidx.annotation:annotation:1.11.0'
+    implementation 'androidx.appcompat:appcompat-resources:1.8.0'
+    implementation 'androidx.appcompat:appcompat:1.8.0'
     implementation 'androidx.asynclayoutinflater:asynclayoutinflater:1.1.0'
-    implementation 'androidx.compose.animation:animation-core:1.9.4'
-    implementation 'androidx.compose.foundation:foundation:1.9.4'
-    implementation 'androidx.compose.runtime:runtime:1.9.4'
-    implementation 'androidx.compose.ui:ui-graphics:1.9.4'
-    implementation 'androidx.compose.ui:ui-unit:1.9.4'
-    implementation 'androidx.compose.ui:ui:1.9.4'
-    implementation 'androidx.constraintlayout:constraintlayout:2.2.1'
+    implementation 'androidx.compose.animation:animation-core:1.13.0'
+    implementation 'androidx.compose.foundation:foundation:1.13.0'
+    implementation 'androidx.compose.runtime:runtime:1.13.0'
+    implementation 'androidx.compose.ui:ui-graphics:1.13.0'
+    implementation 'androidx.compose.ui:ui-unit:1.13.0'
+    implementation 'androidx.compose.ui:ui:1.13.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.2.2'
     implementation 'androidx.coordinatorlayout:coordinatorlayout:1.3.0'
     // noinspection KtxExtensionAvailable
-    implementation 'androidx.core:core:1.17.0'
+    implementation 'androidx.core:core:1.19.1'
     implementation 'androidx.customview:customview:1.2.0'
     // noinspection KtxExtensionAvailable
     implementation 'androidx.dynamicanimation:dynamicanimation:1.1.0'
     // noinspection KtxExtensionAvailable
-    implementation 'androidx.fragment:fragment:1.8.9'
+    implementation 'androidx.fragment:fragment:1.9.1'
     implementation 'androidx.interpolator:interpolator:1.0.0'
-    implementation 'androidx.lifecycle:lifecycle-common:2.9.4'
-    implementation 'androidx.lifecycle:lifecycle-process:2.9.4'
+    implementation 'androidx.lifecycle:lifecycle-common:2.11.1'
+    implementation 'androidx.lifecycle:lifecycle-process:2.11.1'
     implementation 'androidx.localbroadcastmanager:localbroadcastmanager:1.1.0'
     // noinspection KtxExtensionAvailable
-    implementation 'androidx.palette:palette:1.0.0'
-    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
-    implementation 'androidx.transition:transition:1.6.0'
+    implementation 'androidx.palette:palette:1.1.0'
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.2.0'
+    implementation 'androidx.transition:transition:1.7.2'
     implementation 'androidx.viewpager:viewpager:1.1.0'
     implementation 'com.google.android.flexbox:flexbox:3.0.0'
 
-    implementation 'com.google.android.material:material:1.13.0'
-    implementation 'androidx.compose.material3:material3-android:1.4.0'
+    implementation 'com.google.android.material:material:1.14.0'
+    implementation 'androidx.compose.material3:material3-android:1.5.0'
     implementation 'androidx.recyclerview:recyclerview:1.4.0'
     implementation 'tk.zielony:carbon:0.17.0'
 
     implementation 'me.saket.squigglyslider:squigglyslider:1.0.0'
     implementation 'com.ogaclejapan.smarttablayout:library:2.0.0@aar'
 
-    implementation 'com.google.code.gson:gson:2.13.2'
-    implementation 'org.jsoup:jsoup:1.21.2'
-    implementation 'com.squareup.okhttp3:okhttp:5.3.0'
+    implementation 'com.google.code.gson:gson:2.15.0'
+    implementation 'org.jsoup:jsoup:1.24.1'
+    implementation 'com.squareup.okhttp3:okhttp:5.5.1'
 
     // Hidden APIs
     implementation 'dev.rikka.tools.refine:runtime:4.4.0'
@@ -200,12 +206,13 @@ dependencies {
         exclude group: 'org.projectlombok'
     }
 
-    implementation 'com.github.bumptech.glide:glide:5.0.5'
+    implementation 'com.github.bumptech.glide:glide:5.0.10'
     implementation 'jp.wasabeef:glide-transformations:4.3.0'
 
-    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2'
-    implementation 'org.jetbrains:annotations:26.0.2-1'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0'
+    implementation 'org.jetbrains:annotations:26.1.0'
 
-    debugImplementation 'com.prof18.rssparser:rssparser-android-debug:6.1.1'
-    implementation 'com.prof18.rssparser:rssparser:6.1.1'
+    implementation 'com.prof18.rssparser:rssparser:6.2.0'
+
+    testImplementation 'junit:junit:4.13.2'
 }

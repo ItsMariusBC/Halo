@@ -27,6 +27,7 @@
     <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
 
     <queries>
         <intent>
@@ -59,6 +60,20 @@
             android:configChanges="orientation|screenSize|layoutDirection"
             android:excludeFromRecents="true"
             android:exported="true"
+            android:launchMode="singleTask"
+            android:rotationAnimation="crossfade"
+            android:supportsPictureInPicture="false"
+            android:taskAffinity="@string/affinity"
+            android:theme="@style/Theme.Light.Blue.Opaque" />
+
+        <activity
+            android:name=".activities.customize.Customize"
+            android:allowEmbedded="false"
+            android:alwaysRetainTaskState="false"
+            android:autoRemoveFromRecents="true"
+            android:configChanges="orientation|screenSize|layoutDirection"
+            android:excludeFromRecents="true"
+            android:exported="false"
             android:launchMode="singleTask"
             android:rotationAnimation="crossfade"
             android:supportsPictureInPicture="false"

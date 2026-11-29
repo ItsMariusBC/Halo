@@ -59,6 +59,7 @@ public abstract class ActionDialog extends BottomSheetDialog {
 
     private DialogBackgroundDimmingController.DimmingController dimmingController;
     private KeyboardHeightProvider heightProvider;
+    private boolean closeWhenKeyboardHides;
     private boolean canCollapse;
     private View root;
 
@@ -119,6 +120,12 @@ public abstract class ActionDialog extends BottomSheetDialog {
         content.addView(inflateContent(activity.getLayoutInflater()));
 
         heightProvider = new KeyboardHeightProvider(activity);
+        heightProvider.addKeyboardHeightListener(height -> {
+            if (height == 0 && closeWhenKeyboardHides) {
+                closeWhenKeyboardHides = false;
+                root.post(this::dismiss);
+            }
+        });
 
         if (Utils.isMinimumSDK(Build.VERSION_CODES.R)) {
             KeyboardAnimationHelper.configureKeyboardAnimator(Objects.requireNonNull(getWindow()).getDecorView(),
@@ -307,6 +314,16 @@ public abstract class ActionDialog extends BottomSheetDialog {
         } catch (Exception exception) {
             Log.e("ActionDialog", "onAttachedToWindow: ", exception);
         }
+    }
+
+    /**
+     * Closes the dialog, also when the keyboard is up: where {@link #dismiss()} only puts the
+     * keyboard away, as a first press of back does, this then closes the dialog.
+     */
+    public void close() {
+        closeWhenKeyboardHides = heightProvider.getKeyboardHeight() > 0;
+
+        dismiss();
     }
 
     @Override
