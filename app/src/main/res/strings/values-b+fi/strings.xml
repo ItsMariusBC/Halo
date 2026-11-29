@@ -52,6 +52,15 @@
     <string name="search_shortcut">Haun pikakuvake</string>
     <string name="clock">Kello</string>
     <string name="background">Tausta</string>
+    <string name="clock_settings">Kellon asetukset</string>
+    <string name="clock_seconds">Sekunnit</string>
+    <string name="clock_style_liquid">Neste</string>
+    <string name="clock_style_wave">Aalto</string>
+    <string name="clock_style_hourglass">Tiimalasi</string>
+    <string name="clock_style_sand">Hiekka</string>
+    <string name="clock_style_marbles">Kuulat</string>
+    <string name="clock_style_bubbles">Kuplat</string>
+    <string name="clock_style_dots">Pisteet</string>
     <string name="weather">Sää</string>
     <string name="lock">lukitus</string>
 

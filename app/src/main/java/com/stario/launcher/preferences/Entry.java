@@ -39,6 +39,7 @@ public enum Entry {
     THEME("THEME"),
     NOTIFICATION_DOTS("NOTIFICATION_DOTS"),
     ICONS("ICONS"),
+    BLOCKS("BLOCKS"),
     CLOCK("CLOCK");
 
     private final String serialized;

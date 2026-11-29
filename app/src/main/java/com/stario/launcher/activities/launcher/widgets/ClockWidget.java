@@ -20,15 +20,23 @@ package com.stario.launcher.activities.launcher.widgets;
 import android.app.ActivityOptions;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.Resources;
+import android.graphics.RectF;
 import android.provider.AlarmClock;
 import android.view.View;
 
+import androidx.core.content.res.ResourcesCompat;
+
 import com.stario.launcher.R;
+import com.stario.launcher.activities.settings.dialogs.ClockDialog;
 import com.stario.launcher.preferences.Vibrations;
-import com.stario.launcher.sheet.SheetsFocusController;
 import com.stario.launcher.themes.ThemedActivity;
+import com.stario.launcher.ui.common.StylizedClockView;
+import com.stario.launcher.ui.common.frame.FramedMenu;
+import com.stario.launcher.ui.common.frame.MenuFrame;
 import com.stario.launcher.ui.common.grid.DraggableGridItem;
 import com.stario.launcher.ui.common.grid.DynamicGridLayout;
+import com.stario.launcher.ui.popup.PopupMenu;
 import com.stario.launcher.ui.utils.UiUtils;
 
 public class ClockWidget {
@@ -38,15 +46,20 @@ public class ClockWidget {
 
     private final SharedPreferences preferences;
     private final ThemedActivity activity;
+    private final Runnable rearrange;
 
     private SharedPreferences.OnSharedPreferenceChangeListener listener;
     private DynamicGridLayout.ItemLayoutData layoutData;
     private DraggableGridItem gridItem;
     private boolean isAttached;
 
-    public ClockWidget(ThemedActivity activity) {
+    /**
+     * @param rearrange puts the home screen in rearrange mode
+     */
+    public ClockWidget(ThemedActivity activity, Runnable rearrange) {
         this.isAttached = false;
         this.activity = activity;
+        this.rearrange = rearrange;
 
         this.preferences = activity.getApplicationContext().getSettings();
     }
@@ -64,10 +77,21 @@ public class ClockWidget {
         layoutData.minColSpan = 2;
         layoutData.minRowSpan = 1;
 
-        View root = activity.getLayoutInflater()
+        StylizedClockView root = (StylizedClockView) activity.getLayoutInflater()
                 .inflate(R.layout.home_clock, gridItem, false);
         root.setHapticFeedbackEnabled(false);
-        root.setOnTouchListener(SheetsFocusController.createClickTouchListener(view -> {
+        // The frame follows the card of the clock and keeps its arrow inside it. It is drawn
+        // on the grid item: the clock view draws itself without its overlay.
+        FramedMenu menu = new FramedMenu(activity, gridItem, (path, side) -> {
+            RectF content = root.getContentBounds();
+
+            MenuFrame.roundRect(path,
+                    root.getLeft() + content.left, root.getTop() + content.top,
+                    root.getLeft() + content.right, root.getTop() + content.bottom,
+                    Math.min(content.width(), content.height()) * 0.1f, side);
+        });
+
+        root.setOnTouchListener(menu.touchListener(view -> {
             Vibrations.getInstance().vibrate();
 
             Intent intent = new Intent(AlarmClock.ACTION_SHOW_ALARMS);
@@ -75,7 +99,7 @@ public class ClockWidget {
                 activity.startActivity(intent, ActivityOptions.makeScaleUpAnimation(root,
                         0, 0, root.getMeasuredWidth(), root.getMeasuredHeight()).toBundle());
             }
-        }));
+        }, this::createMenu));
 
         gridItem.addView(root);
 
@@ -88,6 +112,21 @@ public class ClockWidget {
         preferences.registerOnSharedPreferenceChangeListener(listener);
 
         updateContainerState(container, preferences.getBoolean(CLOCK_WIDGET_KEY, true));
+    }
+
+    private PopupMenu createMenu() {
+        PopupMenu menu = new PopupMenu(activity);
+        Resources resources = activity.getResources();
+
+        menu.add(new PopupMenu.Item(resources.getString(R.string.clock_settings),
+                ResourcesCompat.getDrawable(resources, R.drawable.ic_watch, activity.getTheme()),
+                view -> new ClockDialog(activity).show()));
+
+        menu.add(new PopupMenu.Item(resources.getString(R.string.rearrange),
+                ResourcesCompat.getDrawable(resources, R.drawable.ic_move, activity.getTheme()),
+                view -> view.post(rearrange)));
+
+        return menu;
     }
 
     private void updateContainerState(DynamicGridLayout container, boolean shouldBeVisible) {

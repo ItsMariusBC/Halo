@@ -52,6 +52,15 @@
     <string name="search_shortcut">Arama kısayolu</string>
     <string name="clock">Saat</string>
     <string name="background">Arka plan</string>
+    <string name="clock_settings">Saat ayarları</string>
+    <string name="clock_seconds">Saniyeler</string>
+    <string name="clock_style_liquid">Sıvı</string>
+    <string name="clock_style_wave">Dalga</string>
+    <string name="clock_style_hourglass">Kum saati</string>
+    <string name="clock_style_sand">Kum</string>
+    <string name="clock_style_marbles">Bilyeler</string>
+    <string name="clock_style_bubbles">Baloncuklar</string>
+    <string name="clock_style_dots">Noktalar</string>
     <string name="weather">Hava Durumu</string>
     <string name="lock">kilit</string>
 

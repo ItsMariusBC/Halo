@@ -1,0 +1,31 @@
+<!--
+  ~ Copyright (C) 2026 Yutila
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program. If not, see <http://www.gnu.org/licenses/>
+  -->
+
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+  <group android:scaleX="2.94118"
+      android:scaleY="2.94118"
+      android:translateX="29"
+      android:translateY="31.941">
+    <path
+        android:pathData="M 0 7.5 L 3.5 7.5 A 4 4 0 0 0 6.96 5.5 L 8.5 5.5 C 9.33 5.5 10 4.83 10 4 L 10 3.5 A 3.5 3.5 0 0 1 17 3.5 L 17 7.5 L 13.5 7.5 A 4 4 0 0 0 10.04 9.5 L 8.5 9.5 C 7.67 9.5 7 10.17 7 11 L 7 11.5 A 3.5 3.5 0 0 1 0 11.5 Z M 0 3.5 A 3.5 3.5 0 0 0 7 3.5 A 3.5 3.5 0 0 0 0 3.5 M 10 11.5 A 3.5 3.5 0 0 0 17 11.5 A 3.5 3.5 0 0 0 10 11.5"
+        android:fillColor="#000000"/>
+  </group>
+</vector>

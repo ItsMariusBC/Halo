@@ -52,6 +52,15 @@
     <string name="search_shortcut">Ярлык поиска</string>
     <string name="clock">Часы</string>
     <string name="background">Фон</string>
+    <string name="clock_settings">Настройки часов</string>
+    <string name="clock_seconds">Секунды</string>
+    <string name="clock_style_liquid">Жидкость</string>
+    <string name="clock_style_wave">Волна</string>
+    <string name="clock_style_hourglass">Песочные часы</string>
+    <string name="clock_style_sand">Песок</string>
+    <string name="clock_style_marbles">Шарики</string>
+    <string name="clock_style_bubbles">Пузырьки</string>
+    <string name="clock_style_dots">Точки</string>
     <string name="weather">Погода</string>
     <string name="lock">заблокировать</string>
 

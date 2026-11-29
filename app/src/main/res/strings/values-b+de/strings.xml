@@ -52,6 +52,15 @@
     <string name="search_shortcut">Suche-Verknüpfung</string>
     <string name="clock">Uhr</string>
     <string name="background">Hintergrund</string>
+    <string name="clock_settings">Uhr-Einstellungen</string>
+    <string name="clock_seconds">Sekunden</string>
+    <string name="clock_style_liquid">Flüssigkeit</string>
+    <string name="clock_style_wave">Welle</string>
+    <string name="clock_style_hourglass">Sanduhr</string>
+    <string name="clock_style_sand">Sand</string>
+    <string name="clock_style_marbles">Murmeln</string>
+    <string name="clock_style_bubbles">Blasen</string>
+    <string name="clock_style_dots">Punkte</string>
     <string name="weather">Wetter</string>
     <string name="lock">Sperren</string>
 

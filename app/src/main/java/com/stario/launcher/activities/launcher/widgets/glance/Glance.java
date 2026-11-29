@@ -19,37 +19,51 @@ package com.stario.launcher.activities.launcher.widgets.glance;
 
 import android.animation.LayoutTransition;
 import android.animation.ObjectAnimator;
+import android.annotation.SuppressLint;
 import android.app.Dialog;
+import android.content.res.Resources;
+import android.graphics.Path;
 import android.view.View;
 import android.widget.LinearLayout;
 
+import androidx.core.content.res.ResourcesCompat;
 import androidx.fragment.app.FragmentActivity;
 
 import com.stario.launcher.R;
-import com.stario.launcher.sheet.SheetsFocusController;
+import com.stario.launcher.activities.settings.dialogs.HomeScreenDialog;
 import com.stario.launcher.themes.ThemedActivity;
 import com.stario.launcher.ui.Measurements;
+import com.stario.launcher.ui.common.frame.FramedMenu;
 import com.stario.launcher.ui.common.glance.GlanceConstraintLayout;
 import com.stario.launcher.ui.common.grid.DraggableGridItem;
 import com.stario.launcher.ui.common.grid.DynamicGridLayout;
+import com.stario.launcher.ui.popup.PopupMenu;
 import com.stario.launcher.ui.utils.animation.Animation;
 
 import java.util.ArrayList;
 
 public class Glance {
     private static final String GLANCE_TAG = "GridGlance";
+    private static final int FRAME_GAP_DP = 3;
 
     private final ArrayList<GlanceExtension> extensions;
     private final ThemedActivity activity;
+    private final Runnable rearrange;
 
     private LinearLayout extensionContainer;
     private GlanceConstraintLayout root;
+    private FramedMenu menu;
 
-    public Glance(ThemedActivity activity) {
+    /**
+     * @param rearrange puts the home screen in rearrange mode
+     */
+    public Glance(ThemedActivity activity, Runnable rearrange) {
         this.activity = activity;
+        this.rearrange = rearrange;
         this.extensions = new ArrayList<>();
     }
 
+    @SuppressLint("ClickableViewAccessibility")
     public void attach(DynamicGridLayout container) {
         DraggableGridItem gridItem = new DraggableGridItem(activity);
         gridItem.itemId = GLANCE_TAG;
@@ -72,6 +86,17 @@ public class Glance {
 
         gridItem.addView(root);
 
+        // Drawn on the grid item, which leaves room around the pill
+        menu = new FramedMenu(activity, gridItem, (path, side) -> {
+            float gap = Measurements.dpToPx(FRAME_GAP_DP);
+            float radius = Math.min(root.getWidth(), root.getHeight()) / 2f + gap;
+
+            path.addRoundRect(root.getLeft() - gap, root.getTop() - gap,
+                    root.getRight() + gap, root.getBottom() + gap,
+                    radius, radius, Path.Direction.CW);
+        });
+        root.setOnTouchListener(menu.touchListener(null, this::createMenu));
+
         DynamicGridLayout.ItemLayoutData defaultLayoutData =
                 new DynamicGridLayout.ItemLayoutData(GLANCE_TAG, 0, 0, 3, 1);
         defaultLayoutData.minColSpan = 3;
@@ -92,7 +117,7 @@ public class Glance {
 
         extensionContainer.addView(view);
         view.setHapticFeedbackEnabled(false);
-        view.setOnTouchListener(SheetsFocusController.createClickTouchListener(
+        view.setOnTouchListener(menu.touchListener(
                 view1 -> {
                     if (extension.getClickListener() != null) {
                         extension.getClickListener().onClick(view1);
@@ -101,7 +126,7 @@ public class Glance {
                     if (additionalClickListener != null) {
                         additionalClickListener.onClick(view1);
                     }
-                }));
+                }, this::createMenu));
 
         extensions.add(extension);
     }
@@ -136,6 +161,21 @@ public class Glance {
 
         extension.attach(this);
         extensions.add(extension);
+    }
+
+    private PopupMenu createMenu() {
+        PopupMenu menu = new PopupMenu(activity);
+        Resources resources = activity.getResources();
+
+        menu.add(new PopupMenu.Item(resources.getString(R.string.home),
+                ResourcesCompat.getDrawable(resources, R.drawable.ic_home, activity.getTheme()),
+                view -> new HomeScreenDialog(activity).show()));
+
+        menu.add(new PopupMenu.Item(resources.getString(R.string.rearrange),
+                ResourcesCompat.getDrawable(resources, R.drawable.ic_move, activity.getTheme()),
+                view -> view.post(rearrange)));
+
+        return menu;
     }
 
     View getRootView() {

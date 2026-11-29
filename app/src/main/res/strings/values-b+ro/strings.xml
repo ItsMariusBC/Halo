@@ -52,6 +52,15 @@
     <string name="search_shortcut">Comandă rapidă căutare</string>
     <string name="clock">Ceas</string>
     <string name="background">Fundal</string>
+    <string name="clock_settings">Setări ceas</string>
+    <string name="clock_seconds">Secunde</string>
+    <string name="clock_style_liquid">Lichid</string>
+    <string name="clock_style_wave">Val</string>
+    <string name="clock_style_hourglass">Clepsidră</string>
+    <string name="clock_style_sand">Nisip</string>
+    <string name="clock_style_marbles">Bile</string>
+    <string name="clock_style_bubbles">Bule</string>
+    <string name="clock_style_dots">Puncte</string>
     <string name="weather">Vreme</string>
     <string name="lock">blocare</string>
 

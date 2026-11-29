@@ -52,6 +52,15 @@
     <string name="search_shortcut">搜尋捷徑</string>
     <string name="clock">時鐘</string>
     <string name="background">背景</string>
+    <string name="clock_settings">時鐘設定</string>
+    <string name="clock_seconds">秒</string>
+    <string name="clock_style_liquid">液體</string>
+    <string name="clock_style_wave">波浪</string>
+    <string name="clock_style_hourglass">沙漏</string>
+    <string name="clock_style_sand">沙子</string>
+    <string name="clock_style_marbles">彈珠</string>
+    <string name="clock_style_bubbles">氣泡</string>
+    <string name="clock_style_dots">圓點</string>
     <string name="weather">天氣</string>
     <string name="lock">鎖定</string>
 

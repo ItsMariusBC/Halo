@@ -23,7 +23,6 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.content.res.Resources;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
@@ -32,8 +31,8 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.view.animation.DecelerateInterpolator;
 
+import androidx.annotation.NonNull;
 import androidx.activity.OnBackPressedCallback;
-import androidx.core.content.res.ResourcesCompat;
 import androidx.core.math.MathUtils;
 
 import com.stario.launcher.R;
@@ -46,7 +45,10 @@ import com.stario.launcher.activities.launcher.widgets.glance.extensions.calenda
 import com.stario.launcher.activities.launcher.widgets.glance.extensions.media.Media;
 import com.stario.launcher.activities.launcher.widgets.glance.extensions.weather.Weather;
 import com.stario.launcher.activities.launcher.widgets.pins.PinnedCategory;
+import com.stario.launcher.activities.customize.Customize;
+import com.stario.launcher.activities.customize.CustomizePage;
 import com.stario.launcher.activities.settings.Settings;
+import com.stario.launcher.blocks.HomeBlocks;
 import com.stario.launcher.preferences.Vibrations;
 import com.stario.launcher.sheet.SheetsFocusController;
 import com.stario.launcher.themes.ThemedActivity;
@@ -55,12 +57,12 @@ import com.stario.launcher.ui.back.BackEvent;
 import com.stario.launcher.ui.back.BackGestureEventBus;
 import com.stario.launcher.ui.common.grid.DynamicGridLayout;
 import com.stario.launcher.ui.common.lock.ClosingAnimationView;
-import com.stario.launcher.ui.popup.PopupMenu;
 import com.stario.launcher.ui.utils.HomeWatcher;
 import com.stario.launcher.ui.utils.UiUtils;
 import com.stario.launcher.ui.utils.animation.Animation;
 import com.stario.launcher.ui.utils.animation.WallpaperAnimator;
 import com.stario.launcher.utils.Utils;
+
 
 public class Launcher extends ThemedActivity {
     public static final String INTENT_KILL_TASK_ID_EXTRA = "com.stario.launcher.INTENT_KILL_TASK_ID_EXTRA";
@@ -75,6 +77,7 @@ public class Launcher extends ThemedActivity {
     private ClosingAnimationView main;
     private SearchWidget searchWidget;
     private ClockWidget clockWidget;
+    private HomeBlocks homeBlocks;
     private HomeWatcher homeWatcher;
     private boolean showWhenLocked;
     private View statusBarContrast;
@@ -178,7 +181,7 @@ public class Launcher extends ThemedActivity {
         controller.setOnLongClickListener((v) -> {
             Vibrations.getInstance().vibrate();
 
-            displayLauncherOptions(this, controller);
+            displayLauncherOptions();
             return true;
         });
 
@@ -200,6 +203,9 @@ public class Launcher extends ThemedActivity {
         attachGlance(container);
         attachSearch(container);
         attachClock(container);
+
+        homeBlocks = new HomeBlocks(this, container, () -> setRearrangeable(true));
+        homeBlocks.attach();
     }
 
     private void attachPinnedCategory(DynamicGridLayout container) {
@@ -212,17 +218,17 @@ public class Launcher extends ThemedActivity {
     }
 
     private void attachClock(DynamicGridLayout container) {
-        clockWidget = new ClockWidget(this);
+        clockWidget = new ClockWidget(this, () -> setRearrangeable(true));
         clockWidget.attach(container);
     }
 
     private void attachSearch(DynamicGridLayout container) {
-        searchWidget = new SearchWidget(this);
+        searchWidget = new SearchWidget(this, () -> setRearrangeable(true));
         searchWidget.attach(container);
     }
 
     private void attachGlance(DynamicGridLayout container) {
-        glance = new Glance(this);
+        glance = new Glance(this, () -> setRearrangeable(true));
         glance.attach(container);
 
         GlanceDialogExtension.TransitionListener listener =
@@ -234,78 +240,78 @@ public class Launcher extends ThemedActivity {
         glance.attachDialogExtension(new Weather(), listener);
     }
 
-    public void displayLauncherOptions(Launcher activity, SheetsFocusController controller) {
-        PopupMenu menu = new PopupMenu(activity, false);
+    private void displayLauncherOptions() {
+        new LauncherMenuDialog(this, new LauncherMenuDialog.Actions() {
+            @Override
+            public void openSettings() {
+                open(Settings.class, new Intent(Launcher.this, Settings.class));
+            }
 
-        Resources resources = activity.getResources();
+            @Override
+            public void openPage(@NonNull CustomizePage page) {
+                open(page);
+            }
 
-        menu.add(new PopupMenu.Item(resources.getString(R.string.settings),
-                ResourcesCompat.getDrawable(resources, R.drawable.ic_settings, activity.getTheme()),
-                view -> view.post(() -> {
-                    Intent intent = new Intent(activity, Settings.class);
-                    intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK);
+            @Override
+            public void rearrange() {
+                setRearrangeable(true);
+            }
+        }).show();
+    }
 
-                    activity.startActivity(intent,
-                            ActivityOptions.makeSceneTransitionAnimation(activity).toBundle());
+    private void open(CustomizePage page) {
+        open(Customize.class, new Intent(this, Customize.class)
+                .putExtra(Customize.PAGE, page.name()));
+    }
 
-                    backEventListener = new BackGestureEventBus.BackEventListener(Settings.class) {
-                        @Override
-                        public void onBackEvent(BackEvent event) {
-                            View root = getRoot();
-                            if (root == null) {
-                                return;
-                            }
+    /**
+     * Opens a page of the launcher over the home screen, which follows the back gesture
+     * of that page.
+     */
+    private void open(Class<? extends ThemedActivity> page, Intent intent) {
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK);
 
-                            switch (event.type) {
-                                case BACK_PROGRESS:
-                                    root.animate().cancel();
-                                    root.setVisibility(View.VISIBLE);
+        startActivity(intent, ActivityOptions.makeSceneTransitionAnimation(this).toBundle());
 
-                                    root.setAlpha(event.progress);
-                                    root.setScaleX(0.9f + 0.1f * event.progress);
-                                    root.setScaleY(0.9f + 0.1f * event.progress);
+        if (backEventListener != null) {
+            BackGestureEventBus.getInstance().removeListener(backEventListener);
+        }
 
-                                    break;
-                                case BACK_CANCELLED:
-                                    root.setVisibility(View.INVISIBLE);
-                                    root.animate()
-                                            .alpha(0f)
-                                            .scaleY(0.9f)
-                                            .scaleX(0.9f)
-                                            .setDuration(Animation.SHORT.getDuration())
-                                            .withEndAction(() ->
-                                                    root.setVisibility(View.INVISIBLE));
+        backEventListener = new BackGestureEventBus.BackEventListener(page) {
+            @Override
+            public void onBackEvent(BackEvent event) {
+                View root = getRoot();
+                if (root == null) {
+                    return;
+                }
 
-                                    break;
-                            }
-                        }
-                    };
+                switch (event.type) {
+                    case BACK_PROGRESS:
+                        root.animate().cancel();
+                        root.setVisibility(View.VISIBLE);
 
-                    BackGestureEventBus.getInstance()
-                            .addListener(backEventListener);
-                })));
+                        root.setAlpha(event.progress);
+                        root.setScaleX(0.9f + 0.1f * event.progress);
+                        root.setScaleY(0.9f + 0.1f * event.progress);
 
-        menu.add(new PopupMenu.Item(resources.getString(R.string.rearrange),
-                ResourcesCompat.getDrawable(resources, R.drawable.ic_move, activity.getTheme()),
-                view -> view.post(() -> {
-                    setRearrangeable(true);
-                    menu.dismiss();
-                })));
+                        break;
+                    case BACK_CANCELLED:
+                        root.setVisibility(View.INVISIBLE);
+                        root.animate()
+                                .alpha(0f)
+                                .scaleY(0.9f)
+                                .scaleX(0.9f)
+                                .setDuration(Animation.SHORT.getDuration())
+                                .withEndAction(() ->
+                                        root.setVisibility(View.INVISIBLE));
 
-        menu.add(new PopupMenu.Item(resources.getString(R.string.wallpaper),
-                ResourcesCompat.getDrawable(resources, R.drawable.ic_palette, activity.getTheme()),
-                view -> view.post(() -> {
-                    Intent intent = new Intent(Intent.ACTION_SET_WALLPAPER)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                            .putExtra("com.android.wallpaper.LAUNCH_SOURCE", "app_launched_launcher");
+                        break;
+                }
+            }
+        };
 
-                    activity.startActivity(intent,
-                            ActivityOptions.makeScaleUpAnimation(view, 0, 0,
-                                    view.getWidth(), view.getHeight()).toBundle());
-                })));
-
-        menu.showAtLocation(activity, controller, controller.getLastX(),
-                controller.getLastY(), PopupMenu.PIVOT_CENTER_HORIZONTAL, false);
+        BackGestureEventBus.getInstance()
+                .addListener(backEventListener);
     }
 
     public SheetsFocusController getSheetsController() {
@@ -377,6 +383,7 @@ public class Launcher extends ThemedActivity {
         pinnedCategory.detach();
         searchWidget.detach();
         clockWidget.detach();
+        homeBlocks.detach();
 
         super.onDestroy();
     }

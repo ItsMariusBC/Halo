@@ -96,7 +96,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 // Views center children with an integer division, Compose rounds half pixels up
-private val ViewCenterVertically = Alignment.Vertical { size, space -> (space - size) / 2 }
+internal val ViewCenterVertically = Alignment.Vertical { size, space -> (space - size) / 2 }
 private val ViewCenterHorizontally = Alignment.Horizontal { size, space, _ -> (space - size) / 2 }
 
 // The header title shrinks by a third (30sp to 20sp) while it collapses
@@ -186,7 +186,7 @@ fun SettingsScreen(state: SettingsState, actions: SettingsActions) {
  * before the content scrolls, and snaps to either state when the scroll ends.
  */
 @Composable
-private fun CollapsingHeaderLayout(title: String, content: @Composable ColumnScope.() -> Unit) {
+internal fun CollapsingHeaderLayout(title: String, content: @Composable ColumnScope.() -> Unit) {
     val context = LocalContext.current
     val resources = LocalResources.current
     val expandedHeight = Measurements.dpToPx(Measurements.HEADER_SIZE_DP.toFloat())
@@ -388,7 +388,7 @@ private fun SettingsContent(state: SettingsState, actions: SettingsActions) {
 }
 
 @Composable
-private fun SectionTitle(text: Int, first: Boolean = false) {
+internal fun SectionTitle(text: Int, first: Boolean = false) {
     BasicText(
         text = stringResource(text),
         style = viewTextStyle(16.sp, DmSansRegular, MaterialTheme.colorScheme.secondary),
@@ -400,7 +400,7 @@ private fun SectionTitle(text: Int, first: Boolean = false) {
 }
 
 @Composable
-private fun Section(content: @Composable ColumnScope.() -> Unit) {
+internal fun Section(content: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -411,7 +411,7 @@ private fun Section(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-private fun Modifier.rowBackground(enabled: Boolean = true, onClick: (() -> Unit)? = null): Modifier {
+internal fun Modifier.rowBackground(enabled: Boolean = true, onClick: (() -> Unit)? = null): Modifier {
     val colors = MaterialTheme.colorScheme
     val base = this
         .fillMaxWidth()
@@ -428,13 +428,13 @@ private fun Modifier.rowBackground(enabled: Boolean = true, onClick: (() -> Unit
 }
 
 @Composable
-private fun RowIcon(@DrawableRes icon: Int) {
+internal fun RowIcon(@DrawableRes icon: Int) {
     Image(painterResource(icon), null, Modifier.size(24.dp))
     Spacer(Modifier.width(10.dp))
 }
 
 @Composable
-private fun Label(
+internal fun Label(
     text: String,
     modifier: Modifier = Modifier,
     size: TextUnit = 20.sp,
@@ -451,7 +451,7 @@ private fun Label(
 }
 
 @Composable
-private fun ActionRow(@DrawableRes icon: Int, title: String, onClick: () -> Unit) {
+internal fun ActionRow(@DrawableRes icon: Int, title: String, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .rowBackground(onClick = onClick)
@@ -504,7 +504,7 @@ private fun DetailRow(
 }
 
 @Composable
-private fun SwitchRow(
+internal fun SwitchRow(
     @DrawableRes icon: Int,
     title: String,
     checked: Boolean,

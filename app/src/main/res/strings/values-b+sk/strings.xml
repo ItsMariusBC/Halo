@@ -52,6 +52,15 @@
     <string name="search_shortcut">Skratka vyhľadávania</string>
     <string name="clock">Hodiny</string>
     <string name="background">Pozadie</string>
+    <string name="clock_settings">Nastavenia hodín</string>
+    <string name="clock_seconds">Sekundy</string>
+    <string name="clock_style_liquid">Kvapalina</string>
+    <string name="clock_style_wave">Vlna</string>
+    <string name="clock_style_hourglass">Presýpacie hodiny</string>
+    <string name="clock_style_sand">Piesok</string>
+    <string name="clock_style_marbles">Guľôčky</string>
+    <string name="clock_style_bubbles">Bubliny</string>
+    <string name="clock_style_dots">Bodky</string>
     <string name="weather">Počasie</string>
     <string name="lock">zamknúť</string>
 

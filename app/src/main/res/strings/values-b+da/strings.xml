@@ -52,6 +52,15 @@
     <string name="search_shortcut">Søgegenvej</string>
     <string name="clock">Ur</string>
     <string name="background">Baggrund</string>
+    <string name="clock_settings">Urindstillinger</string>
+    <string name="clock_seconds">Sekunder</string>
+    <string name="clock_style_liquid">Væske</string>
+    <string name="clock_style_wave">Bølge</string>
+    <string name="clock_style_hourglass">Timeglas</string>
+    <string name="clock_style_sand">Sand</string>
+    <string name="clock_style_marbles">Kugler</string>
+    <string name="clock_style_bubbles">Bobler</string>
+    <string name="clock_style_dots">Prikker</string>
     <string name="weather">Vejr</string>
     <string name="lock">lås</string>
 
