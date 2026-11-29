@@ -27,6 +27,11 @@ import kotlin.math.min
  * still jolts the dots, up to half a cell.
  */
 internal class DotsRenderer : SecondsRenderer() {
+    // The grid that suits the pill best, worked out again only when its shape changes
+    private var columns = 0
+    private var shapeWidth = 0f
+    private var shapeHeight = 0f
+
     override fun draw(canvas: Canvas, frame: SecondsFrame) {
         drawPill(canvas, frame)
 
@@ -38,7 +43,12 @@ internal class DotsRenderer : SecondsRenderer() {
             return
         }
 
-        val columns = GRIDS.minBy { abs(ln(it.toFloat() * it / SECONDS) - ln(width / height)) }
+        if (width != shapeWidth || height != shapeHeight) {
+            columns = GRIDS.minBy { abs(ln(it.toFloat() * it / SECONDS) - ln(width / height)) }
+            shapeWidth = width
+            shapeHeight = height
+        }
+
         val rows = SECONDS / columns
         val cellWidth = width / columns
         val cellHeight = height / rows

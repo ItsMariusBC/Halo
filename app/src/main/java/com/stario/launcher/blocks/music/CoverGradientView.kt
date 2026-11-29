@@ -136,6 +136,7 @@ class CoverGradientView(context: Context) : TextureView(context), TextureView.Su
         private var shownTarget = IntArray(0)
 
         private var time = 0f
+        private val surfaceSize = IntArray(1)
 
         fun resize(width: Int, height: Int) = synchronized(lock) {
             viewWidth = width
@@ -186,6 +187,10 @@ class CoverGradientView(context: Context) : TextureView(context), TextureView.Su
                     updateColors(target, changedAt, now)
                     drawFrame()
                     EGL14.eglSwapBuffers(display, eglSurface)
+
+                    if (sizeDrifted()) {
+                        synchronized(lock) { sizeChanged = true }
+                    }
 
                     val spent = SystemClock.uptimeMillis() - now
                     sleep(max(0L, FRAME_MILLIS - spent))
@@ -270,6 +275,25 @@ class CoverGradientView(context: Context) : TextureView(context), TextureView.Su
                 width = actualWidth
                 height = actualHeight
             }
+        }
+
+        /**
+         * Whether the surface no longer has the size it is drawn at. The TextureView sets the
+         * buffers back to its own size in pixels when it makes its layer again, as when the
+         * home screen comes back, and does not say so.
+         */
+        private fun sizeDrifted(): Boolean {
+            EGL14.eglQuerySurface(display, eglSurface, EGL14.EGL_WIDTH, surfaceSize, 0)
+            val actualWidth = surfaceSize[0]
+            EGL14.eglQuerySurface(display, eglSurface, EGL14.EGL_HEIGHT, surfaceSize, 0)
+            val actualHeight = surfaceSize[0]
+            val drifted = actualWidth > 0 && actualHeight > 0 && (actualWidth != width || actualHeight != height)
+
+            if (drifted) {
+                Log.w(TAG, "Surface drifted to ${actualWidth}x$actualHeight from ${width}x$height")
+            }
+
+            return drifted
         }
 
         // One pixel per dp, as the site renders one pixel per CSS pixel

@@ -240,10 +240,13 @@ internal object PillArea {
         return kotlin.math.abs(sum) / 2
     }
 
+    // Reused from frame to frame, as the clipped outline
+    private val outlineBuffer = FloatArray(2 * CORNERS * (ARC_STEPS + 1))
+
     // The rounded rectangle, turned into the frame of the water
     private fun outline(width: Float, height: Float, corner: Float, angle: Float): FloatArray {
         val radius = min(corner, min(width, height) / 2)
-        val points = FloatArray(2 * CORNERS * (ARC_STEPS + 1))
+        val points = outlineBuffer
         val turn = Math.toRadians(-angle.toDouble())
         val c = cos(turn).toFloat()
         val s = sin(turn).toFloat()

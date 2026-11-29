@@ -47,6 +47,9 @@ internal class SandGrid(val width: Int, val height: Int, private val random: Ran
     private var order = IntArray(0)
     private var orderAngle = Float.NaN
 
+    // Keys and cells packed together, sorted as one primitive array: no boxing, no garbage
+    private var sortBuffer = LongArray(0)
+
     /** Walls every cell for which [inside] is false, and empties the others. */
     fun shape(inside: (x: Int, y: Int) -> Boolean) {
         for (y in 0 until height) {
@@ -236,10 +239,30 @@ internal class SandGrid(val width: Int, val height: Int, private val random: Ran
         val pullX = kotlin.math.cos(angle)
         val pullY = kotlin.math.sin(angle)
 
-        order = cells.indices
-            .sortedByDescending { (it % width) * pullX + (it / width) * pullY }
-            .toIntArray()
+        if (sortBuffer.size != cells.size) {
+            sortBuffer = LongArray(cells.size)
+            order = IntArray(cells.size)
+        }
+
+        // The key is negated so the ascending sort puts the furthest along the pull first; the
+        // cell index rides in the low bits and keeps equal keys in index order
+        for (index in cells.indices) {
+            val key = -((index % width) * pullX + (index / width) * pullY)
+            sortBuffer[index] = (sortableBits(key).toLong() shl Int.SIZE_BITS) or index.toLong()
+        }
+        sortBuffer.sort()
+
+        for (i in order.indices) {
+            order[i] = sortBuffer[i].toInt()
+        }
         orderAngle = angle
+    }
+
+    // A float as an int whose signed order is the order of the floats
+    private fun sortableBits(value: Float): Int {
+        val bits = value.toRawBits()
+
+        return if (bits < 0) bits xor Int.MAX_VALUE else bits
     }
 
     companion object {
