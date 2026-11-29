@@ -51,9 +51,6 @@
     <string name="clock">Horloge</string>
     <string name="background">Arrière-plan</string>
     <string name="clock_settings">Paramètres de l\'horloge</string>
-    <string name="morph_demo">Démo des animations</string>
-    <string name="morph_to_minute">Secondes → minute</string>
-    <string name="morph_to_hour">Minutes → heure</string>
     <string name="pinned_category_settings">Paramètres du bloc</string>
     <string name="clock_seconds">Secondes</string>
     <string name="clock_include_date">Inclure la date</string>

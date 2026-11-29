@@ -30,6 +30,13 @@ import kotlin.math.sqrt
 internal class BallsRenderer(private val rising: Boolean) : SecondsRenderer() {
     private val simulation = BallSimulation(SECONDS, if (rising) BUBBLE_DRAG else MARBLE_DRAG)
     private val outline = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+
+    // Marbles are all the same size: one round point each, drawn in a single call
+    private val marbles = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+    }
+    private val centers = FloatArray(2 * SECONDS)
     private var lastUptime = 0L
     private var backlog = 0f
 
@@ -59,27 +66,39 @@ internal class BallsRenderer(private val rising: Boolean) : SecondsRenderer() {
         val centerX = frame.bounds.centerX()
         val centerY = frame.bounds.centerY()
 
+        if (!rising) {
+            drawMarbles(canvas, frame, centerX, centerY)
+            return
+        }
+
         for (i in 0 until simulation.count) {
             val radius = simulation.radius[i]
 
-            if (rising) {
-                outline.color = frame.foreground.color
-                outline.strokeWidth = radius * BUBBLE_WALL
-                canvas.drawCircle(
-                    centerX + simulation.x[i],
-                    centerY + simulation.y[i],
-                    radius - outline.strokeWidth / 2,
-                    outline
-                )
-            } else {
-                canvas.drawCircle(
-                    centerX + simulation.x[i],
-                    centerY + simulation.y[i],
-                    radius * MARBLE_SIZE,
-                    frame.foreground
-                )
-            }
+            outline.color = frame.foreground.color
+            outline.strokeWidth = radius * BUBBLE_WALL
+            canvas.drawCircle(
+                centerX + simulation.x[i],
+                centerY + simulation.y[i],
+                radius - outline.strokeWidth / 2,
+                outline
+            )
         }
+    }
+
+    private fun drawMarbles(canvas: Canvas, frame: SecondsFrame, centerX: Float, centerY: Float) {
+        val count = simulation.count
+        if (count == 0) {
+            return
+        }
+
+        for (i in 0 until count) {
+            centers[2 * i] = centerX + simulation.x[i]
+            centers[2 * i + 1] = centerY + simulation.y[i]
+        }
+
+        marbles.color = frame.foreground.color
+        marbles.strokeWidth = 2 * simulation.radius[0] * MARBLE_SIZE
+        canvas.drawPoints(centers, 0, 2 * count, marbles)
     }
 
     private fun populate(frame: SecondsFrame, halfWidth: Float, halfHeight: Float, heading: Int) {

@@ -91,6 +91,15 @@ public class StylizedClockView extends View implements SensorEventListener {
     private static final float EVENT_TIME_ALPHA = 0.7f;
 
     // Room around what can be touched, so a finger does not have to be exact
+    // "00" to "59", so drawing the time makes no new strings
+    private static final String[] TWO_DIGITS = new String[60];
+
+    static {
+        for (int i = 0; i < TWO_DIGITS.length; i++) {
+            TWO_DIGITS[i] = String.format(Locale.US, "%02d", i);
+        }
+    }
+
     // The new minute fills in this long after the old minutes start flowing into the hours
     private static final long HOUR_TO_MINUTE_MILLIS = 650L;
     // The full seconds of the minute that ended fade out over this share of the morph
@@ -183,6 +192,15 @@ public class StylizedClockView extends View implements SensorEventListener {
     private String lastHourText;
     private String lastMinuteText;
 
+    // Read once and kept up to date, rather than looked up on every frame
+    private int backgroundAlpha;
+    private boolean twentyFourHours;
+    private SecondsStyle chosenStyle;
+    private final SharedPreferences.OnSharedPreferenceChangeListener settingsListener =
+            (sharedPreferences, key) -> readSettings();
+    private final RectF backgroundRect = new RectF();
+    private boolean sensing;
+
     private SharedPreferences preferences;
     private Calendar calendar;
     private Stario stario;
@@ -208,6 +226,7 @@ public class StylizedClockView extends View implements SensorEventListener {
     private void init(Context context, @Nullable AttributeSet attrs) {
         this.stario = (Stario) context.getApplicationContext();
         this.preferences = stario.getSharedPreferences(Entry.CLOCK);
+        readSettings();
         this.calendar = Calendar.getInstance();
         this.secondsFrame = new SecondsFrame();
 
@@ -328,23 +347,54 @@ public class StylizedClockView extends View implements SensorEventListener {
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
 
-        if (accelerometer != null) {
-            // Often enough for the seconds to follow the phone as it turns
-            sensorManager.registerListener(this, accelerometer, SensorManager.SENSOR_DELAY_GAME);
-        }
-
-        if (motion != null) {
-            sensorManager.registerListener(this, motion, SensorManager.SENSOR_DELAY_GAME);
-        }
+        preferences.registerOnSharedPreferenceChangeListener(settingsListener);
+        readSettings();
+        sense(getWindowVisibility() == VISIBLE);
     }
 
     @Override
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
 
-        sensorManager.unregisterListener(this);
-        shakeX = 0f;
-        shakeY = 0f;
+        preferences.unregisterOnSharedPreferenceChangeListener(settingsListener);
+        sense(false);
+    }
+
+    // The sensors only run while the home screen shows: they drain the battery otherwise
+    @Override
+    protected void onWindowVisibilityChanged(int visibility) {
+        super.onWindowVisibilityChanged(visibility);
+
+        sense(visibility == VISIBLE && isAttachedToWindow());
+    }
+
+    private void sense(boolean wanted) {
+        if (sensorManager == null || wanted == sensing) {
+            return;
+        }
+
+        if (wanted) {
+            if (accelerometer != null) {
+                // Often enough for the seconds to follow the phone as it turns
+                sensorManager.registerListener(this, accelerometer, SensorManager.SENSOR_DELAY_GAME);
+            }
+
+            if (motion != null) {
+                sensorManager.registerListener(this, motion, SensorManager.SENSOR_DELAY_GAME);
+            }
+        } else {
+            sensorManager.unregisterListener(this);
+            shakeX = 0f;
+            shakeY = 0f;
+        }
+
+        sensing = wanted;
+    }
+
+    private void readSettings() {
+        backgroundAlpha = preferences.getInt(BACKGROUND_ALPHA_KEY, 0);
+        twentyFourHours = !preferences.getBoolean(IMPERIAL_KEY, Utils.isSystemUsingImperial(stario));
+        chosenStyle = SecondsStyle.from(preferences.getString(SecondsStyle.PREFERENCE, null));
     }
 
     /**
@@ -618,16 +668,16 @@ public class StylizedClockView extends View implements SensorEventListener {
         // Background
         float cornerRadius = Math.min(contentRect.width(), contentRect.height()) * 0.1f;
         float halfStroke = outlinePaint.getStrokeWidth() / 2f;
-        RectF bgRect = new RectF(
+        RectF bgRect = backgroundRect;
+        bgRect.set(
                 contentRect.left + halfStroke,
                 contentRect.top + halfStroke,
                 contentRect.right - halfStroke,
                 contentRect.bottom - halfStroke
         );
 
-        int alpha = preferences.getInt(BACKGROUND_ALPHA_KEY, 0);
-        backgroundPaint.setAlpha(alpha);
-        outlinePaint.setAlpha(alpha);
+        backgroundPaint.setAlpha(backgroundAlpha);
+        outlinePaint.setAlpha(backgroundAlpha);
 
         canvas.drawRoundRect(
                 bgRect,
@@ -645,7 +695,7 @@ public class StylizedClockView extends View implements SensorEventListener {
 
         // Time compute
         calendar.setTimeInMillis(System.currentTimeMillis());
-        boolean is24Hour = !preferences.getBoolean(IMPERIAL_KEY, Utils.isSystemUsingImperial(stario));
+        boolean is24Hour = twentyFourHours;
 
         int hour = is24Hour ? calendar.get(Calendar.HOUR_OF_DAY) : calendar.get(Calendar.HOUR);
         if (!is24Hour && hour == 0) {
@@ -656,12 +706,12 @@ public class StylizedClockView extends View implements SensorEventListener {
         int second = calendar.get(Calendar.SECOND);
         int millisecond = calendar.get(Calendar.MILLISECOND);
 
-        String hourStr = String.format(Locale.US, "%02d", hour);
-        String minStr = String.format(Locale.US, "%02d", minute);
+        String hourStr = TWO_DIGITS[hour];
+        String minStr = TWO_DIGITS[minute];
 
         // A new minute: the seconds become it, and a new hour takes the minutes along
         if (lastMinuteText != null && !minStr.equals(lastMinuteText)) {
-            startMorphs(secondsStyleSetting(), lastHourText, hourStr, lastMinuteText, minStr,
+            startMorphs(chosenStyle, lastHourText, hourStr, lastMinuteText, minStr,
                     !hourStr.equals(lastHourText), is24Hour);
         }
         lastHourText = hourStr;
@@ -950,35 +1000,6 @@ public class StylizedClockView extends View implements SensorEventListener {
         invalidate();
     }
 
-    private SecondsStyle secondsStyleSetting() {
-        return SecondsStyle.from(preferences.getString(SecondsStyle.PREFERENCE, null));
-    }
-
-    /**
-     * Plays a morph now, from the minute (and the hour, with {@code toHours}) before the current
-     * one, to try it out.
-     */
-    public void demo(SecondsStyle style, boolean toHours) {
-        calendar.setTimeInMillis(System.currentTimeMillis());
-        boolean is24Hour = !preferences.getBoolean(IMPERIAL_KEY, Utils.isSystemUsingImperial(stario));
-
-        int hour = is24Hour ? calendar.get(Calendar.HOUR_OF_DAY) : calendar.get(Calendar.HOUR);
-        if (!is24Hour && hour == 0) {
-            hour = 12;
-        }
-
-        int minute = calendar.get(Calendar.MINUTE);
-        int previousHour = is24Hour ? (hour + 23) % 24 : (hour == 1 ? 12 : hour - 1);
-
-        startMorphs(style,
-                String.format(Locale.US, "%02d", toHours ? previousHour : hour),
-                String.format(Locale.US, "%02d", hour),
-                String.format(Locale.US, "%02d", (minute + 59) % 60),
-                String.format(Locale.US, "%02d", minute),
-                toHours, is24Hour);
-        invalidate();
-    }
-
     private void startMorphs(SecondsStyle style, String oldHour, String newHour, String oldMinute,
                              String newMinute, boolean hourChanged, boolean is24Hour) {
         long now = SystemClock.uptimeMillis();
@@ -1039,7 +1060,7 @@ public class StylizedClockView extends View implements SensorEventListener {
     }
 
     private void drawSeconds(Canvas canvas, RectF bounds, float cornerRadius, float progress) {
-        SecondsStyle style = secondsStyleSetting();
+        SecondsStyle style = chosenStyle;
         if (style != secondsStyle) {
             secondsStyle = style;
             secondsRenderer = style.createRenderer();

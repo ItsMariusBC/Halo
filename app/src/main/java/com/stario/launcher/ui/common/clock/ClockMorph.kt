@@ -78,12 +78,28 @@ class ClockMorph private constructor(
     private val centerX: Float
     private val centerY: Float
 
+    // Small pieces are gathered by shade and drawn in one call per shade
+    private val points = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val batches: Array<FloatArray>
+    private val batchSizes = IntArray(SHADES)
+    private val palette = IntArray(SHADES)
+    private val gloss: Int
+
     init {
         scene.newDigits.computeBounds(bounds, true)
         size = bounds.height()
         centerX = (bounds.centerX() + scene.source.centerX()) / 2
         centerY = (bounds.centerY() + scene.source.centerY()) / 2
         flights = plan()
+        batches = Array(SHADES) { FloatArray(2 * flights.size) }
+
+        // The shades of the sand, from darker to lighter than the seconds
+        val dark = ColorUtils.blendARGB(scene.matterColor, Color.BLACK, SAND_DARK)
+        val light = ColorUtils.blendARGB(scene.matterColor, Color.WHITE, SAND_LIGHT)
+        for (i in 0 until SHADES) {
+            palette[i] = ColorUtils.blendARGB(dark, light, i / (SHADES - 1f))
+        }
+        gloss = ColorUtils.blendARGB(scene.matterColor, Color.WHITE, GLOSS)
     }
 
     /** When the morph started, in uptime milliseconds. */
@@ -275,55 +291,89 @@ class ClockMorph private constructor(
     private fun drawPieces(canvas: Canvas, time: Float) {
         val solid = ((time - SOLID_FROM) / (1 - SOLID_FROM)).coerceIn(0f, 1f)
         val fade = 1 - MorphMotion.smooth(solid)
+        batchSizes.fill(0)
 
         for (flight in flights) {
-            if (time < flight.delay) {
-                continue
+            if (time >= flight.delay) {
+                MorphMotion.place(style, flight, time, centerX, centerY, place)
+                sort(canvas, flight, time)
             }
+        }
 
-            MorphMotion.place(style, flight, time, centerX, centerY, place)
-            drawPiece(canvas, flight, time, fade)
+        when (style) {
+            SecondsStyle.SAND, SecondsStyle.HOURGLASS -> drawBatches(canvas, Paint.Cap.SQUARE, size * GRAIN, fade, true)
+            SecondsStyle.LIQUID -> drawBatches(canvas, Paint.Cap.ROUND, 2 * size * DROP, 1f, false)
+            SecondsStyle.MARBLES, SecondsStyle.DOTS -> drawBalls(canvas, fade)
+            else -> Unit
         }
     }
 
-    private fun drawPiece(canvas: Canvas, flight: Flight, time: Float, fade: Float) {
-        val x = place[0]
-        val y = place[1]
-        val landed = flight.landed(time)
-
+    // Puts a piece in its group, or draws it right away when it cannot be drawn in a group
+    private fun sort(canvas: Canvas, flight: Flight, time: Float) {
         when (style) {
-            SecondsStyle.SAND, SecondsStyle.HOURGLASS -> {
-                // Grains in the shades of the sand
-                paint.color = shade(flight.seed)
-                paint.alpha = (OPAQUE * fade).toInt()
-                val half = size * GRAIN / 2
-                canvas.drawRect(x - half, y - half, x + half, y + half, paint)
-            }
-
-            SecondsStyle.LIQUID -> if (!landed) {
-                paint.color = scene.matterColor
-                canvas.drawCircle(x, y, size * DROP, paint)
-            }
-
+            // Grains in the shades of the sand
+            SecondsStyle.SAND, SecondsStyle.HOURGLASS -> gather((flight.seed * SHADES).toInt())
+            SecondsStyle.LIQUID -> if (!flight.landed(time)) gather(0)
+            // Flying and landed balls apart, as landed ones swell
+            SecondsStyle.MARBLES, SecondsStyle.DOTS -> gather(if (flight.landed(time)) LANDED else FLYING)
+            SecondsStyle.BUBBLES -> drawBubble(canvas, flight, time, place[0], place[1])
             SecondsStyle.WAVE -> Unit
+        }
+    }
 
-            SecondsStyle.MARBLES, SecondsStyle.DOTS -> {
-                // Landed, they swell into each other as the digits set
-                val melt = if (landed) 1 + MELT * (1 - fade) else 1f
-                val radius = size * (if (style == SecondsStyle.MARBLES) MARBLE else DOT) * melt
+    private fun gather(shade: Int) {
+        val batch = shade.coerceIn(0, SHADES - 1)
+        val count = batchSizes[batch]
 
-                paint.color = scene.matterColor
-                paint.alpha = (OPAQUE * fade).toInt()
-                canvas.drawCircle(x, y, radius, paint)
+        batches[batch][2 * count] = place[0]
+        batches[batch][2 * count + 1] = place[1]
+        batchSizes[batch] = count + 1
+    }
 
-                if (style == SecondsStyle.MARBLES) {
-                    paint.color = ColorUtils.blendARGB(scene.matterColor, Color.WHITE, GLOSS)
-                    paint.alpha = (OPAQUE * fade).toInt()
-                    canvas.drawCircle(x - radius * GLOSS_OFFSET, y - radius * GLOSS_OFFSET, radius * GLOSS_SIZE, paint)
-                }
+    @Suppress("LongParameterList")
+    private fun drawBatches(canvas: Canvas, cap: Paint.Cap, width: Float, fade: Float, shaded: Boolean) {
+        points.strokeCap = cap
+        points.strokeWidth = width
+
+        for (batch in 0 until SHADES) {
+            if (batchSizes[batch] > 0) {
+                points.color = if (shaded) palette[batch] else scene.matterColor
+                points.alpha = (OPAQUE * fade).toInt()
+                canvas.drawPoints(batches[batch], 0, 2 * batchSizes[batch], points)
+            }
+        }
+    }
+
+    // Each group of balls is one round point per ball; marbles get a glint in a second pass
+    private fun drawBalls(canvas: Canvas, fade: Float) {
+        val base = size * (if (style == SecondsStyle.MARBLES) MARBLE else DOT)
+
+        points.strokeCap = Paint.Cap.ROUND
+        for (group in FLYING..LANDED) {
+            val count = batchSizes[group]
+            if (count == 0) {
+                continue
             }
 
-            SecondsStyle.BUBBLES -> drawBubble(canvas, flight, time, x, y)
+            // Landed, they swell into each other as the digits set
+            val radius = if (group == LANDED) base * (1 + MELT * (1 - fade)) else base
+            points.color = scene.matterColor
+            points.alpha = (OPAQUE * fade).toInt()
+            points.strokeWidth = 2 * radius
+            canvas.drawPoints(batches[group], 0, 2 * count, points)
+
+            if (style == SecondsStyle.MARBLES) {
+                val glints = batches[GLINTS + group]
+                val shift = radius * GLOSS_OFFSET
+                for (i in 0 until 2 * count) {
+                    glints[i] = batches[group][i] - shift
+                }
+
+                points.color = gloss
+                points.alpha = (OPAQUE * fade).toInt()
+                points.strokeWidth = 2 * radius * GLOSS_SIZE
+                canvas.drawPoints(glints, 0, 2 * count, points)
+            }
         }
     }
 
@@ -367,10 +417,9 @@ class ClockMorph private constructor(
             }
         }
 
-        // The water of the crest, over both
+        // The water of the crest, over both: the strip between the crest and a line just behind it
         water.rewind()
-        crestPath(water, crest + band, lean, time)
-        water.op(clip, Path.Op.DIFFERENCE)
+        bandPath(water, crest, band, lean, time)
         canvas.withClip(water) {
             fill(this, scene.newDigits, scene.matterColor, 1f)
 
@@ -380,36 +429,57 @@ class ClockMorph private constructor(
         }
 
         // Spray thrown up from the seconds, landing on the crest
-        paint.color = scene.matterColor
+        batchSizes.fill(0)
         for (flight in flights) {
             if (time >= flight.delay && !flight.landed(time)) {
                 MorphMotion.place(style, flight, time, centerX, centerY, place)
-                canvas.drawCircle(place[0], place[1], size * SPRAY, paint)
+                gather(0)
             }
         }
+        drawBatches(canvas, Paint.Cap.ROUND, 2 * size * SPRAY, 1f, false)
     }
 
     // Everything left of a curling crest line at [x]
     private fun crestPath(path: Path, x: Float, lean: Float, time: Float) {
-        val top = bounds.top - size
-        val bottom = bounds.bottom + size
         val steps = RIPPLE_STEPS * 2
 
-        path.moveTo(bounds.left - size * 2, top)
+        path.moveTo(bounds.left - size * 2, crestTop())
         for (i in 0..steps) {
-            val y = top + (bottom - top) * i / steps
-            val share = (y - bounds.top) / bounds.height().coerceAtLeast(1f)
-            path.lineTo(x + lean * (1 - share) + lean * HALF * sin(share * TURN + time * TURN * RIPPLE_SPEED), y)
+            val y = crestY(i, steps)
+            path.lineTo(crestX(x, y, lean, time), y)
         }
-        path.lineTo(bounds.left - size * 2, bottom)
+        path.lineTo(bounds.left - size * 2, crestBottom())
         path.close()
     }
 
-    private fun shade(seed: Float): Int {
-        val dark = ColorUtils.blendARGB(scene.matterColor, Color.BLACK, SAND_DARK)
-        val light = ColorUtils.blendARGB(scene.matterColor, Color.WHITE, SAND_LIGHT)
+    // The strip between the crest line at [x] and the same line [band] further right
+    @Suppress("LongParameterList")
+    private fun bandPath(path: Path, x: Float, band: Float, lean: Float, time: Float) {
+        val steps = RIPPLE_STEPS * 2
 
-        return ColorUtils.blendARGB(dark, light, seed)
+        for (i in 0..steps) {
+            val y = crestY(i, steps)
+            val edge = crestX(x + band, y, lean, time)
+
+            if (i == 0) path.moveTo(edge, y) else path.lineTo(edge, y)
+        }
+        for (i in steps downTo 0) {
+            val y = crestY(i, steps)
+            path.lineTo(crestX(x, y, lean, time), y)
+        }
+        path.close()
+    }
+
+    private fun crestTop(): Float = bounds.top - size
+
+    private fun crestBottom(): Float = bounds.bottom + size
+
+    private fun crestY(step: Int, steps: Int): Float = crestTop() + (crestBottom() - crestTop()) * step / steps
+
+    private fun crestX(x: Float, y: Float, lean: Float, time: Float): Float {
+        val share = (y - bounds.top) / bounds.height().coerceAtLeast(1f)
+
+        return x + lean * (1 - share) + lean * HALF * sin(share * TURN + time * TURN * RIPPLE_SPEED)
     }
 
     private fun fill(canvas: Canvas, path: Path, color: Int, alpha: Float) {
@@ -444,6 +514,14 @@ class ClockMorph private constructor(
         private const val HALF = 0.5f
         private const val OPAQUE = 255
         private const val SECONDS = 60
+
+        // Shades of sand the grains are drawn in, one draw call each
+        private const val SHADES = 12
+
+        // The groups balls are gathered in: flying, landed, and their glints
+        private const val FLYING = 0
+        private const val LANDED = 1
+        private const val GLINTS = 2
 
         // How many pieces each matter is made of
         private const val GRAINS = 900

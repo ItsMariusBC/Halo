@@ -65,13 +65,27 @@ internal object GlyphSampler {
         mask.getPixels(pixels, 0, width, 0, 0, width, height)
         mask.recycle()
 
-        val filled = pixels.indices.filter { Color.alpha(pixels[it]) >= OPAQUE }.shuffled(random)
-        val picked = if (spread) spreadOut(filled, width, count) else filled.take(count)
-        val points = FloatArray(if (picked.isEmpty()) 0 else 2 * count)
+        // The filled pixels, in a random order: kept in a primitive array, shuffled in place
+        var filledCount = 0
+        for (i in pixels.indices) {
+            if (Color.alpha(pixels[i]) >= OPAQUE) {
+                pixels[filledCount++] = i
+            }
+        }
+        for (i in filledCount - 1 downTo 1) {
+            val j = random.nextInt(i + 1)
+            val swap = pixels[i]
+            pixels[i] = pixels[j]
+            pixels[j] = swap
+        }
+
+        val picked = if (spread) spreadOut(pixels, filledCount, width, count) else pixels
+        val pickedCount = if (spread) picked.size else minOf(count, filledCount)
+        val points = FloatArray(if (pickedCount == 0) 0 else 2 * count)
 
         for (i in 0 until points.size / 2) {
             // Short of room, points repeat
-            val pixel = picked[i % picked.size]
+            val pixel = picked[i % pickedCount]
             points[2 * i] = bounds.left + (pixel % width + HALF) / scale
             points[2 * i + 1] = bounds.top + (pixel / width + HALF) / scale
         }
@@ -80,34 +94,37 @@ internal object GlyphSampler {
     }
 
     // Keeps points apart, so a few of them still draw the whole shape
-    private fun spreadOut(filled: List<Int>, width: Int, count: Int): List<Int> {
-        val gap = sqrt(filled.size / count.toFloat()) * SPREAD
-        val picked = ArrayList<Int>(count)
+    private fun spreadOut(filled: IntArray, filledCount: Int, width: Int, count: Int): IntArray {
+        val gap = sqrt(filledCount / count.toFloat()) * SPREAD
+        val picked = IntArray(minOf(count, filledCount))
+        var size = 0
 
-        for (pixel in filled) {
-            if (picked.size >= count) {
+        for (f in 0 until filledCount) {
+            if (size >= picked.size) {
                 break
             }
 
-            val x = pixel % width
-            val y = pixel / width
-            val clear = picked.none {
-                val dx = it % width - x
-                val dy = it / width - y
-                dx * dx + dy * dy < gap * gap
+            val x = filled[f] % width
+            val y = filled[f] / width
+            var clear = true
+            for (p in 0 until size) {
+                val dx = picked[p] % width - x
+                val dy = picked[p] / width - y
+                if (dx * dx + dy * dy < gap * gap) {
+                    clear = false
+                    break
+                }
             }
 
             if (clear) {
-                picked.add(pixel)
+                picked[size++] = filled[f]
             }
         }
 
         // The rest anywhere, so there are always enough
-        for (pixel in filled) {
-            if (picked.size >= count) {
-                break
-            }
-            picked.add(pixel)
+        var f = 0
+        while (size < picked.size) {
+            picked[size++] = filled[f++]
         }
 
         return picked

@@ -44,7 +44,6 @@ import androidx.lifecycle.LifecycleOwner;
 import com.stario.launcher.R;
 import com.stario.launcher.activities.launcher.widgets.glance.extensions.weather.Weather;
 import com.stario.launcher.activities.settings.dialogs.ClockDialog;
-import com.stario.launcher.activities.settings.dialogs.MorphDemoDialog;
 import com.stario.launcher.preferences.Entry;
 import com.stario.launcher.preferences.Vibrations;
 import com.stario.launcher.themes.ThemedActivity;
@@ -69,8 +68,6 @@ import java.util.List;
 public class ClockWidget {
     public static final String CLOCK_WIDGET_KEY = "com.stario.HOMESCREEN_CLOCK_WIDGET_VISIBLE";
 
-    // The demo plays once the sheet that started it has slid away
-    private static final long DEMO_DELAY_MS = 450L;
     private static final String TAG = "ClockWidget";
     private static final String CLOCK_TAG = "StylizedClockGlance";
 
@@ -318,11 +315,6 @@ public class ClockWidget {
         menu.add(new PopupMenu.Item(resources.getString(R.string.clock_settings),
                 ResourcesCompat.getDrawable(resources, R.drawable.ic_watch, activity.getTheme()),
                 view -> new ClockDialog(activity).show()));
-
-        menu.add(new PopupMenu.Item(resources.getString(R.string.morph_demo),
-                ResourcesCompat.getDrawable(resources, R.drawable.ic_animation, activity.getTheme()),
-                view -> new MorphDemoDialog(activity, (style, toHours) ->
-                        root.postDelayed(() -> root.demo(style, toHours), DEMO_DELAY_MS)).show()));
 
         menu.add(new PopupMenu.Item(resources.getString(R.string.rearrange),
                 ResourcesCompat.getDrawable(resources, R.drawable.ic_move, activity.getTheme()),
