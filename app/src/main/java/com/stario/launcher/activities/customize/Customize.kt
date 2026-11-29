@@ -29,7 +29,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.content.edit
+import com.stario.launcher.activities.launcher.widgets.pins.PinnedCategory
 import com.stario.launcher.activities.settings.dialogs.ClockDialog
+import com.stario.launcher.activities.settings.dialogs.pin.PinnedCategoryDialog
 import com.stario.launcher.blocks.Block
 import com.stario.launcher.themes.StarioTheme
 import com.stario.launcher.themes.ThemedActivity
@@ -44,8 +46,6 @@ class Customize : ThemedActivity() {
     private var navigationBarHeight by mutableIntStateOf(0)
     private var landscape by mutableStateOf(false)
 
-    private lateinit var settings: SharedPreferences
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -59,9 +59,10 @@ class Customize : ThemedActivity() {
         setContentView(view)
         postponeEnterTransition()
 
-        settings = applicationContext.settings
         Block.entries.forEach { block ->
-            block.visibilityKey?.let { blocks[block] = settings.getBoolean(it, block.shownByDefault) }
+            block.visibilityKey?.let {
+                blocks[block] = preferences(block).getBoolean(it, block.shownByDefault)
+            }
         }
 
         Measurements.addStatusBarListener { value -> statusBarHeight = value }
@@ -94,10 +95,27 @@ class Customize : ThemedActivity() {
     // The home screen listens to these settings and adds or removes the block
     private fun setBlockVisible(block: Block, visible: Boolean) {
         val key = block.visibilityKey ?: return
+        val preferences = preferences(block)
 
-        settings.edit { putBoolean(key, visible) }
+        // A pinned category needs a category first: the list to pick one from opens instead
+        if (block == Block.PINNED_CATEGORY && visible && !PinnedCategory.hasCategory(preferences)) {
+            PinnedCategoryDialog(this, preferences) { checked ->
+                val shown = checked && PinnedCategory.hasCategory(preferences)
+
+                preferences.edit { putBoolean(key, shown) }
+                blocks[block] = shown
+                shown
+            }.show()
+
+            return
+        }
+
+        preferences.edit { putBoolean(key, visible) }
         blocks[block] = visible
     }
+
+    private fun preferences(block: Block): SharedPreferences =
+        applicationContext.getSharedPreferences(block.entry)
 
     private fun openSystemWallpapers() {
         val intent = Intent(Intent.ACTION_SET_WALLPAPER)

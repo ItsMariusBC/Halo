@@ -312,17 +312,7 @@ public class HomeScreenDialog extends ActionDialog {
     }
 
     private boolean isPinnedCategoryValid() {
-        String identifier = pinsPrefs.getString(PinnedCategory.PINNED_CATEGORY, null);
-
-        if (identifier == null) {
-            return false;
-        }
-
-        try {
-            return CategoryManager.getInstance().get(UUID.fromString(identifier)) != null;
-        } catch (IllegalArgumentException exception) {
-            return false;
-        }
+        return PinnedCategory.hasCategory(pinsPrefs);
     }
 
     private void updatePinnedCategoryName() {

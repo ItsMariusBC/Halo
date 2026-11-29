@@ -22,6 +22,8 @@ import androidx.annotation.StringRes
 import com.stario.launcher.R
 import com.stario.launcher.activities.launcher.widgets.ClockWidget
 import com.stario.launcher.activities.launcher.widgets.SearchWidget
+import com.stario.launcher.activities.launcher.widgets.pins.PinnedCategory
+import com.stario.launcher.preferences.Entry
 
 /**
  * The blocks the home screen is made of, and the ones that are planned.
@@ -31,8 +33,9 @@ import com.stario.launcher.activities.launcher.widgets.SearchWidget
  * [HomeBlocks] puts on the home screen when their setting is on.
  *
  * @property visibilityKey key of the setting that shows or hides the block on the home
- * screen, in `Entry.STARIO`; null when the block cannot be hidden yet.
+ * screen, in [entry]; null when the block cannot be hidden yet.
  * @property shownByDefault value of that setting until the user changes it.
+ * @property entry preferences file holding that setting.
  * @property available whether the block exists.
  */
 enum class Block(
@@ -40,11 +43,17 @@ enum class Block(
     @DrawableRes val icon: Int,
     val visibilityKey: String? = null,
     val shownByDefault: Boolean = true,
-    val available: Boolean = true
+    val available: Boolean = true,
+    val entry: Entry = Entry.STARIO
 ) {
     CLOCK(R.string.clock, R.drawable.ic_watch, ClockWidget.CLOCK_WIDGET_KEY),
     SEARCH(R.string.search, R.drawable.ic_search, SearchWidget.SEARCH_WIDGET_KEY),
-    PINNED_CATEGORY(R.string.pinned_category, R.drawable.ic_pin),
+
+    /** The apps of one category of the drawer, shown once a category is chosen. */
+    PINNED_CATEGORY(
+        R.string.pinned_category, R.drawable.ic_pin,
+        PinnedCategory.PINNED_CATEGORY_VISIBLE, shownByDefault = false, entry = Entry.PINNED_CATEGORY
+    ),
 
     /** Android widgets sharing one place: a swipe to the side shows the next one. */
     ROTATING_WIDGETS(

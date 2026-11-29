@@ -43,6 +43,8 @@ import com.stario.launcher.ui.recyclers.autogrid.AutoGridRecyclerView;
 import com.stario.launcher.ui.utils.LayoutSizeObserver;
 import com.stario.launcher.ui.utils.UiUtils;
 
+import java.util.UUID;
+
 public class PinnedCategory {
     public static final String PINNED_CATEGORY_VISIBLE = "com.stario.IS_PINNED_CATEGORY_VISIBLE";
     public static final String PINNED_CATEGORY = "com.stario.PINNED_CATEGORY";
@@ -218,6 +220,23 @@ public class PinnedCategory {
                 isAttached = false;
             }
         });
+    }
+
+    /**
+     * Whether a category to pin has been chosen and still exists.
+     */
+    public static boolean hasCategory(SharedPreferences preferences) {
+        String identifier = preferences.getString(PINNED_CATEGORY, null);
+
+        if (identifier == null) {
+            return false;
+        }
+
+        try {
+            return CategoryManager.getInstance().get(UUID.fromString(identifier)) != null;
+        } catch (IllegalArgumentException exception) {
+            return false;
+        }
     }
 
     public void detach() {
