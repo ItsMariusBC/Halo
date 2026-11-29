@@ -359,10 +359,12 @@ class ClockMorph private constructor(
             fill(this, scene.newDigits, scene.digitColor, 1f)
         }
 
-        // Ahead of the crest, the old digits wait to be washed away
-        canvas.withSave {
-            clipOutPath(clip)
-            fill(this, scene.oldDigits, scene.digitColor, 1f)
+        // Ahead of the crest, the old digits wait to be washed away, unless they already went
+        if (keepOld) {
+            canvas.withSave {
+                clipOutPath(clip)
+                fill(this, scene.oldDigits, scene.digitColor, 1f)
+            }
         }
 
         // The water of the crest, over both
@@ -371,7 +373,10 @@ class ClockMorph private constructor(
         water.op(clip, Path.Op.DIFFERENCE)
         canvas.withClip(water) {
             fill(this, scene.newDigits, scene.matterColor, 1f)
-            fill(this, scene.oldDigits, scene.matterColor, 1f)
+
+            if (keepOld) {
+                fill(this, scene.oldDigits, scene.matterColor, 1f)
+            }
         }
 
         // Spray thrown up from the seconds, landing on the crest
