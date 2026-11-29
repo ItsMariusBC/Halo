@@ -31,6 +31,9 @@ import androidx.fragment.app.FragmentActivity;
 
 import com.stario.launcher.R;
 import com.stario.launcher.activities.settings.dialogs.HomeScreenDialog;
+import com.stario.launcher.blocks.BackgroundDialog;
+import com.stario.launcher.blocks.Block;
+import com.stario.launcher.blocks.BlockBackgrounds;
 import com.stario.launcher.themes.ThemedActivity;
 import com.stario.launcher.ui.Measurements;
 import com.stario.launcher.ui.common.frame.FramedMenu;
@@ -85,6 +88,7 @@ public class Glance {
         transition.setAnimator(LayoutTransition.CHANGING, changeIn);
 
         gridItem.addView(root);
+        root.setBackgroundOpacity(BlockBackgrounds.get(activity, Block.GLANCE));
 
         // Drawn on the grid item, which leaves room around the pill
         menu = new FramedMenu(activity, gridItem, (path, side) -> {
@@ -170,6 +174,11 @@ public class Glance {
         menu.add(new PopupMenu.Item(resources.getString(R.string.home),
                 ResourcesCompat.getDrawable(resources, R.drawable.ic_home, activity.getTheme()),
                 view -> new HomeScreenDialog(activity).show()));
+
+        menu.add(new PopupMenu.Item(resources.getString(R.string.background),
+                ResourcesCompat.getDrawable(resources, R.drawable.ic_opacity, activity.getTheme()),
+                view -> new BackgroundDialog(activity, Block.GLANCE,
+                        root::setBackgroundOpacity).show()));
 
         menu.add(new PopupMenu.Item(resources.getString(R.string.rearrange),
                 ResourcesCompat.getDrawable(resources, R.drawable.ic_move, activity.getTheme()),
