@@ -361,9 +361,6 @@ public class StylizedClockView extends View implements SensorEventListener {
             return;
         }
 
-
-        boolean isWideMode = viewWidth >= viewHeight * 1.8f;
-
         hourPaint.setTextScaleX(1f);
         minutePaint.setTextScaleX(1f);
         amPmPaint.setTextScaleX(1f);
@@ -390,68 +387,40 @@ public class StylizedClockView extends View implements SensorEventListener {
         float testMinuteSize;
         float minWidth;
 
-        float digitsWidth;
-        float digitsHeight;
+        float amPmPaddingY = testAmPmSize * 0.2f;
+        containerHeight = amBounds.height() + amPmPaddingY * 2;
+        stackedContainersHeight = containerHeight * 2;
 
-        if (isWideMode) {
-            minutePaint.setFontVariationSettings("'VTCL' 0");
-            testMinuteSize = TEST_HOUR_SIZE;
-            minutePaint.setTextSize(testMinuteSize);
-            minutePaint.getTextBounds("00", 0, 2, minBounds);
-            minWidth = minBounds.width();
+        float targetMinHeight = hourHeight - stackedContainersHeight - BASE_GAP * 1.5f;
+        testMinuteSize = TEST_HOUR_SIZE * 0.5f;
 
-            float wideStackHeight = hourHeight * 0.5f;
-            containerHeight = wideStackHeight / 2f;
-            stackedContainersHeight = wideStackHeight;
+        minutePaint.setFontVariationSettings("'VTCL' 0");
+        minutePaint.setTextSize(testMinuteSize);
+        minutePaint.getTextBounds("00", 0, 2, minBounds);
 
-            float desiredTextHeight = containerHeight * 0.55f;
-            if (amBounds.height() > 0) {
-                float scaleFactor = desiredTextHeight / amBounds.height();
-                testAmPmSize *= scaleFactor;
-            }
-
-            amPmPaint.setTextSize(testAmPmSize);
-            amPmPaint.getTextBounds("AM", 0, 2, amBounds);
-
-            containerWidth = containerHeight * 2.3f;
-
-            digitsWidth = hourWidth + minWidth + containerWidth + (BASE_GAP * 2);
-            digitsHeight = Math.max(hourHeight, stackedContainersHeight);
-        } else {
-            float amPmPaddingY = testAmPmSize * 0.2f;
-            containerHeight = amBounds.height() + amPmPaddingY * 2;
-            stackedContainersHeight = containerHeight * 2;
-
-            float targetMinHeight = hourHeight - stackedContainersHeight - BASE_GAP * 1.5f;
-            testMinuteSize = TEST_HOUR_SIZE * 0.5f;
-
-            minutePaint.setFontVariationSettings("'VTCL' 0");
-            minutePaint.setTextSize(testMinuteSize);
-            minutePaint.getTextBounds("00", 0, 2, minBounds);
-
-            float desiredBaseMinHeight = targetMinHeight / 1.15f;
-            if (minBounds.height() > 0) {
-                testMinuteSize *= (desiredBaseMinHeight / minBounds.height());
-            }
-
-            minutePaint.setTextSize(testMinuteSize);
-            minutePaint.getTextBounds("00", 0, 2, minBounds);
-
-            float vtcl = 0;
-            if (minBounds.height() > 0) {
-                float multiplier = targetMinHeight / minBounds.height();
-                vtcl = Math.max(0, Math.min(100, (multiplier - 1.0f) / 0.3356f * 100f));
-            }
-
-            minutePaint.setFontVariationSettings("'VTCL' " + vtcl);
-            minutePaint.getTextBounds("00", 0, 2, minBounds);
-
-            minWidth = minutePaint.measureText("00");
-            containerWidth = minWidth;
-
-            digitsWidth = hourWidth + BASE_GAP + minWidth;
-            digitsHeight = hourHeight;
+        float desiredBaseMinHeight = targetMinHeight / 1.15f;
+        if (minBounds.height() > 0) {
+            testMinuteSize *= (desiredBaseMinHeight / minBounds.height());
         }
+
+        minutePaint.setTextSize(testMinuteSize);
+        minutePaint.getTextBounds("00", 0, 2, minBounds);
+
+        float vtcl = 0;
+        if (minBounds.height() > 0) {
+            float multiplier = targetMinHeight / minBounds.height();
+            vtcl = Math.max(0, Math.min(100, (multiplier - 1.0f) / 0.3356f * 100f));
+        }
+
+        minutePaint.setFontVariationSettings("'VTCL' " + vtcl);
+        minutePaint.getTextBounds("00", 0, 2, minBounds);
+
+        minWidth = minutePaint.measureText("00");
+        containerWidth = minWidth;
+
+        // The time on the left: the hours, then the minutes over the seconds
+        float digitsWidth = hourWidth + BASE_GAP + minWidth;
+        float digitsHeight = hourHeight;
 
         // The date sits under the time, aligned with the hours
         boolean includeDate = preferences.getBoolean(INCLUDE_DATE_KEY, false);
@@ -470,12 +439,14 @@ public class StylizedClockView extends View implements SensorEventListener {
         boolean showWeather = weatherIcon != null || weatherText != null;
         float weatherIconSize = hourHeight * WEATHER_ICON;
         float weatherColumn = 0;
+        float weatherHeight = 0;
 
         if (showWeather) {
             weatherPaint.setTextSize(TEST_HOUR_SIZE * WEATHER_TEXT);
             weatherPaint.setTextScaleX(1f);
 
             weatherColumn = BASE_GAP * 2 + weatherColumnWidth(weatherIconSize);
+            weatherHeight = weatherHeight(weatherIconSize, WEATHER_GAP);
         }
 
         // The events, one line each, under the date
@@ -490,7 +461,7 @@ public class StylizedClockView extends View implements SensorEventListener {
                 viewWidth / (Math.max(digitsWidth + weatherColumn, datesWidth) + padding * 2),
                 viewHeight / (digitsHeight + linesBlock + padding * 2));
 
-        // The date, the events and the weather stop growing at a readable size,
+        // The date and the events stop growing at a readable size,
         // and the time takes all the room they leave
         float layoutScale = Math.min(sharedScale,
                 Measurements.spToPx(DATE_MAX_SP) / (TEST_HOUR_SIZE * DATE_SIZE));
@@ -512,61 +483,51 @@ public class StylizedClockView extends View implements SensorEventListener {
         minutePaint.getTextBounds("00", 0, 2, minBounds);
         amPmPaint.getTextBounds("AM", 0, 2, amBounds);
 
-        float finalContentWidth = Math.max(digitsWidth * scale + weatherColumn * layoutScale,
-                datesWidth * layoutScale);
         float finalContentHeight = digitsHeight * scale + linesBlock * layoutScale;
 
-        float startX = (viewWidth - finalContentWidth) / 2f;
+        // Against the left edge, centred from top to bottom
+        float startX = finalPadding;
         float startY = (viewHeight - finalContentHeight) / 2f;
+        float contentRight = viewWidth - finalPadding;
 
         // A visible background fills the block, an invisible one only frames the clock
         if (preferences.getInt(BACKGROUND_ALPHA_KEY, 0) > 0) {
             contentRect.set(0, 0, viewWidth, viewHeight);
         } else {
-            contentRect.set(
-                    startX - finalPadding,
-                    startY - finalPadding,
-                    startX + finalContentWidth + finalPadding,
-                    startY + finalContentHeight + finalPadding
-            );
+            contentRect.set(0, startY - finalPadding, viewWidth,
+                    startY + finalContentHeight + finalPadding);
         }
 
         hourDrawX = startX;
         hourDrawY = startY - hourBounds.top;
-        float contentRight = startX + finalContentWidth;
 
         float rightColX = hourDrawX + hourPaint.measureText("00") + finalGap;
 
         minuteDrawX = rightColX;
         minuteDrawY = startY - minBounds.top;
 
-        if (isWideMode) {
-            float amPmX = minuteDrawX + minutePaint.measureText("00") + finalGap;
-            float stackTop = startY + (digitsHeight * scale - (finalContainerHeight * 2)) / 2f;
+        float stackBottom = startY + hourBounds.height();
+        float amPmTop = stackBottom - (finalContainerHeight * 2);
 
-            amContainerRect.set(amPmX, stackTop, amPmX + finalContainerWidth,
-                    stackTop + finalContainerHeight);
-            pmContainerRect.set(amPmX, amContainerRect.bottom, amPmX + finalContainerWidth,
-                    amContainerRect.bottom + finalContainerHeight);
-        } else {
-            float stackBottom = startY + hourBounds.height();
-            float amPmTop = stackBottom - (finalContainerHeight * 2);
-
-            amContainerRect.set(rightColX, amPmTop, rightColX + finalContainerWidth,
-                    amPmTop + finalContainerHeight);
-            pmContainerRect.set(rightColX, amContainerRect.bottom, rightColX
-                    + finalContainerWidth, amContainerRect.bottom + finalContainerHeight);
-        }
+        amContainerRect.set(rightColX, amPmTop, rightColX + finalContainerWidth,
+                amPmTop + finalContainerHeight);
+        pmContainerRect.set(rightColX, amContainerRect.bottom, rightColX
+                + finalContainerWidth, amContainerRect.bottom + finalContainerHeight);
 
         float digitsTop = hourDrawY + hourBounds.top;
         float digitsBottom = hourDrawY + hourBounds.bottom;
 
+        // The weather grows to fill what is left on the right of the time, as high as the digits
         weatherRect.setEmpty();
         if (showWeather) {
-            weatherPaint.setTextSize(TEST_HOUR_SIZE * WEATHER_TEXT * layoutScale);
-            weatherPaint.setTextScaleX(1f);
+            float boxLeft = Math.max(rightColX + finalContainerWidth, startX + digitsWidth * scale)
+                    + BASE_GAP * 2 * layoutScale;
+            float weatherScale = Math.min((contentRight - boxLeft) / weatherColumnWidth(weatherIconSize),
+                    (digitsBottom - digitsTop) / weatherHeight);
+
+            weatherPaint.setTextSize(TEST_HOUR_SIZE * WEATHER_TEXT * weatherScale);
             layoutWeather(contentRight, (digitsTop + digitsBottom) / 2f,
-                    weatherIconSize * layoutScale, WEATHER_GAP * layoutScale);
+                    weatherIconSize * weatherScale, WEATHER_GAP * weatherScale);
         }
 
         float linesTop = digitsBottom;
@@ -844,12 +805,19 @@ public class StylizedClockView extends View implements SensorEventListener {
         return Math.max(weatherIcon != null ? iconSize : 0, textWidth);
     }
 
-    // A column against the right edge, centred on the digits: the icon, the temperature under it
-    private void layoutWeather(float right, float centerY, float iconSize, float gap) {
+    private float weatherHeight(float iconSize, float gap) {
         Paint.FontMetrics metrics = weatherPaint.getFontMetrics();
         float textHeight = weatherText != null ? metrics.descent - metrics.ascent : 0;
         float iconHeight = weatherIcon != null ? iconSize : 0;
-        float height = iconHeight + textHeight + (weatherIcon != null && weatherText != null ? gap : 0);
+
+        return iconHeight + textHeight + (weatherIcon != null && weatherText != null ? gap : 0);
+    }
+
+    // A column against the right edge, centred on the digits: the icon, the temperature under it
+    private void layoutWeather(float right, float centerY, float iconSize, float gap) {
+        Paint.FontMetrics metrics = weatherPaint.getFontMetrics();
+        float iconHeight = weatherIcon != null ? iconSize : 0;
+        float height = weatherHeight(iconSize, gap);
         float width = weatherColumnWidth(iconSize);
         float top = centerY - height / 2f;
         float centerX = right - width / 2f;
