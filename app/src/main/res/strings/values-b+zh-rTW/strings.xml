@@ -45,11 +45,9 @@
     <string name="lock_gesture">雙擊鎖定</string>
     <string name="legacy_lock_animation">舊版鎖定動畫</string>
     <string name="imperial_units">英制單位</string>
-    <string name="weather_forecast">天氣預報</string>
     <string name="weather_location">位置</string>
     <string name="location_ip_based">IP 地理位置 (概略)</string>
     <string name="precise_location">當前位置 (精確)</string>
-    <string name="search_shortcut">搜尋捷徑</string>
     <string name="clock">時鐘</string>
     <string name="background">背景</string>
     <string name="clock_settings">時鐘設定</string>

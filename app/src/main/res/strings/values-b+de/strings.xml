@@ -45,11 +45,9 @@
     <string name="lock_gesture">Doppeltippen zum Sperren</string>
     <string name="legacy_lock_animation">Klassische Sperranimation</string>
     <string name="imperial_units">Imperiale Einheiten</string>
-    <string name="weather_forecast">Wettervorhersage</string>
     <string name="weather_location">Standort</string>
     <string name="location_ip_based">IP-Geolokalisierung (Grob)</string>
     <string name="precise_location">Aktueller Standort (Genaue)</string>
-    <string name="search_shortcut">Suche-Verknüpfung</string>
     <string name="clock">Uhr</string>
     <string name="background">Hintergrund</string>
     <string name="clock_settings">Uhr-Einstellungen</string>

@@ -45,11 +45,9 @@
     <string name="lock_gesture">Dvojitým klepnutím zamknúť</string>
     <string name="legacy_lock_animation">Pôvodná animácia uzamknutia</string>
     <string name="imperial_units">Imperiálne jednotky</string>
-    <string name="weather_forecast">Predpoveď počasia</string>
     <string name="weather_location">Lokalita</string>
     <string name="location_ip_based">Geolokácia IP (približná)</string>
     <string name="precise_location">Aktuálna poloha (presná)</string>
-    <string name="search_shortcut">Skratka vyhľadávania</string>
     <string name="clock">Hodiny</string>
     <string name="background">Pozadie</string>
     <string name="clock_settings">Nastavenia hodín</string>

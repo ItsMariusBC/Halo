@@ -45,11 +45,9 @@
     <string name="lock_gesture">Dupla koppintás a lezáráshoz</string>
     <string name="legacy_lock_animation">Hagyományos zárási animáció</string>
     <string name="imperial_units">Imperiális mértékegységek</string>
-    <string name="weather_forecast">Időjárás előrejelzés</string>
     <string name="weather_location">Helyszín</string>
     <string name="location_ip_based">IP-alapú helymeghatározás (hozzávetőleges)</string>
     <string name="precise_location">Jelenlegi tartózkodási hely (pontos)</string>
-    <string name="search_shortcut">Keresési parancsikon</string>
     <string name="clock">Óra</string>
     <string name="background">Háttér</string>
     <string name="clock_settings">Óra beállításai</string>

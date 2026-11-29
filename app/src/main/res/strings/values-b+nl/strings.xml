@@ -45,11 +45,9 @@
     <string name="lock_gesture">Dubbeltik om te vergrendelen</string>
     <string name="legacy_lock_animation">Klassieke vergrendelanimatie</string>
     <string name="imperial_units">Imperiale eenheden</string>
-    <string name="weather_forecast">Weersverwachting</string>
     <string name="weather_location">Locatie</string>
     <string name="location_ip_based">IP-geolocatie (Bij benadering)</string>
     <string name="precise_location">Huidige locatie (Exact)</string>
-    <string name="search_shortcut">Zoeksnelkoppeling</string>
     <string name="clock">Klok</string>
     <string name="background">Achtergrond</string>
     <string name="clock_settings">Klokinstellingen</string>

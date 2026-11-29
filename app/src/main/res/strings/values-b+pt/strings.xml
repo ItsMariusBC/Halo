@@ -45,11 +45,9 @@
     <string name="lock_gesture">Toque duplo para bloquear</string>
     <string name="legacy_lock_animation">Animação de bloqueio clássica</string>
     <string name="imperial_units">Unidades imperiais</string>
-    <string name="weather_forecast">Previsão do tempo</string>
     <string name="weather_location">Localização</string>
     <string name="location_ip_based">Geolocalização por IP (Aproximada)</string>
     <string name="precise_location">Localização atual (Exata)</string>
-    <string name="search_shortcut">Atalho de busca</string>
     <string name="clock">Relógio</string>
     <string name="background">Fundo</string>
     <string name="clock_settings">Definições do relógio</string>

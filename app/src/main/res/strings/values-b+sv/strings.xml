@@ -45,11 +45,9 @@
     <string name="lock_gesture">Dubbeltryck för att låsa</string>
     <string name="legacy_lock_animation">Gammal låsanimering</string>
     <string name="imperial_units">Imperialenheter</string>
-    <string name="weather_forecast">Väderprognos</string>
     <string name="weather_location">Plats</string>
     <string name="location_ip_based">IP-geolokaliserad (ungefärlig)</string>
     <string name="precise_location">Nuvarande plats (exakt)</string>
-    <string name="search_shortcut">Sökgenväg</string>
     <string name="clock">Klocka</string>
     <string name="background">Bakgrund</string>
     <string name="clock_settings">Klockinställningar</string>

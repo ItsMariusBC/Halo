@@ -208,7 +208,8 @@ public class Launcher extends ThemedActivity {
         pinnedCategory.attach(container,
                 () -> controller.hideAllSheets(),
                 slideOffset ->
-                        animateSheet(slideOffset, false, false)
+                        animateSheet(slideOffset, false, false),
+                () -> setRearrangeable(true)
         );
     }
 

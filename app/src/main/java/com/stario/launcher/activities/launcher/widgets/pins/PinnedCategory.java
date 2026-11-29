@@ -18,12 +18,14 @@
 package com.stario.launcher.activities.launcher.widgets.pins;
 
 import android.content.SharedPreferences;
+import android.content.res.Resources;
 import android.graphics.Rect;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.res.ResourcesCompat;
 import androidx.core.math.MathUtils;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.PagerSnapHelper;
@@ -31,12 +33,16 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.stario.launcher.R;
 import com.stario.launcher.activities.launcher.widgets.pins.dialog.PinnedAppsGroupDialog;
+import com.stario.launcher.activities.settings.dialogs.pin.PinnedCategorySettingsDialog;
 import com.stario.launcher.apps.CategoryManager;
 import com.stario.launcher.preferences.Entry;
 import com.stario.launcher.themes.ThemedActivity;
 import com.stario.launcher.ui.Measurements;
 import com.stario.launcher.ui.common.grid.DraggableGridItem;
+import com.stario.launcher.ui.common.frame.FramedMenu;
+import com.stario.launcher.ui.common.frame.MenuFrame;
 import com.stario.launcher.ui.common.grid.DynamicGridLayout;
+import com.stario.launcher.ui.popup.PopupMenu;
 import com.stario.launcher.ui.icons.AdaptiveIconView;
 import com.stario.launcher.ui.recyclers.autogrid.AutoGridLayoutManager;
 import com.stario.launcher.ui.recyclers.autogrid.AutoGridRecyclerView;
@@ -52,6 +58,7 @@ public class PinnedCategory {
     public static final int MODE_FOLDER = 0;
     public static final int MODE_SCROLL = 1;
     private static final String CATEGORY_TAG = "CategoryGlance";
+    private static final int FRAME_RADIUS_DP = 20;
 
     private final CategoryManager categoryManager;
     private final SharedPreferences preferences;
@@ -78,7 +85,8 @@ public class PinnedCategory {
 
     public void attach(DynamicGridLayout container,
                        PinnedAppsAdapter.OnPopUpShowListener popUpShowListener,
-                       PinnedAppsGroupDialog.TransitionListener transitionListener) {
+                       PinnedAppsGroupDialog.TransitionListener transitionListener,
+                       Runnable rearrange) {
         if (gridItem != null) {
             return;
         }
@@ -97,6 +105,13 @@ public class PinnedCategory {
         pagerRecycler = root.findViewById(R.id.pager_recycler);
         pageIndicator = root.findViewById(R.id.page_indicator);
         gridItem.addView(root);
+
+        // A long press beside the icons frames the block and opens its menu;
+        // the icons keep the menu of their app
+        FramedMenu menu = new FramedMenu(activity, gridItem, (path, side) ->
+                MenuFrame.roundRect(path, root.getLeft(), root.getTop(), root.getRight(),
+                        root.getBottom(), Measurements.dpToPx(FRAME_RADIUS_DP), side));
+        root.setOnTouchListener(menu.touchListener(null, () -> createMenu(rearrange)));
 
         listener = (sharedPreferences, key) -> {
             if (PINNED_CATEGORY_VISIBLE.equals(key)) {
@@ -193,6 +208,21 @@ public class PinnedCategory {
         });
 
         updateContainerState(container, preferences.getBoolean(PINNED_CATEGORY_VISIBLE, false));
+    }
+
+    private PopupMenu createMenu(Runnable rearrange) {
+        PopupMenu menu = new PopupMenu(activity);
+        Resources resources = activity.getResources();
+
+        menu.add(new PopupMenu.Item(resources.getString(R.string.pinned_category_settings),
+                ResourcesCompat.getDrawable(resources, R.drawable.ic_pin, activity.getTheme()),
+                view -> new PinnedCategorySettingsDialog(activity).show()));
+
+        menu.add(new PopupMenu.Item(resources.getString(R.string.rearrange),
+                ResourcesCompat.getDrawable(resources, R.drawable.ic_move, activity.getTheme()),
+                view -> view.post(rearrange)));
+
+        return menu;
     }
 
     private void updateMode() {

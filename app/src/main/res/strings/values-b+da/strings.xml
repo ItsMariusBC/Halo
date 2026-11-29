@@ -45,11 +45,9 @@
     <string name="lock_gesture">Dobbelttryk for at låse</string>
     <string name="legacy_lock_animation">Gammeldags låseanimation</string>
     <string name="imperial_units"> britiske enheder</string>
-    <string name="weather_forecast">Vejrudsigt</string>
     <string name="weather_location">Lokation</string>
     <string name="location_ip_based">IP Geolokalisering (Anslået)</string>
     <string name="precise_location">Nuværende lokation (Præcis)</string>
-    <string name="search_shortcut">Søgegenvej</string>
     <string name="clock">Ur</string>
     <string name="background">Baggrund</string>
     <string name="clock_settings">Urindstillinger</string>

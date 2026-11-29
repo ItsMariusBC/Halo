@@ -128,7 +128,6 @@ class SettingsState {
 // One callback per row of the screen
 @Suppress("LongParameterList")
 class SettingsActions(
-    val onHomeScreen: () -> Unit,
     val onPageManager: () -> Unit,
     val onTheme: () -> Unit,
     val onHiddenApps: () -> Unit,
@@ -310,7 +309,6 @@ private fun SettingsContent(state: SettingsState, actions: SettingsActions) {
 
         SectionTitle(R.string.preferences, first = true)
         Section {
-            ActionRow(R.drawable.ic_home, stringResource(R.string.home), actions.onHomeScreen)
             ActionRow(R.drawable.ic_pages, stringResource(R.string.pages), actions.onPageManager)
             DetailRow(
                 R.drawable.ic_theme, stringResource(R.string.theme),
@@ -464,7 +462,7 @@ internal fun ActionRow(@DrawableRes icon: Int, title: String, onClick: () -> Uni
 }
 
 @Composable
-private fun DetailRow(
+internal fun DetailRow(
     @DrawableRes icon: Int,
     title: String,
     detail: String,

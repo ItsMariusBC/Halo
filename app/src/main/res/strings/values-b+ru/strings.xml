@@ -45,11 +45,9 @@
     <string name="lock_gesture">Двойное касание для блокировки</string>
     <string name="legacy_lock_animation">Устаревшая анимация блокировки</string>
     <string name="imperial_units">Имперские единицы</string>
-    <string name="weather_forecast">Прогноз погоды</string>
     <string name="weather_location">Местоположение</string>
     <string name="location_ip_based">IP-геолокация (приблизительно)</string>
     <string name="precise_location">Текущее местоположение (точно)</string>
-    <string name="search_shortcut">Ярлык поиска</string>
     <string name="clock">Часы</string>
     <string name="background">Фон</string>
     <string name="clock_settings">Настройки часов</string>

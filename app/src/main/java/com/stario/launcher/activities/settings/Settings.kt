@@ -41,7 +41,6 @@ import com.stario.launcher.BuildConfig
 import com.stario.launcher.R
 import com.stario.launcher.activities.launcher.sheets.LauncherSheets
 import com.stario.launcher.activities.pages.PageManager
-import com.stario.launcher.activities.settings.dialogs.HomeScreenDialog
 import com.stario.launcher.activities.settings.dialogs.hide.HideApplicationsDialog
 import com.stario.launcher.activities.settings.dialogs.icons.IconsDialog
 import com.stario.launcher.activities.settings.dialogs.license.LicensesDialog
@@ -196,7 +195,6 @@ class Settings : ThemedActivity() {
         )
 
         return SettingsActions(
-            onHomeScreen = showOnce({ HomeScreenDialog(this) }),
             onPageManager = ::openPageManager,
             onTheme = showTheme(),
             onHiddenApps = showHiddenApps(),
