@@ -43,7 +43,6 @@ import com.stario.launcher.R;
 import com.stario.launcher.Stario;
 import com.stario.launcher.activities.launcher.widgets.ClockWidget;
 import com.stario.launcher.activities.launcher.widgets.SearchWidget;
-import com.stario.launcher.activities.launcher.widgets.glance.extensions.media.Media;
 import com.stario.launcher.activities.launcher.widgets.glance.extensions.weather.Weather;
 import com.stario.launcher.activities.launcher.widgets.pins.PinnedCategory;
 import com.stario.launcher.activities.settings.dialogs.location.LocationDialog;
@@ -73,7 +72,6 @@ public class HomeScreenDialog extends ActionDialog {
     // Dynamic views
     private MaterialSwitch pinnedCategorySwitch;
     private TextView pinnedCategoryName;
-    private MaterialSwitch mediaSwitch;
     private View pinnedCategoryModeSection;
     private View modeFolderButton;
     private ImageView modeFolderIcon;
@@ -102,7 +100,6 @@ public class HomeScreenDialog extends ActionDialog {
 
         pinnedCategoryName = root.findViewById(R.id.pinned_category_name);
         pinnedCategorySwitch = root.findViewById(R.id.pinned_category);
-        mediaSwitch = root.findViewById(R.id.media);
         scroller = root.findViewById(R.id.scroller);
 
         initGeneralSection();
@@ -113,19 +110,6 @@ public class HomeScreenDialog extends ActionDialog {
     }
 
     private void initGeneralSection() {
-        // Media Player Switch
-        setupSwitch(mediaSwitch, root.findViewById(R.id.media_container),
-                settingsPrefs.getBoolean(Media.PREFERENCE_ENTRY, false),
-                (button, checked) -> {
-                    settingsPrefs.edit()
-                            .putBoolean(Media.PREFERENCE_ENTRY, checked)
-                            .apply();
-
-                    if (checked && !Utils.isNotificationServiceEnabled(activity)) {
-                        showNotificationPermissionDialog();
-                    }
-                });
-
         // Search
         setupSwitch(root.findViewById(R.id.search), root.findViewById(R.id.search_container),
                 settingsPrefs.getBoolean(SearchWidget.SEARCH_WIDGET_KEY, true),
@@ -324,15 +308,7 @@ public class HomeScreenDialog extends ActionDialog {
     public void show() {
         super.show();
 
-        checkNotificationPermission();
-
         scroller.scrollTo(0, 0);
-    }
-
-    private void checkNotificationPermission() {
-        if (!Utils.isNotificationServiceEnabled(activity)) {
-            mediaSwitch.setChecked(false);
-        }
     }
 
     private boolean isPinnedCategoryValid() {
@@ -373,14 +349,6 @@ public class HomeScreenDialog extends ActionDialog {
         }
 
         return location;
-    }
-
-    // Permission Dialogs
-    private void showNotificationPermissionDialog() {
-        NotificationConfigurator dialog = new NotificationConfigurator(activity);
-
-        dialog.setOnDismissListener(d -> checkNotificationPermission());
-        dialog.show();
     }
 
     private void setupSwitch(MaterialSwitch switchView, @Nullable View container,

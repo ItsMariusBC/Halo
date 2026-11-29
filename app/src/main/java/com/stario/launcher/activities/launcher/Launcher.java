@@ -39,10 +39,6 @@ import com.stario.launcher.R;
 import com.stario.launcher.activities.launcher.sheets.LauncherSheets;
 import com.stario.launcher.activities.launcher.widgets.ClockWidget;
 import com.stario.launcher.activities.launcher.widgets.SearchWidget;
-import com.stario.launcher.activities.launcher.widgets.glance.Glance;
-import com.stario.launcher.activities.launcher.widgets.glance.GlanceDialogExtension;
-import com.stario.launcher.activities.launcher.widgets.glance.extensions.calendar.Calendar;
-import com.stario.launcher.activities.launcher.widgets.glance.extensions.media.Media;
 import com.stario.launcher.activities.launcher.widgets.glance.extensions.weather.Weather;
 import com.stario.launcher.activities.launcher.widgets.pins.PinnedCategory;
 import com.stario.launcher.activities.customize.Customize;
@@ -83,7 +79,7 @@ public class Launcher extends ThemedActivity {
     private View statusBarContrast;
     private View navBarContrast;
     private View decorView;
-    private Glance glance;
+    private Weather weather;
 
     public Launcher() {
     }
@@ -200,7 +196,6 @@ public class Launcher extends ThemedActivity {
 
         LauncherSheets.attach(this, this::animateSheet);
         attachPinnedCategory(container);
-        attachGlance(container);
         attachSearch(container);
         attachClock(container);
 
@@ -218,26 +213,18 @@ public class Launcher extends ThemedActivity {
     }
 
     private void attachClock(DynamicGridLayout container) {
-        clockWidget = new ClockWidget(this, () -> setRearrangeable(true));
+        // The weather is shown in the clock, and opens out of it
+        weather = new Weather();
+        weather.addTransitionListener(slideOffset -> animateSheet(slideOffset, false, false));
+
+        clockWidget = new ClockWidget(this, () -> setRearrangeable(true), weather);
         clockWidget.attach(container);
+        weather.attach(this, clockWidget::getAnchorView);
     }
 
     private void attachSearch(DynamicGridLayout container) {
         searchWidget = new SearchWidget(this, () -> setRearrangeable(true));
         searchWidget.attach(container);
-    }
-
-    private void attachGlance(DynamicGridLayout container) {
-        glance = new Glance(this, () -> setRearrangeable(true));
-        glance.attach(container);
-
-        GlanceDialogExtension.TransitionListener listener =
-                slideOffset -> animateSheet(slideOffset, false, false);
-
-        Calendar calendar = new Calendar();
-        glance.attachViewExtension(calendar);
-        glance.attachDialogExtension(new Media(), listener);
-        glance.attachDialogExtension(new Weather(), listener);
     }
 
     private void displayLauncherOptions() {
@@ -332,7 +319,7 @@ public class Launcher extends ThemedActivity {
         boolean value = slideOffset < 0.5f ||
                 getAttributeData(android.R.attr.windowLightStatusBar) == 0;
         controller.updateSheetSystemUI(value);
-        glance.updateSheetSystemUI(value);
+        weather.updateSheetSystemUI(value);
 
         float targetAlpha = 1f - slideOffset * slideOffset * 4f;
         slideOffset = slideOffset * slideOffset;
@@ -383,7 +370,6 @@ public class Launcher extends ThemedActivity {
         pinnedCategory.detach();
         searchWidget.detach();
         clockWidget.detach();
-        glance.detach();
         homeBlocks.detach();
 
         super.onDestroy();
@@ -391,7 +377,7 @@ public class Launcher extends ThemedActivity {
 
     @Override
     protected void onResume() {
-        glance.update();
+        weather.update();
         updateWallpaperZoom(0f);
 
         View root = getRoot();
@@ -499,7 +485,7 @@ public class Launcher extends ThemedActivity {
 
     @Override
     public boolean hasWindowFocus() {
-        return super.hasWindowFocus() || !(controller.hasSheetFocus() || glance.hasFocus());
+        return super.hasWindowFocus() || !(controller.hasSheetFocus() || weather.isOpen());
     }
 
     @Override

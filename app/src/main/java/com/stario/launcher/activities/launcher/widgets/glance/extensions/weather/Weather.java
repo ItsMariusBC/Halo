@@ -35,6 +35,7 @@ import android.widget.TextView;
 
 import androidx.annotation.FloatRange;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.lifecycle.DefaultLifecycleObserver;
 import androidx.lifecycle.LifecycleOwner;
@@ -47,7 +48,6 @@ import com.luckycatlabs.sunrisesunset.dto.Location;
 import com.stario.launcher.R;
 import com.stario.launcher.Stario;
 import com.stario.launcher.activities.launcher.widgets.glance.GlanceDialogExtension;
-import com.stario.launcher.activities.launcher.widgets.glance.GlanceViewExtension;
 import com.stario.launcher.preferences.Entry;
 import com.stario.launcher.ui.common.glance.GlanceConstraintLayout;
 import com.stario.launcher.ui.utils.UiUtils;
@@ -76,6 +76,9 @@ public class Weather extends GlanceDialogExtension {
     public static final String LOCATION_NAME = "com.stario.LOCATION";
     public static final String LATITUDE_KEY = "com.stario.LATITUDE";
     public static final String LONGITUDE_KEY = "com.stario.LONGITUDE";
+
+    private static final String CELSIUS = "°C";
+    private static final String FAHRENHEIT = "°F";
 
     private static final String TAG = "com.stario.launcher.Weather";
 
@@ -343,7 +346,7 @@ public class Weather extends GlanceDialogExtension {
     private static volatile double lon = Double.MAX_VALUE;
 
     private final BroadcastReceiver receiver;
-    private final WeatherPreview preview;
+    private OnUpdate onUpdate;
 
     private SharedPreferences weatherPreferences;
     private GeocoderFallback geocoder;
@@ -366,14 +369,13 @@ public class Weather extends GlanceDialogExtension {
         this.address = null;
         this.lastUpdate = 0;
 
-        this.preview = new WeatherPreview();
         this.receiver = new BroadcastReceiver() {
             @Override
             public void onReceive(Context context, Intent intent) {
                 lastUpdate = 0;
                 address = null;
                 weatherData.clear();
-                preview.update(null);
+                notifyUpdate(null);
 
                 synchronized (Weather.this) {
                     if (runningTask != null &&
@@ -392,9 +394,38 @@ public class Weather extends GlanceDialogExtension {
         return TAG;
     }
 
-    @Override
-    protected GlanceViewExtension getViewExtensionPreview() {
-        return preview;
+    /** What wants to know the weather now, as the clock does to show it. */
+    public interface OnUpdate {
+        void onUpdate(@Nullable Data data);
+    }
+
+    public void setOnUpdate(@Nullable OnUpdate onUpdate) {
+        this.onUpdate = onUpdate;
+    }
+
+    private void notifyUpdate(@Nullable Data data) {
+        if (onUpdate != null) {
+            onUpdate.onUpdate(data);
+        }
+    }
+
+    /**
+     * @return the temperature in the units the user chose, as "12°C", or null when unknown
+     */
+    @Nullable
+    public static String formatTemperature(Context context, @Nullable Data data) {
+        if (data == null || Double.isNaN(data.temperature)) {
+            return null;
+        }
+
+        SharedPreferences preferences = ((Stario) context.getApplicationContext())
+                .getSharedPreferences(Entry.WEATHER);
+
+        if (preferences.getBoolean(IMPERIAL_KEY, Utils.isSystemUsingImperial(context))) {
+            return Math.round(Utils.toFahrenheit(data.temperature)) + FAHRENHEIT;
+        }
+
+        return Math.round(data.temperature) + CELSIUS;
     }
 
     @Override
@@ -433,7 +464,7 @@ public class Weather extends GlanceDialogExtension {
                         int index = getFirstIndexInTime();
 
                         if (index > 0) {
-                            preview.update(weatherData.get(index));
+                            notifyUpdate(weatherData.get(index));
                         }
                     }
                 });
@@ -561,7 +592,7 @@ public class Weather extends GlanceDialogExtension {
                     int index = getFirstIndexInTime();
 
                     if (index > 0) {
-                        UiUtils.post(() -> preview.update(this.weatherData.get(index)));
+                        UiUtils.post(() -> notifyUpdate(this.weatherData.get(index)));
                     }
 
                     String addressName = weatherPreferences.getString(LOCATION_NAME, null);

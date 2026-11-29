@@ -226,9 +226,6 @@ public class DynamicGridLayout extends ViewGroup {
         view.maxRowSpan = data.maxRowSpan > 0 ? data.maxRowSpan : -1;
         view.maxHeight = data.maxHeight > 0 ? data.maxHeight : -1;
 
-        view.baseMinRowSpan = view.minRowSpan;
-        view.baseMaxRowSpan = view.maxRowSpan;
-
         view.setResizingActive(isRearrangeable);
 
         LayoutParams layoutParams = new LayoutParams(data.col, data.row, data.colSpan, data.rowSpan);
@@ -241,7 +238,6 @@ public class DynamicGridLayout extends ViewGroup {
         if (!currentState.isOccupied(targetRect, null)) {
             addView(view);
             saveLayoutState();
-            post(() -> refit(view));
 
             return;
         }
@@ -252,7 +248,6 @@ public class DynamicGridLayout extends ViewGroup {
             commitState(rearranged);
             addView(view);
             saveLayoutState();
-            post(() -> refit(view));
 
             return;
         }
@@ -263,7 +258,6 @@ public class DynamicGridLayout extends ViewGroup {
             commitState(shrunken);
             addView(view);
             saveLayoutState();
-            post(() -> refit(view));
 
             return;
         }
@@ -275,7 +269,6 @@ public class DynamicGridLayout extends ViewGroup {
             layoutParams.row = firstFree.top;
             addView(view);
             saveLayoutState();
-            post(() -> refit(view));
 
             return;
         }
@@ -458,75 +451,6 @@ public class DynamicGridLayout extends ViewGroup {
         return templateManager.getFineLayout(colCount, wholeRowCount, ROW_STEPS);
     }
 
-    private void refitAll() {
-        for (int index = 0; index < getChildCount(); index++) {
-            refit((DraggableGridItem) getChildAt(index));
-        }
-    }
-
-    /**
-     * Gives an item the number of rows its content needs while it is fitted to its content,
-     * and its usual limits back otherwise.
-     */
-    void refit(DraggableGridItem item) {
-        if (item.getParent() != this || cellHeight <= 0 || activeItem == item) {
-            return;
-        }
-
-        LayoutParams layoutParams = (LayoutParams) item.getLayoutParams();
-        int fitted = item.fittedHeight(layoutParams.colSpan * cellWidth);
-        int rowSpan;
-
-        if (fitted > 0) {
-            rowSpan = Math.max(1, Math.min(rowCount, (int) Math.ceil(fitted / (float) cellHeight)));
-
-            if (item.rowSpanBeforeFit <= 0) {
-                item.rowSpanBeforeFit = layoutParams.rowSpan;
-            }
-
-            item.minRowSpan = rowSpan;
-            item.maxRowSpan = rowSpan;
-        } else {
-            item.minRowSpan = item.baseMinRowSpan;
-            item.maxRowSpan = item.baseMaxRowSpan;
-
-            // Back to the size it had before it was fitted, within its limits
-            rowSpan = item.rowSpanBeforeFit > 0 ? item.rowSpanBeforeFit : layoutParams.rowSpan;
-            item.rowSpanBeforeFit = 0;
-            rowSpan = Math.max(item.minRowSpan, rowSpan);
-
-            if (item.maxRowSpan > 0) {
-                rowSpan = Math.min(item.maxRowSpan, rowSpan);
-            }
-        }
-
-        if (rowSpan == layoutParams.rowSpan) {
-            return;
-        }
-
-        GridState state = buildCurrentState();
-        int row = Math.max(0, Math.min(layoutParams.row, rowCount - rowSpan));
-        Rect target = new Rect(layoutParams.col, row, layoutParams.col + layoutParams.colSpan, row + rowSpan);
-
-        if (!state.isOccupied(target, item)) {
-            state.placements.put(item, target);
-            commitState(state);
-
-            return;
-        }
-
-        state.placements.remove(item);
-        GridState rearranged = attemptGlobalRearrange(state, item, layoutParams.colSpan, rowSpan, false);
-
-        if (rearranged == null) {
-            rearranged = attemptGlobalRearrange(state, item, layoutParams.colSpan, rowSpan, true);
-        }
-
-        if (rearranged != null) {
-            commitState(rearranged);
-        }
-    }
-
     public void removeItem(DraggableGridItem view) {
         if (view == null) {
             return;
@@ -579,7 +503,6 @@ public class DynamicGridLayout extends ViewGroup {
             lastMeasuredRows = rowCount;
 
             reloadLayoutForCurrentSize();
-            post(this::refitAll);
         }
 
         int measuredWidth = colCount * cellWidth + horizontalPadding;

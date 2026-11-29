@@ -18,6 +18,7 @@
 package com.stario.launcher.utils;
 
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Locale;
 
 /**
@@ -42,5 +43,44 @@ public final class DateLabels {
         // Capitalised on its own: the space that keeps them together does not separate words
         return new SimpleDateFormat("d", locale).format(time) + "\u00A0"
                 + Casing.toTitleCase(new SimpleDateFormat("MMM", locale).format(time));
+    }
+
+    /**
+     * When an event starts, as the clock lists it: its time today, "Tomorrow" and the time
+     * tomorrow, or the short day of the week and the time later; only the day for an event
+     * that lasts all day.
+     *
+     * @param begin    start of the event, in local time
+     * @param today    the word for today, used for an event of the whole day
+     * @param tomorrow the word for tomorrow
+     */
+    public static String eventTime(long begin, boolean allDay, long now, Locale locale,
+                                   boolean twentyFourHours, String today, String tomorrow) {
+        int days = daysBetween(now, begin);
+        String time = new SimpleDateFormat(twentyFourHours ? "HH:mm" : "h:mm\u00A0a", locale).format(begin);
+        String weekday = Casing.toTitleCase(new SimpleDateFormat("EEE", locale).format(begin));
+
+        if (allDay) {
+            return days <= 0 ? today : days == 1 ? tomorrow : weekday;
+        }
+
+        return days <= 0 ? time : (days == 1 ? tomorrow : weekday) + " " + time;
+    }
+
+    // Calendar days from the day of one time to the day of another, in local time
+    private static int daysBetween(long from, long to) {
+        Calendar start = Calendar.getInstance();
+        start.setTimeInMillis(from);
+        Calendar end = Calendar.getInstance();
+        end.setTimeInMillis(to);
+
+        int days = 0;
+        while (start.get(Calendar.YEAR) < end.get(Calendar.YEAR)
+                || start.get(Calendar.DAY_OF_YEAR) < end.get(Calendar.DAY_OF_YEAR)) {
+            start.add(Calendar.DAY_OF_YEAR, 1);
+            days++;
+        }
+
+        return days;
     }
 }

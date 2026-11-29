@@ -19,6 +19,9 @@ import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
+import android.text.TextPaint;
+import android.text.TextUtils;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
@@ -36,6 +39,7 @@ import com.stario.launcher.R;
 import com.stario.launcher.Stario;
 import com.stario.launcher.preferences.Entry;
 import com.stario.launcher.ui.Measurements;
+import com.stario.launcher.ui.common.clock.ClockEvent;
 import com.stario.launcher.ui.common.clock.ClockGravity;
 import com.stario.launcher.ui.common.clock.SecondsFrame;
 import com.stario.launcher.ui.common.clock.SecondsRenderer;
@@ -43,19 +47,28 @@ import com.stario.launcher.ui.common.clock.SecondsStyle;
 import com.stario.launcher.utils.DateLabels;
 import com.stario.launcher.utils.Utils;
 
+import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 // Used Gemini 3 Pro for refining the layout logic
 public class StylizedClockView extends View implements SensorEventListener {
     public static final String BACKGROUND_ALPHA_KEY = "com.stario.BACKGROUND_ALPHA";
     public static final String IMPERIAL_KEY = "com.stario.IMPERIAL";
     public static final String INCLUDE_DATE_KEY = "com.stario.CLOCK_INCLUDE_DATE";
+    public static final String INCLUDE_EVENTS_KEY = "com.stario.CLOCK_INCLUDE_EVENTS";
+
+    /** What a touch lands on, from {@link #targetAt}; an event is given by its place instead. */
+    public static final int TARGET_TIME = -1;
+    public static final int TARGET_DATE = -2;
+    public static final int TARGET_WEATHER = -3;
 
     private static final float MIN_SCALING_RATIO_THRESHOLD = 0.2f;
     private static final float TEST_HOUR_SIZE = 100f;
     private static final float BASE_GAP = 5f;
-    private static final int TALL = 4;
 
     // The date under the time, written as in the Glance: its size and the gap above it
     // follow the size of the hours
@@ -64,6 +77,19 @@ public class StylizedClockView extends View implements SensorEventListener {
     private static final float DATE_LETTER_SPACING = -0.03f;
     private static final float CHIP_PADDING_X = 0.5f;
     private static final float CHIP_PADDING_Y = 0.1f;
+
+    // The weather, on the right of the time: its icon follows the height of the hours
+    private static final float WEATHER_ICON = 0.3f;
+    private static final float WEATHER_TEXT = 0.13f;
+    private static final float WEATHER_GAP = 3f;
+
+    // The coming events, under the date
+    private static final float EVENT_SIZE = 0.1f;
+    private static final float EVENT_GAP = 3f;
+    private static final float EVENT_TIME_ALPHA = 0.7f;
+
+    // Room around what can be touched, so a finger does not have to be exact
+    private static final int TOUCH_SLOP_DP = 8;
 
     // 12-hour clock: shares of the pill taken by the AM/PM label, the gap under it,
     // and of the label taken by its text
@@ -75,7 +101,26 @@ public class StylizedClockView extends View implements SensorEventListener {
     private RectF amContainerRect;
     private RectF pmContainerRect;
     private RectF contentRect;
-    private RectF digitsRect;
+
+    private Drawable weatherIcon;
+    private String weatherText;
+    private Paint weatherPaint;
+    private final RectF weatherRect = new RectF();
+    private final Rect weatherIconBounds = new Rect();
+    private float weatherTextX;
+    private float weatherTextY;
+
+    private List<ClockEvent> events = Collections.emptyList();
+    private String todayWord = "";
+    private String tomorrowWord = "";
+    private TextPaint eventTimePaint;
+    private TextPaint eventTitlePaint;
+    private final List<RectF> eventRects = new ArrayList<>();
+    private final List<String> eventTimes = new ArrayList<>();
+    private final List<CharSequence> eventTitles = new ArrayList<>();
+    private final List<Float> eventTitleX = new ArrayList<>();
+    private final List<Float> eventBaselines = new ArrayList<>();
+    private final RectF dateRect = new RectF();
 
     private Paint weekdayPaint;
     private Paint chipPaint;
@@ -146,7 +191,6 @@ public class StylizedClockView extends View implements SensorEventListener {
         this.secondsFrame = new SecondsFrame();
 
         contentRect = new RectF();
-        digitsRect = new RectF();
         amContainerRect = new RectF();
         pmContainerRect = new RectF();
         pillBackgroundRect = new RectF();
@@ -187,6 +231,26 @@ public class StylizedClockView extends View implements SensorEventListener {
             weekdayTypeface = Typeface.DEFAULT;
             chipTypeface = Typeface.DEFAULT_BOLD;
         }
+
+        weatherPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        weatherPaint.setColor(textColor);
+        weatherPaint.setTypeface(weekdayTypeface);
+        weatherPaint.setTextAlign(Paint.Align.CENTER);
+        weatherPaint.setLetterSpacing(DATE_LETTER_SPACING);
+
+        eventTimePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        eventTimePaint.setColor(textColor);
+        eventTimePaint.setAlpha(Math.round(255 * EVENT_TIME_ALPHA));
+        eventTimePaint.setTypeface(chipTypeface);
+        eventTimePaint.setLetterSpacing(DATE_LETTER_SPACING);
+
+        eventTitlePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        eventTitlePaint.setColor(textColor);
+        eventTitlePaint.setTypeface(weekdayTypeface);
+        eventTitlePaint.setLetterSpacing(DATE_LETTER_SPACING);
+
+        todayWord = context.getString(R.string.today);
+        tomorrowWord = context.getString(R.string.tomorrow);
 
         weekdayPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         weekdayPaint.setColor(textColor);
@@ -297,9 +361,6 @@ public class StylizedClockView extends View implements SensorEventListener {
             return;
         }
 
-        // The room above and below the digits is there for the card: without it, the digits
-        // take the whole height, so the clock can shrink to them
-        float verticalGap = preferences.getInt(BACKGROUND_ALPHA_KEY, 0) == 0 ? 0 : BASE_GAP;
 
         boolean isWideMode = viewWidth >= viewHeight * 1.8f;
 
@@ -355,7 +416,7 @@ public class StylizedClockView extends View implements SensorEventListener {
             containerWidth = containerHeight * 2.3f;
 
             totalMaxWidth = hourWidth + minWidth + containerWidth + (BASE_GAP * 6);
-            totalMaxHeight = Math.max(hourHeight, stackedContainersHeight) + (verticalGap * 4);
+            totalMaxHeight = Math.max(hourHeight, stackedContainersHeight) + (BASE_GAP * 4);
         } else {
             float amPmPaddingY = testAmPmSize * 0.2f;
             containerHeight = amBounds.height() + amPmPaddingY * 2;
@@ -389,7 +450,7 @@ public class StylizedClockView extends View implements SensorEventListener {
             containerWidth = minWidth;
 
             totalMaxWidth = hourWidth + BASE_GAP + minWidth + (BASE_GAP * 4);
-            totalMaxHeight = hourHeight + (verticalGap * 4);
+            totalMaxHeight = hourHeight + (BASE_GAP * 4);
         }
 
         // The date sits under the time, aligned with the hours
@@ -405,10 +466,31 @@ public class StylizedClockView extends View implements SensorEventListener {
             totalMaxHeight += dateBlock;
         }
 
+        // The weather takes a column on the right of the time
+        boolean showWeather = weatherIcon != null || weatherText != null;
+        float weatherIconSize = hourHeight * WEATHER_ICON;
+
+        if (showWeather) {
+            weatherPaint.setTextSize(TEST_HOUR_SIZE * WEATHER_TEXT);
+            weatherPaint.setTextScaleX(1f);
+
+            totalMaxWidth += BASE_GAP * 2 + weatherColumnWidth(weatherIconSize);
+        }
+
+        // The events, one line each, under the date
+        if (!events.isEmpty()) {
+            setEventSize(TEST_HOUR_SIZE * EVENT_SIZE, 1f);
+
+            float eventsBlock = events.size() * (EVENT_GAP + eventLineHeight());
+            dateBlock += eventsBlock;
+            totalMaxHeight += eventsBlock;
+        }
+
         float scaleX = viewWidth / totalMaxWidth;
         float scaleY = viewHeight / totalMaxHeight;
         float ratioXtoY = scaleX / scaleY;
         float layoutScale;
+        float contentRight;
 
         // There are instances where micro gaps occur (i.e. the actual clock face
         // takes just a bit less space than the fully available space on an axis).
@@ -425,7 +507,6 @@ public class StylizedClockView extends View implements SensorEventListener {
 
             float finalGap = BASE_GAP * scale;
             float finalPadding = BASE_GAP * 2f * scale;
-            float finalPaddingY = verticalGap * 2f * scale;
             float finalContainerWidth = containerWidth * scale;
             float finalContainerHeight = containerHeight * scale;
             containerRadius = finalContainerHeight / 2f;
@@ -435,20 +516,21 @@ public class StylizedClockView extends View implements SensorEventListener {
             amPmPaint.getTextBounds("AM", 0, 2, amBounds);
 
             float finalContentWidth = totalMaxWidth * scale - (finalPadding * 2);
-            float finalContentHeight = totalMaxHeight * scale - (finalPaddingY * 2);
+            float finalContentHeight = totalMaxHeight * scale - (finalPadding * 2);
 
             float startX = (viewWidth - finalContentWidth) / 2f;
             float startY = (viewHeight - finalContentHeight) / 2f;
 
             contentRect.set(
                     startX - finalPadding,
-                    startY - finalPaddingY,
+                    startY - finalPadding,
                     startX + finalContentWidth + finalPadding,
-                    startY + finalContentHeight + finalPaddingY
+                    startY + finalContentHeight + finalPadding
             );
 
             hourDrawX = startX;
             hourDrawY = startY - hourBounds.top;
+            contentRight = startX + finalContentWidth;
 
             float rightColX = hourDrawX + hourPaint.measureText("00") + finalGap;
 
@@ -505,6 +587,7 @@ public class StylizedClockView extends View implements SensorEventListener {
 
             hourDrawX = finalPaddingX;
             hourDrawY = finalPaddingY - hourBounds.top;
+            contentRight = viewWidth - finalPaddingX;
 
             float rightColX = hourDrawX + scaledHourWidth + finalGapX;
 
@@ -531,17 +614,31 @@ public class StylizedClockView extends View implements SensorEventListener {
             }
         }
 
-        // What is drawn: the hours set the height, the minutes and the pill sit beside them
-        digitsRect.set(hourDrawX, hourDrawY + hourBounds.top,
-                Math.max(minuteDrawX + minutePaint.measureText("00"), amContainerRect.right),
-                hourDrawY + hourBounds.bottom);
+        float digitsTop = hourDrawY + hourBounds.top;
+        float digitsBottom = hourDrawY + hourBounds.bottom;
+        float textScaleX = hourPaint.getTextScaleX();
 
-        if (includeDate) {
-            setDateSize(TEST_HOUR_SIZE * DATE_SIZE * layoutScale, hourPaint.getTextScaleX());
-            layoutDate(hourDrawX, digitsRect.bottom + DATE_GAP * layoutScale);
-
-            digitsRect.union(chipRect);
+        weatherRect.setEmpty();
+        if (showWeather) {
+            weatherPaint.setTextSize(TEST_HOUR_SIZE * WEATHER_TEXT * layoutScale);
+            weatherPaint.setTextScaleX(textScaleX);
+            layoutWeather(contentRight, (digitsTop + digitsBottom) / 2f,
+                    weatherIconSize * layoutScale, WEATHER_GAP * layoutScale);
         }
+
+        float linesTop = digitsBottom;
+
+        chipRect.setEmpty();
+        dateRect.setEmpty();
+        if (includeDate) {
+            setDateSize(TEST_HOUR_SIZE * DATE_SIZE * layoutScale, textScaleX);
+            layoutDate(hourDrawX, digitsBottom + DATE_GAP * layoutScale);
+
+            dateRect.set(hourDrawX, chipRect.top, chipRect.right, chipRect.bottom);
+            linesTop = chipRect.bottom;
+        }
+
+        layoutEvents(hourDrawX, contentRight, linesTop, layoutScale, textScaleX);
 
         outlinePaint.setStrokeWidth(Measurements.dpToPx(1.5f));
 
@@ -638,7 +735,7 @@ public class StylizedClockView extends View implements SensorEventListener {
         outlinePaint.setTextScaleX(minutePaint.getTextScaleX());
         canvas.drawText(minStr, minuteDrawX, minuteDrawY, outlinePaint);
 
-        if (preferences.getBoolean(INCLUDE_DATE_KEY, false) && !chipRect.isEmpty()) {
+        if (!chipRect.isEmpty()) {
             // A new day can make the date wider or narrower
             if (calendar.get(Calendar.DAY_OF_YEAR) != dateDay) {
                 calculateLayout(getWidth(), getHeight());
@@ -649,6 +746,23 @@ public class StylizedClockView extends View implements SensorEventListener {
             canvas.drawText(weekday, weekdayX, dateBaseline, weekdayPaint);
             canvas.drawRoundRect(chipRect, radius, radius, chipPaint);
             canvas.drawText(day, chipTextX, dateBaseline, chipTextPaint);
+        }
+
+        if (weatherIcon != null && !weatherRect.isEmpty()) {
+            weatherIcon.setBounds(weatherIconBounds);
+            weatherIcon.draw(canvas);
+        }
+
+        if (weatherText != null && !weatherRect.isEmpty()) {
+            canvas.drawText(weatherText, weatherTextX, weatherTextY, weatherPaint);
+        }
+
+        for (int index = 0; index < eventRects.size(); index++) {
+            float baseline = eventBaselines.get(index);
+
+            canvas.drawText(eventTimes.get(index), eventRects.get(index).left, baseline, eventTimePaint);
+            canvas.drawText(eventTitles.get(index), 0, eventTitles.get(index).length(),
+                    eventTitleX.get(index), baseline, eventTitlePaint);
         }
 
         // Seconds, under the AM/PM label on a 12-hour clock
@@ -727,27 +841,136 @@ public class StylizedClockView extends View implements SensorEventListener {
     }
 
     /**
-     * The part of the view the digits are drawn in, without the room around them.
+     * The weather to show on the right of the time, or nothing to give its room back.
      */
-    public RectF getDigitsBounds() {
-        return digitsRect;
+    public void setWeather(@Nullable Drawable icon, @Nullable String temperature) {
+        if (icon == weatherIcon && Objects.equals(temperature, weatherText)) {
+            return;
+        }
+
+        weatherIcon = icon;
+        weatherText = temperature;
+        relayout();
     }
 
     /**
-     * Height of the digits at this width once nothing is drawn behind the clock, or 0 while
-     * its background shows and it keeps its whole place.
+     * The coming events to list under the date, soonest first.
      */
-    public int fittedHeight(int width) {
-        if (preferences.getInt(BACKGROUND_ALPHA_KEY, 0) > 0 || width <= 0) {
-            return 0;
+    public void setEvents(@NonNull List<ClockEvent> events) {
+        if (events.equals(this.events)) {
+            return;
         }
 
-        // In a view far taller than wide, the clock takes its natural proportions
-        calculateLayout(width, width * TALL);
-        int height = (int) Math.ceil(digitsRect.height());
-        calculateLayout(getWidth(), getHeight());
+        this.events = new ArrayList<>(events);
+        relayout();
+    }
 
-        return height;
+    /**
+     * What a touch at this place of the view lands on: {@link #TARGET_WEATHER},
+     * {@link #TARGET_DATE}, the place of an event in the list given to {@link #setEvents},
+     * or {@link #TARGET_TIME} for the rest.
+     */
+    public int targetAt(float x, float y) {
+        float slop = Measurements.dpToPx(TOUCH_SLOP_DP);
+
+        if (contains(weatherRect, x, y, slop)) {
+            return TARGET_WEATHER;
+        }
+
+        for (int index = 0; index < eventRects.size(); index++) {
+            if (contains(eventRects.get(index), x, y, slop / 2f)) {
+                return index;
+            }
+        }
+
+        if (contains(dateRect, x, y, slop / 2f)) {
+            return TARGET_DATE;
+        }
+
+        return TARGET_TIME;
+    }
+
+    private static boolean contains(RectF rect, float x, float y, float slop) {
+        return !rect.isEmpty() && x >= rect.left - slop && x <= rect.right + slop
+                && y >= rect.top - slop && y <= rect.bottom + slop;
+    }
+
+    private float weatherColumnWidth(float iconSize) {
+        float textWidth = weatherText != null ? weatherPaint.measureText(weatherText) : 0;
+
+        return Math.max(weatherIcon != null ? iconSize : 0, textWidth);
+    }
+
+    // A column against the right edge, centred on the digits: the icon, the temperature under it
+    private void layoutWeather(float right, float centerY, float iconSize, float gap) {
+        Paint.FontMetrics metrics = weatherPaint.getFontMetrics();
+        float textHeight = weatherText != null ? metrics.descent - metrics.ascent : 0;
+        float iconHeight = weatherIcon != null ? iconSize : 0;
+        float height = iconHeight + textHeight + (weatherIcon != null && weatherText != null ? gap : 0);
+        float width = weatherColumnWidth(iconSize);
+        float top = centerY - height / 2f;
+        float centerX = right - width / 2f;
+
+        weatherRect.set(right - width, top, right, top + height);
+        weatherIconBounds.set(Math.round(centerX - iconHeight / 2f), Math.round(top),
+                Math.round(centerX + iconHeight / 2f), Math.round(top + iconHeight));
+
+        weatherTextX = centerX;
+        weatherTextY = top + height - metrics.descent;
+    }
+
+    private void setEventSize(float size, float scaleX) {
+        eventTimePaint.setTextSize(size);
+        eventTimePaint.setTextScaleX(scaleX);
+        eventTitlePaint.setTextSize(size);
+        eventTitlePaint.setTextScaleX(scaleX);
+    }
+
+    private float eventLineHeight() {
+        Paint.FontMetrics metrics = eventTitlePaint.getFontMetrics();
+
+        return metrics.descent - metrics.ascent;
+    }
+
+    // One line per event: when it starts, then its title, cut to the width of the clock
+    private void layoutEvents(float left, float right, float top, float scale, float scaleX) {
+        eventRects.clear();
+        eventTimes.clear();
+        eventTitles.clear();
+        eventTitleX.clear();
+        eventBaselines.clear();
+
+        if (events.isEmpty()) {
+            return;
+        }
+
+        setEventSize(TEST_HOUR_SIZE * EVENT_SIZE * scale, scaleX);
+
+        boolean twentyFourHours = !preferences.getBoolean(IMPERIAL_KEY, Utils.isSystemUsingImperial(stario));
+        long now = System.currentTimeMillis();
+        float lineHeight = eventLineHeight();
+        float gap = EVENT_GAP * scale;
+        float space = eventTitlePaint.measureText("  ");
+        float ascent = eventTitlePaint.getFontMetrics().ascent;
+
+        for (ClockEvent event : events) {
+            top += gap;
+
+            String time = DateLabels.eventTime(event.getBegin(), event.getAllDay(), now,
+                    Locale.getDefault(), twentyFourHours, todayWord, tomorrowWord);
+            float titleX = left + eventTimePaint.measureText(time) + space;
+            CharSequence title = TextUtils.ellipsize(event.getTitle(), eventTitlePaint,
+                    Math.max(0, right - titleX), TextUtils.TruncateAt.END);
+
+            eventTimes.add(time);
+            eventTitles.add(title);
+            eventTitleX.add(titleX);
+            eventBaselines.add(top - ascent);
+            eventRects.add(new RectF(left, top, titleX + eventTitlePaint.measureText(title, 0, title.length()),
+                    top + lineHeight));
+
+            top += lineHeight;
+        }
     }
 
     /**
