@@ -171,7 +171,7 @@ private fun LauncherMenu(
 
         Section {
             MenuRow(
-                position = 4, R.drawable.ic_settings, stringResource(R.string.settings),
+                position = 4, R.drawable.ic_halo, stringResource(R.string.settings),
                 stringResource(R.string.settings_hint), onSettings
             )
         }
