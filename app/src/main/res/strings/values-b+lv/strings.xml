@@ -135,7 +135,6 @@
     <string name="application_label">Nosaukums</string>
     <string name="category_name_warning">Šī kategorija jau eksistē.</string>
     <string name="application_label_warning">Nosaukumam jābūt vismaz vienu rakstzīmi garam.</string>
-    <string name="category_warning">Tiks izveidota jauna kategorija ar norādīto nosaukumu.</string>
 
     <string name="briefing">Jūsu apskats</string>
     <string name="briefing_configurator">Apskats</string>

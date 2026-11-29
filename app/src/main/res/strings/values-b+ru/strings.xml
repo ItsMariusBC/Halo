@@ -139,7 +139,6 @@
     <string name="application_label">Метка</string>
     <string name="category_name_warning">Эта категория уже существует.</string>
     <string name="application_label_warning">Метка должна содержать хотя бы один символ.</string>
-    <string name="category_warning">Будет создана новая категория с указанным названием.</string>
 
     <string name="briefing">Ваш дайджест</string>
     <string name="briefing_configurator">Дайджест</string>

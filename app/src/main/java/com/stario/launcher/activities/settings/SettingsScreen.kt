@@ -129,6 +129,7 @@ class SettingsState {
 @Suppress("LongParameterList")
 class SettingsActions(
     val onPageManager: () -> Unit,
+    val onCategories: () -> Unit,
     val onTheme: () -> Unit,
     val onHiddenApps: () -> Unit,
     val onIcons: () -> Unit,
@@ -318,6 +319,7 @@ private fun SettingsContent(state: SettingsState, actions: SettingsActions) {
 
         SectionTitle(R.string.apps)
         Section {
+            ActionRow(R.drawable.ic_category, stringResource(R.string.categories), actions.onCategories)
             DetailRow(
                 R.drawable.ic_hidden, stringResource(R.string.hide_applications),
                 state.hiddenApps, actions.onHiddenApps

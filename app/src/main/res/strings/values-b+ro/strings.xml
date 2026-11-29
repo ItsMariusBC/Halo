@@ -135,7 +135,6 @@
     <string name="application_label">Etichetă</string>
     <string name="category_name_warning">Această categorie există deja.</string>
     <string name="application_label_warning">Eticheta trebuie să aibă cel puțin un caracter.</string>
-    <string name="category_warning">Aceasta va crea o nouă categorie cu numele furnizat.</string>
 
     <string name="briefing">Briefing-ul tău</string>
     <string name="briefing_configurator">Briefing</string>

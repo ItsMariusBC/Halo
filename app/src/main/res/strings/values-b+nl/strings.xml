@@ -135,7 +135,6 @@
     <string name="application_label">Label</string>
     <string name="category_name_warning">Deze categorie bestaat al.</string>
     <string name="application_label_warning">Het label moet minstens één teken lang zijn.</string>
-    <string name="category_warning">Dit maakt een nieuwe categorie aan met de opgegeven naam.</string>
 
     <string name="briefing">Jouw briefing</string>
     <string name="briefing_configurator">Briefing</string>

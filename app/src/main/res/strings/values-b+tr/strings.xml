@@ -135,7 +135,6 @@
     <string name="application_label">Etiket</string>
     <string name="category_name_warning">Bu kategori zaten mevcut.</string>
     <string name="application_label_warning">Etiket en az bir karakter uzunluğunda olmalıdır.</string>
-    <string name="category_warning">Bu, sağlanan adla yeni bir kategori oluşturacaktır.</string>
 
     <string name="briefing">Brifinginiz</string>
     <string name="briefing_configurator">Brifing</string>

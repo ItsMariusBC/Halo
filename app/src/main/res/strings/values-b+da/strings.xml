@@ -135,7 +135,6 @@
     <string name="application_label">Navn</string>
     <string name="category_name_warning">Denne kategori findes allerede.</string>
     <string name="application_label_warning">Navnet skal være mindst ét tegn langt.</string>
-    <string name="category_warning">Dette vil oprette en ny kategori med det angivne navn.</string>
 
     <string name="briefing">Din briefing</string>
     <string name="briefing_configurator">Briefing</string>

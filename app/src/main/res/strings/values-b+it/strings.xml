@@ -135,7 +135,6 @@
     <string name="application_label">Etichetta</string>
     <string name="category_name_warning">Questa categoria esiste già.</string>
     <string name="application_label_warning">L’etichetta deve contenere almeno un carattere.</string>
-    <string name="category_warning">Verrà creata una nuova categoria con il nome fornito.</string>
 
     <string name="briefing">Il tuo briefing</string>
     <string name="briefing_configurator">Briefing</string>

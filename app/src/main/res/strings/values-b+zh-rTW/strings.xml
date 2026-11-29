@@ -135,7 +135,6 @@
     <string name="application_label">標籤</string>
     <string name="category_name_warning">此類別已存在。</string>
     <string name="application_label_warning">標籤長度至少需為一個字元。</string>
-    <string name="category_warning">這將建立一個指定名稱的新類別。</string>
 
     <string name="briefing">你的簡報</string>
     <string name="briefing_configurator">簡報設定</string>

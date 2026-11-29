@@ -135,7 +135,6 @@
     <string name="application_label">Bezeichnung</string>
     <string name="category_name_warning">Diese Kategorie existiert bereits.</string>
     <string name="application_label_warning">Die Bezeichnung muss mindestens ein Zeichen lang sein.</string>
-    <string name="category_warning">Dadurch wird eine neue Kategorie mit dem angegebenen Namen erstellt.</string>
 
     <string name="briefing">Dein Briefing</string>
     <string name="briefing_configurator">Briefing</string>

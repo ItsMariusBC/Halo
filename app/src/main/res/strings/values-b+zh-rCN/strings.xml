@@ -135,7 +135,6 @@
     <string name="application_label">标签</string>
     <string name="category_name_warning">此类别已存在。</string>
     <string name="application_label_warning">标签长度必须至少为一个字符。</string>
-    <string name="category_warning">这将创建一个具有指定名称的新类别。</string>
 
     <string name="briefing">简报</string>
     <string name="briefing_configurator">简报配置</string>

@@ -135,7 +135,6 @@
     <string name="application_label">Címke</string>
     <string name="category_name_warning">Ez a kategória már létezik.</string>
     <string name="application_label_warning">A címkének legalább egy karakterből kell állnia.</string>
-    <string name="category_warning">Ez egy új kategóriát hoz létre a megadott névvel.</string>
 
     <string name="briefing">Összefoglaló</string>
     <string name="briefing_configurator">Összefoglaló</string>

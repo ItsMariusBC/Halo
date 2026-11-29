@@ -36,7 +36,7 @@ import androidx.transition.Transition;
 import com.stario.launcher.R;
 import com.stario.launcher.apps.Category;
 import com.stario.launcher.apps.CategoryManager;
-import com.stario.launcher.apps.popup.RenameCategoryDialog;
+import com.stario.launcher.apps.categories.CategoryEditDialog;
 import com.stario.launcher.preferences.Vibrations;
 import com.stario.launcher.sheet.drawer.RecyclerApplicationAdapter;
 import com.stario.launcher.sheet.drawer.search.ListDrawerPage;
@@ -214,7 +214,7 @@ public class Folder extends ListDrawerPage {
                 title.setText(CategoryManager.getInstance()
                         .getCategoryName(identifier));
                 title.setOnClickListener(v ->
-                        new RenameCategoryDialog(activity, identifier).show());
+                        new CategoryEditDialog(activity, identifier).show());
 
                 startPostponedEnterTransition();
             });
