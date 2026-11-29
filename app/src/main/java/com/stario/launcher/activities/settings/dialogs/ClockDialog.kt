@@ -54,18 +54,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.edit
 import com.google.android.material.bottomsheet.BottomSheetBehavior
-import com.google.android.material.slider.LabelFormatter
-import com.google.android.material.slider.Slider
 import com.stario.launcher.R
 import com.stario.launcher.activities.settings.Label
-import com.stario.launcher.activities.settings.RowIcon
 import com.stario.launcher.activities.settings.Section
 import com.stario.launcher.activities.settings.SectionTitle
 import com.stario.launcher.activities.settings.SwitchRow
-import com.stario.launcher.activities.settings.ViewCenterVertically
 import com.stario.launcher.activities.settings.rowBackground
 import com.stario.launcher.preferences.Entry
 import com.stario.launcher.themes.DmSansMedium
@@ -78,7 +73,6 @@ import com.stario.launcher.ui.dialogs.ActionDialog
 import com.stario.launcher.utils.Utils
 
 private const val STYLES_PER_ROW = 4
-private const val MAX_ALPHA = 255f
 
 // A preview runs through its minute in a few seconds
 private const val PREVIEW_MINUTE_MILLIS = 10_000L
@@ -153,31 +147,7 @@ private fun ClockSettings(
 
         SectionTitle(R.string.clock)
         Section {
-            Row(
-                modifier = Modifier
-                    .rowBackground()
-                    .padding(start = 15.dp, top = 6.dp, bottom = 6.dp),
-                verticalAlignment = ViewCenterVertically
-            ) {
-                RowIcon(R.drawable.ic_opacity)
-                Label(stringResource(R.string.background))
-                Spacer(Modifier.size(10.dp))
-                AndroidView(
-                    factory = { context ->
-                        Slider(context).apply {
-                            valueFrom = 0f
-                            valueTo = MAX_ALPHA
-                            stepSize = 1f
-                            value = backgroundAlpha.toFloat()
-                            labelBehavior = LabelFormatter.LABEL_GONE
-                            isTickVisible = false
-
-                            addOnChangeListener { _, value, _ -> onBackgroundAlpha(value.toInt()) }
-                        }
-                    },
-                    modifier = Modifier.weight(1f)
-                )
-            }
+            OpacityRow(backgroundAlpha, onBackgroundAlpha)
 
             SwitchRow(R.drawable.ic_ruler, stringResource(R.string.imperial_units), imperial, onImperial)
         }

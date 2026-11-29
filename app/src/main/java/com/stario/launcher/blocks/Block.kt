@@ -26,17 +26,20 @@ import com.stario.launcher.activities.launcher.widgets.SearchWidget
 /**
  * The blocks the home screen is made of, and the ones that are planned.
  *
- * This is the catalogue the "Blocks" page lists. For now a block that exists is still built
- * by its own class in `activities/launcher/widgets`; the planned ones only have an entry here.
+ * This is the catalogue the "Blocks" page lists. The first four are still built by their
+ * own classes in `activities/launcher/widgets`; the others are [HomeBlock]s that
+ * [HomeBlocks] puts on the home screen when their setting is on.
  *
  * @property visibilityKey key of the setting that shows or hides the block on the home
  * screen, in `Entry.STARIO`; null when the block cannot be hidden yet.
+ * @property shownByDefault value of that setting until the user changes it.
  * @property available whether the block exists.
  */
 enum class Block(
     @StringRes val label: Int,
     @DrawableRes val icon: Int,
     val visibilityKey: String? = null,
+    val shownByDefault: Boolean = true,
     val available: Boolean = true
 ) {
     CLOCK(R.string.clock, R.drawable.ic_watch, ClockWidget.CLOCK_WIDGET_KEY),
@@ -44,17 +47,29 @@ enum class Block(
     GLANCE(R.string.block_glance, R.drawable.ic_home),
     PINNED_CATEGORY(R.string.pinned_category, R.drawable.ic_pin),
 
+    /** Android widgets sharing one place: a swipe to the side shows the next one. */
+    ROTATING_WIDGETS(
+        R.string.block_rotating_widgets, R.drawable.ic_scroll_pages,
+        "com.stario.BLOCK_ROTATING_WIDGETS", shownByDefault = false
+    ),
+
+    /** Battery of the phone. */
+    BATTERY(
+        R.string.block_battery, R.drawable.ic_memory,
+        "com.stario.BLOCK_BATTERY", shownByDefault = false
+    ),
+
     /** What is playing, with controls and an animated graph in the colours of the theme. */
-    MUSIC(R.string.block_music, R.drawable.ic_music, available = false),
+    MUSIC(
+        R.string.block_music, R.drawable.ic_music,
+        "com.stario.BLOCK_MUSIC", shownByDefault = false
+    ),
 
     /** Current conditions and the next hours. */
     WEATHER(R.string.weather, R.drawable.ic_weather, available = false),
 
     /** The next events of the calendar. */
     AGENDA(R.string.block_agenda, R.drawable.ic_label, available = false),
-
-    /** Battery of the phone and of the connected devices. */
-    BATTERY(R.string.block_battery, R.drawable.ic_memory, available = false),
 
     /** A note that stays on the home screen. */
     NOTE(R.string.block_note, R.drawable.ic_edit, available = false),

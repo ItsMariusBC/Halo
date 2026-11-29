@@ -61,7 +61,7 @@ class Customize : ThemedActivity() {
 
         settings = applicationContext.settings
         Block.entries.forEach { block ->
-            block.visibilityKey?.let { blocks[block] = settings.getBoolean(it, true) }
+            block.visibilityKey?.let { blocks[block] = settings.getBoolean(it, block.shownByDefault) }
         }
 
         Measurements.addStatusBarListener { value -> statusBarHeight = value }

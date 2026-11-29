@@ -74,6 +74,12 @@
     <string name="block_note">Note</string>
     <string name="block_contacts">Contacts favoris</string>
     <string name="block_timer">Minuteur</string>
+    <string name="block_rotating_widgets">Widgets rotatifs</string>
+    <string name="remove_block">Retirer le bloc</string>
+    <string name="remove_widget">Retirer ce widget</string>
+    <string name="battery_charging">En charge</string>
+    <string name="music_nothing">Rien en lecture</string>
+    <string name="music_access">Autorise l’accès aux notifications pour voir la musique</string>
     <string name="rearrange_hint">Déplacer et redimensionner les blocs</string>
     <string name="settings_hint">Applications, recherche, pages et plus</string>
     <string name="add_block">Ajouter un bloc</string>

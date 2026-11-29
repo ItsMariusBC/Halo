@@ -100,6 +100,12 @@
     <string name="block_note">Note</string>
     <string name="block_contacts">Favourite contacts</string>
     <string name="block_timer">Timer</string>
+    <string name="block_rotating_widgets">Rotating widgets</string>
+    <string name="remove_block">Remove the block</string>
+    <string name="remove_widget">Remove this widget</string>
+    <string name="battery_charging">Charging</string>
+    <string name="music_nothing">Nothing playing</string>
+    <string name="music_access">Allow notification access to see what is playing</string>
     <string name="rearrange_hint">Move and resize the blocks</string>
     <string name="settings_hint">Apps, search, pages and more</string>
     <string name="add_block">Add a block</string>

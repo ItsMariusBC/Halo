@@ -48,6 +48,7 @@ import com.stario.launcher.activities.launcher.widgets.pins.PinnedCategory;
 import com.stario.launcher.activities.customize.Customize;
 import com.stario.launcher.activities.customize.CustomizePage;
 import com.stario.launcher.activities.settings.Settings;
+import com.stario.launcher.blocks.HomeBlocks;
 import com.stario.launcher.preferences.Vibrations;
 import com.stario.launcher.sheet.SheetsFocusController;
 import com.stario.launcher.themes.ThemedActivity;
@@ -76,6 +77,7 @@ public class Launcher extends ThemedActivity {
     private ClosingAnimationView main;
     private SearchWidget searchWidget;
     private ClockWidget clockWidget;
+    private HomeBlocks homeBlocks;
     private HomeWatcher homeWatcher;
     private boolean showWhenLocked;
     private View statusBarContrast;
@@ -201,6 +203,9 @@ public class Launcher extends ThemedActivity {
         attachGlance(container);
         attachSearch(container);
         attachClock(container);
+
+        homeBlocks = new HomeBlocks(this, container, () -> setRearrangeable(true));
+        homeBlocks.attach();
     }
 
     private void attachPinnedCategory(DynamicGridLayout container) {
@@ -378,6 +383,7 @@ public class Launcher extends ThemedActivity {
         pinnedCategory.detach();
         searchWidget.detach();
         clockWidget.detach();
+        homeBlocks.detach();
 
         super.onDestroy();
     }
