@@ -158,6 +158,8 @@ public class StylizedClockView extends View implements SensorEventListener {
     private SensorManager sensorManager;
     private Sensor accelerometer;
     private float gravityAngle;
+    private float gravityTarget;
+    private long gravityFrame;
 
     private SecondsRenderer secondsRenderer;
     private SecondsStyle secondsStyle;
@@ -308,7 +310,8 @@ public class StylizedClockView extends View implements SensorEventListener {
         super.onAttachedToWindow();
 
         if (accelerometer != null) {
-            sensorManager.registerListener(this, accelerometer, SensorManager.SENSOR_DELAY_UI);
+            // Often enough for the seconds to follow the phone as it turns
+            sensorManager.registerListener(this, accelerometer, SensorManager.SENSOR_DELAY_GAME);
         }
     }
 
@@ -335,9 +338,8 @@ public class StylizedClockView extends View implements SensorEventListener {
         int rotation = ((WindowManager) stario.getSystemService(Context.WINDOW_SERVICE))
                 .getDefaultDisplay()
                 .getRotation();
-        float target = ClockGravity.INSTANCE.target(x, y, z, rotation, gravityAngle);
-
-        gravityAngle += 0.08f * ((target - gravityAngle + 540f) % 360f - 180f);
+        // The angle shown glides towards it frame by frame, in drawSeconds
+        gravityTarget = ClockGravity.INSTANCE.target(x, y, z, rotation, gravityAngle);
 
         invalidate();
     }
@@ -906,11 +908,16 @@ public class StylizedClockView extends View implements SensorEventListener {
             secondsRenderer = style.createRenderer();
         }
 
+        long now = SystemClock.uptimeMillis();
+        gravityAngle = ClockGravity.INSTANCE.follow(gravityAngle, gravityTarget,
+                gravityFrame == 0 ? 0 : now - gravityFrame);
+        gravityFrame = now;
+
         secondsFrame.getBounds().set(bounds);
         secondsFrame.setCornerRadius(cornerRadius);
         secondsFrame.setProgress(progress);
         secondsFrame.setGravityAngle(gravityAngle);
-        secondsFrame.setUptimeMillis(SystemClock.uptimeMillis());
+        secondsFrame.setUptimeMillis(now);
         secondsFrame.setBackground(pillBgPaint);
         secondsFrame.setForeground(pillFgPaint);
 

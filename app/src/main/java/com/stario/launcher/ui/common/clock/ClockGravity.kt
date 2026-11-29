@@ -19,6 +19,7 @@ package com.stario.launcher.ui.common.clock
 
 import kotlin.math.abs
 import kotlin.math.atan2
+import kotlin.math.exp
 import kotlin.math.hypot
 
 /**
@@ -34,6 +35,10 @@ object ClockGravity {
 
     // Below this much gravity in the plane of the screen, its direction is noise
     private const val TILT_DEADZONE = 1.2f
+
+    // The shown angle covers about two thirds of the way to the sensor's in this time, so it
+    // follows the phone closely and still glides
+    private const val FOLLOW_MILLIS = 120f
 
     private const val FULL_TURN = 360f
     private const val HALF_TURN = 180f
@@ -71,5 +76,18 @@ object ClockGravity {
         val towardsUpright = (-angle + FULL_TURN + HALF_TURN) % FULL_TURN - HALF_TURN
 
         return (angle + towardsUpright * flatness + FULL_TURN) % FULL_TURN
+    }
+
+    /**
+     * Moves the shown angle towards [target] for the time since the last frame, the short way
+     * round, by the same amount whatever the frame rate.
+     *
+     * @return the angle to show, from 0 to 360.
+     */
+    fun follow(current: Float, target: Float, elapsedMillis: Long): Float {
+        val shortest = (target - current + FULL_TURN + HALF_TURN) % FULL_TURN - HALF_TURN
+        val share = 1f - exp(-elapsedMillis.coerceAtLeast(0L) / FOLLOW_MILLIS)
+
+        return (current + shortest * share + FULL_TURN) % FULL_TURN
     }
 }

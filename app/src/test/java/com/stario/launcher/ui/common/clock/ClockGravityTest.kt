@@ -68,4 +68,44 @@ class ClockGravityTest {
         const val ROTATION_0 = 0
         const val TOLERANCE = 0.5f
     }
+
+    // Follows the angle frame after frame for the given time
+    private fun followFor(from: Float, to: Float, millis: Int, frameMillis: Int): Float {
+        var angle = from
+
+        repeat(millis / frameMillis) {
+            angle = ClockGravity.follow(angle, to, frameMillis.toLong())
+        }
+
+        return angle
+    }
+
+    @Test
+    fun followingIsSmoothNotInstant() {
+        val oneFrame = ClockGravity.follow(0f, 90f, 16)
+
+        assert(oneFrame > 0f && oneFrame < 18f) { "moved $oneFrame° in one frame" }
+    }
+
+    @Test
+    fun followingCatchesUpInAThirdOfASecond() {
+        assert(followFor(0f, 90f, 360, 16) > 85f)
+    }
+
+    @Test
+    fun followingDoesNotDependOnTheFrameRate() {
+        assertEquals(followFor(0f, 90f, 240, 16), followFor(0f, 90f, 240, 8), 1f)
+    }
+
+    @Test
+    fun followingTakesTheShortWayAcrossUpright() {
+        val angle = ClockGravity.follow(350f, 10f, 16)
+
+        assert(angle > 350f) { "went the long way: $angle°" }
+    }
+
+    @Test
+    fun noTimeMeansNoMove() {
+        assertEquals(42f, ClockGravity.follow(42f, 90f, 0), 0f)
+    }
 }
