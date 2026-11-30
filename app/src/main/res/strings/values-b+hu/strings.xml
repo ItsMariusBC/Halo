@@ -5,7 +5,6 @@
     <string name="remove">Eltávolítás</string>
     <string name="licenses">Licencek</string>
     <string name="restart">Újraindítás</string>
-    <string name="drawer">Alkalmazásfiók</string>
     <string name="search">Keresés</string>
     <string name="miscellaneous">Egyéb</string>
     <string name="apps">Alkalmazások</string>
@@ -37,13 +36,10 @@
     <string name="system_launcher">Rendszerindító hozzárendelése</string>
     <string name="app_info">Alkalmazásinfó</string>
 
-    <string name="media_player">Médialejátszó</string>
     <string name="pinned_category">Rögzített kategória</string>
     <string name="pinned_category_mode">Rögzített kategória mód</string>
     <string name="pinned_category_mode_folder">Mappa</string>
     <string name="pinned_category_mode_scroll">Görgetés</string>
-    <string name="lock_gesture">Dupla koppintás a lezáráshoz</string>
-    <string name="legacy_lock_animation">Hagyományos zárási animáció</string>
     <string name="imperial_units">Imperiális mértékegységek</string>
     <string name="weather_location">Helyszín</string>
     <string name="location_ip_based">IP-alapú helymeghatározás (hozzávetőleges)</string>
@@ -60,7 +56,6 @@
     <string name="clock_style_bubbles">Buborékok</string>
     <string name="clock_style_dots">Pontok</string>
     <string name="weather">Időjárás</string>
-    <string name="lock">lezárás</string>
 
     <string name="default_position">Alapértelmezett pozíció</string>
     <string name="left">Bal</string>
@@ -77,8 +72,6 @@
 
     <string name="location_reasoning">Engedélyezze a helyhozzáférést a rendszerbeállításokban.</string>
 
-    <string name="use_accessibility">Kisegítő lehetőségek használata</string>
-    <string name="accessibility_notice">A funkció működéséhez a Halonak hozzá kell férnie a kisegítő szolgáltatásokhoz.</string>
 
     <string name="dynamic">Dinamikus</string>
     <string name="monochrome">Monokróm</string>
@@ -97,15 +90,12 @@
 
     <string name="corner_radius">Sarokkerekítés</string>
     <string name="regular">Normál</string>
-    <string name="squircle">Lekerekített négyzet</string>
     <string name="components">összetevő</string>
     <string name="calculating">Számítás…</string>
 
     <string name="hidden_apps">Rejtett alkalmazások</string>
 
     <string name="license">Licenc</string>
-    <string name="main_dependencies">Fő függőségek</string>
-    <string name="all_dependencies">Minden függőség</string>
 
     <string name="nothing_here_yet">Még nincs itt semmi!</string>
     <string name="create_a_widget">Widget hozzáadása</string>
@@ -137,7 +127,6 @@
     <string name="application_label_warning">A címkének legalább egy karakterből kell állnia.</string>
 
     <string name="briefing">Összefoglaló</string>
-    <string name="briefing_configurator">Összefoglaló</string>
     <string name="import_feed">Hírfolyam importálása</string>
     <string name="link_feed">Importálás</string>
     <string name="unknown_feed">Ismeretlen hírfolyam</string>
@@ -209,5 +198,4 @@
     <string name="display_notification_counter">Értesítésszámláló megjelenítése</string>
     <string name="display_notification_count">Értesítések számának megjelenítése</string>
     <string name="notification_counter_color">Pont színe</string>
-    <string name="hex_code">HEX kód</string>
 </resources>

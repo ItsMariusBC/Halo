@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?><!--
-  ~ Copyright (C) 2026 Yutila
+  ~ Copyright (C) 2026 Halo contributors
   ~
   ~ This program is free software: you can redistribute it and/or modify
   ~ it under the terms of the GNU General Public License as published by
@@ -22,7 +22,7 @@
     android:clipChildren="false"
     android:clipToPadding="false">
 
-    <com.stario.launcher.ui.recyclers.autogrid.AutoGridRecyclerView
+    <com.clyse.halo.ui.recyclers.autogrid.AutoGridRecyclerView
         android:id="@+id/drawer"
         android:layout_width="match_parent"
         android:layout_height="match_parent"

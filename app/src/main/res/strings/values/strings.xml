@@ -1,5 +1,6 @@
 <!--
   ~ Copyright (C) 2026 Yutila
+  ~ Copyright (C) 2026 Halo contributors
   ~
   ~ This program is free software: you can redistribute it and/or modify
   ~ it under the terms of the GNU General Public License as published by
@@ -18,7 +19,7 @@
 <resources>
     <!-- Non translatable -->
     <string name="app_name" translatable="false">Halo</string>
-    <string name="affinity" translatable="false">com.stario</string>
+    <string name="affinity" translatable="false">com.clyse.halo</string>
 
     <!-- General -->
     <string name="unavailable">Unavailable</string>
@@ -27,7 +28,6 @@
     <string name="remove">Remove</string>
     <string name="licenses">Licenses</string>
     <string name="restart">Restart</string>
-    <string name="drawer">Drawer</string>
     <string name="search">Search</string>
     <string name="miscellaneous">Miscellaneous</string>
     <string name="apps">Applications</string>
@@ -63,13 +63,10 @@
     <string name="app_info">App info</string>
 
     <!-- Home pop-up -->
-    <string name="media_player">Media player</string>
     <string name="pinned_category">Pinned category</string>
     <string name="pinned_category_mode">Pinned category mode</string>
     <string name="pinned_category_mode_folder">Folder</string>
     <string name="pinned_category_mode_scroll">Scroll</string>
-    <string name="lock_gesture">Double tap to lock</string>
-    <string name="legacy_lock_animation">Legacy lock animation</string>
     <string name="imperial_units">Imperial units</string>
     <string name="weather_location">Location</string>
     <string name="location_ip_based">IP Geolocation (Approximated)</string>
@@ -114,7 +111,6 @@
     <string name="wallpapers_hint">Gallery and system wallpaper</string>
     <string name="themes_hint">Colours and icons of the whole launcher</string>
     <string name="weather">Weather</string>
-    <string name="lock">lock</string>
 
     <!-- Page Manager -->
     <string name="default_position">Default position</string>
@@ -136,8 +132,6 @@
     <string name="location_reasoning">Allow location access from system settings.</string>
 
     <!-- Accessibility pop-up -->
-    <string name="use_accessibility">Use accessibility</string>
-    <string name="accessibility_notice">Halo needs access to accessibility services for this feature to work.</string>
 
     <!-- Theme pop-up -->
     <string name="dynamic">Dynamic</string>
@@ -158,7 +152,6 @@
     <!-- Icons pop-up -->
     <string name="corner_radius">Corner radius</string>
     <string name="regular">Regular</string>
-    <string name="squircle">Squircle</string>
     <string name="components">components</string>
     <string name="calculating">Calculating…</string>
 
@@ -167,8 +160,6 @@
 
     <!-- License pop-up -->
     <string name="license">License</string>
-    <string name="main_dependencies">Main dependencies</string>
-    <string name="all_dependencies">All dependencies</string>
 
     <!-- Widgets -->
     <string name="nothing_here_yet">Nothing here yet!</string>
@@ -225,7 +216,6 @@
 
     <!-- Briefing -->
     <string name="briefing">Your briefing</string>
-    <string name="briefing_configurator">Briefing</string>
     <string name="import_feed">Import a feed</string>
     <string name="link_feed">Import</string>
     <string name="unknown_feed">Unknown Feed</string>
@@ -307,5 +297,4 @@
     <string name="display_notification_counter">Display notification counter</string>
     <string name="display_notification_count">Display notification count</string>
     <string name="notification_counter_color">Dot color</string>
-    <string name="hex_code">HEX code</string>
 </resources>

@@ -5,7 +5,6 @@
     <string name="remove">Удалить</string>
     <string name="licenses">Лицензии</string>
     <string name="restart">Перезапустить</string>
-    <string name="drawer">Список приложений</string>
     <string name="search">Поиск</string>
     <string name="miscellaneous">Разное</string>
     <string name="apps">Приложения</string>
@@ -37,13 +36,10 @@
     <string name="system_launcher">Переназначить системный лаунчер</string>
     <string name="app_info">О приложении</string>
 
-    <string name="media_player">Медиаплеер</string>
     <string name="pinned_category">Закрепленная категория</string>
     <string name="pinned_category_mode">Режим закрепленной категории</string>
     <string name="pinned_category_mode_folder">Папка</string>
     <string name="pinned_category_mode_scroll">Прокрутка</string>
-    <string name="lock_gesture">Двойное касание для блокировки</string>
-    <string name="legacy_lock_animation">Устаревшая анимация блокировки</string>
     <string name="imperial_units">Имперские единицы</string>
     <string name="weather_location">Местоположение</string>
     <string name="location_ip_based">IP-геолокация (приблизительно)</string>
@@ -60,7 +56,6 @@
     <string name="clock_style_bubbles">Пузырьки</string>
     <string name="clock_style_dots">Точки</string>
     <string name="weather">Погода</string>
-    <string name="lock">заблокировать</string>
 
     <string name="default_position">Позиция по умолчанию</string>
     <string name="left">Слева</string>
@@ -77,8 +72,6 @@
 
     <string name="location_reasoning">Разрешите доступ к местоположению в системных настройках.</string>
 
-    <string name="use_accessibility">Использовать специальные возможности</string>
-    <string name="accessibility_notice">Для работы этой функции Halo требуется доступ к службам специальных возможностей.</string>
 
     <string name="dynamic">Динамическая</string>
     <string name="monochrome">Монохромная</string>
@@ -97,15 +90,12 @@
 
     <string name="corner_radius">Радиус скругления углов</string>
     <string name="regular">Обычный</string>
-    <string name="squircle">Сквиркл</string>
     <string name="components">компоненты</string>
     <string name="calculating">Вычисление…</string>
 
     <string name="hidden_apps">Скрытые приложения</string>
 
     <string name="license">Лицензия</string>
-    <string name="main_dependencies">Основные зависимости</string>
-    <string name="all_dependencies">Все зависимости</string>
 
     <string name="nothing_here_yet">Здесь пока ничего нет!</string>
     <string name="create_a_widget">Добавить виджет</string>
@@ -141,7 +131,6 @@
     <string name="application_label_warning">Метка должна содержать хотя бы один символ.</string>
 
     <string name="briefing">Ваш дайджест</string>
-    <string name="briefing_configurator">Дайджест</string>
     <string name="import_feed">Импортировать ленту</string>
     <string name="link_feed">Импорт</string>
     <string name="unknown_feed">Неизвестная лента</string>
@@ -213,5 +202,4 @@
     <string name="display_notification_counter">Отображать счетчик уведомлений</string>
     <string name="display_notification_count">Показывать количество уведомлений</string>
     <string name="notification_counter_color">Цвет точки</string>
-    <string name="hex_code">HEX-код</string>
 </resources>

@@ -5,7 +5,6 @@
     <string name="remove">移除</string>
     <string name="licenses">授權</string>
     <string name="restart">重新啟動</string>
-    <string name="drawer">應用程式匣</string>
     <string name="search">搜尋</string>
     <string name="miscellaneous">雜項</string>
     <string name="apps">應用程式</string>
@@ -37,13 +36,10 @@
     <string name="system_launcher">重新指定系統啟動器</string>
     <string name="app_info">應用程式資訊</string>
 
-    <string name="media_player">媒體播放器</string>
     <string name="pinned_category">固定類別</string>
     <string name="pinned_category_mode">固定分類顯示模式</string>
     <string name="pinned_category_mode_folder">資料夾</string>
     <string name="pinned_category_mode_scroll">滑動</string>
-    <string name="lock_gesture">雙擊鎖定</string>
-    <string name="legacy_lock_animation">舊版鎖定動畫</string>
     <string name="imperial_units">英制單位</string>
     <string name="weather_location">位置</string>
     <string name="location_ip_based">IP 地理位置 (概略)</string>
@@ -60,7 +56,6 @@
     <string name="clock_style_bubbles">氣泡</string>
     <string name="clock_style_dots">圓點</string>
     <string name="weather">天氣</string>
-    <string name="lock">鎖定</string>
 
     <string name="default_position">預設位置</string>
     <string name="left">左</string>
@@ -77,8 +72,6 @@
 
     <string name="location_reasoning">請從系統設定中允許位置存取。</string>
 
-    <string name="use_accessibility">使用輔助功能</string>
-    <string name="accessibility_notice">Halo 需要輔助功能權限才能使用此功能。</string>
 
     <string name="dynamic">動態</string>
     <string name="monochrome">單色</string>
@@ -97,15 +90,12 @@
 
     <string name="corner_radius">圓角半徑</string>
     <string name="regular">一般</string>
-    <string name="squircle">連續曲率正方形</string>
     <string name="components">個組件</string>
     <string name="calculating">計算中…</string>
 
     <string name="hidden_apps">隱藏的應用程式</string>
 
     <string name="license">授權</string>
-    <string name="main_dependencies">主要依賴項</string>
-    <string name="all_dependencies">所有依賴項</string>
 
     <string name="nothing_here_yet">這裡空空如也！</string>
     <string name="create_a_widget">新增小工具</string>
@@ -137,7 +127,6 @@
     <string name="application_label_warning">標籤長度至少需為一個字元。</string>
 
     <string name="briefing">你的簡報</string>
-    <string name="briefing_configurator">簡報設定</string>
     <string name="import_feed">匯入來源</string>
     <string name="link_feed">匯入</string>
     <string name="unknown_feed">未知來源</string>
@@ -209,5 +198,4 @@
     <string name="display_notification_counter">顯示通知計數器</string>
     <string name="display_notification_count">顯示未讀通知數量</string>
     <string name="notification_counter_color">圓點顏色</string>
-    <string name="hex_code">HEX代碼</string>
 </resources>

@@ -5,7 +5,6 @@
     <string name="remove">Kaldır</string>
     <string name="licenses">Lisanslar</string>
     <string name="restart">Yeniden Başlat</string>
-    <string name="drawer">Uygulama Çekmecesi</string>
     <string name="search">Ara</string>
     <string name="miscellaneous">Çeşitli</string>
     <string name="apps">Uygulamalar</string>
@@ -37,13 +36,10 @@
     <string name="system_launcher">Sistem başlatıcısını yeniden ata</string>
     <string name="app_info">Uygulama bilgisi</string>
 
-    <string name="media_player">Medya oynatıcı</string>
     <string name="pinned_category">Sabitlenmiş kategori</string>
     <string name="pinned_category_mode">Sabitlenmiş kategori modu</string>
     <string name="pinned_category_mode_folder">Klasör</string>
     <string name="pinned_category_mode_scroll">Kaydırma</string>
-    <string name="lock_gesture">Kilitlemek için çift dokunun</string>
-    <string name="legacy_lock_animation">Eski kilit animasyonu</string>
     <string name="imperial_units">İngiliz ölçü birimleri</string>
     <string name="weather_location">Konum</string>
     <string name="location_ip_based">IP Coğrafi Konum (Yaklaşık)</string>
@@ -60,7 +56,6 @@
     <string name="clock_style_bubbles">Baloncuklar</string>
     <string name="clock_style_dots">Noktalar</string>
     <string name="weather">Hava Durumu</string>
-    <string name="lock">kilit</string>
 
     <string name="default_position">Varsayılan konum</string>
     <string name="left">Sol</string>
@@ -77,8 +72,6 @@
 
     <string name="location_reasoning">Sistem ayarlarından konum erişimine izin verin.</string>
 
-    <string name="use_accessibility">Erişilebilirliği kullan</string>
-    <string name="accessibility_notice">Bu özelliğin çalışması için Halo\'nun erişilebilirlik hizmetlerine erişmesi gerekir.</string>
 
     <string name="dynamic">Dinamik</string>
     <string name="monochrome">Monokrom</string>
@@ -97,15 +90,12 @@
 
     <string name="corner_radius">Köşe yarıçapı</string>
     <string name="regular">Normal</string>
-    <string name="squircle">Yuvarlak kare</string>
     <string name="components">bileşenler</string>
     <string name="calculating">Hesaplanıyor…</string>
 
     <string name="hidden_apps">Gizli uygulamalar</string>
 
     <string name="license">Lisans</string>
-    <string name="main_dependencies">Ana bağımlılıklar</string>
-    <string name="all_dependencies">Tüm bağımlılıklar</string>
 
     <string name="nothing_here_yet">Henüz burada bir şey yok!</string>
     <string name="create_a_widget">Bir widget ekle</string>
@@ -137,7 +127,6 @@
     <string name="application_label_warning">Etiket en az bir karakter uzunluğunda olmalıdır.</string>
 
     <string name="briefing">Brifinginiz</string>
-    <string name="briefing_configurator">Brifing</string>
     <string name="import_feed">Bir besleme içe aktar</string>
     <string name="link_feed">İçe Aktar</string>
     <string name="unknown_feed">Bilinmeyen Besleme</string>
@@ -209,5 +198,4 @@
     <string name="display_notification_counter">Bildirim sayacını göster</string>
     <string name="display_notification_count">Bildirim sayısını göster</string>
     <string name="notification_counter_color">Nokta rengi</string>
-    <string name="hex_code">HEX kodu</string>
 </resources>

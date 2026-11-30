@@ -1,5 +1,6 @@
 <!--
   ~ Copyright (C) 2026 Yutila
+  ~ Copyright (C) 2026 Halo contributors
   ~
   ~ This program is free software: you can redistribute it and/or modify
   ~ it under the terms of the GNU General Public License as published by
@@ -79,13 +80,6 @@
         <item name="android:forceDarkAllowed">false</item>
     </style>
 
-    <style name="Theme.Dark.Purple.Opaque" parent="Theme.Dark.Purple">
-        <item name="android:windowShowWallpaper">false</item>
-        <item name="android:windowTranslucentNavigation">false</item>
-        <item name="android:windowIsTranslucent">true</item>
-        <item name="android:windowTranslucentStatus">false</item>
-        <item name="android:forceDarkAllowed">false</item>
-    </style>
 
     <style name="Theme.Dark.Purple.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
         <item name="colorPrimary">#A476FF</item>

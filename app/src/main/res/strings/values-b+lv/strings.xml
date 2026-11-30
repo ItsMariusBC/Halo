@@ -5,7 +5,6 @@
     <string name="remove">Noņemt</string>
     <string name="licenses">Licences</string>
     <string name="restart">Restartēt</string>
-    <string name="drawer">Lietotņu atvilktne</string>
     <string name="search">Meklēt</string>
     <string name="miscellaneous">Dažādi</string>
     <string name="apps">Lietotnes</string>
@@ -37,13 +36,10 @@
     <string name="system_launcher">Pārpiešķirt sistēmas palaidēju</string>
     <string name="app_info">Lietotnes informācija</string>
 
-    <string name="media_player">Media atskaņotājs</string>
     <string name="pinned_category">Piespraustā kategorija</string>
     <string name="pinned_category_mode">Piespraustās kategorijas režīms</string>
     <string name="pinned_category_mode_folder">Mape</string>
     <string name="pinned_category_mode_scroll">Ritināt</string>
-    <string name="lock_gesture">Dubultskāriens, lai bloķētu</string>
-    <string name="legacy_lock_animation">Klasiskā bloķēšanas animācija</string>
     <string name="imperial_units">Imperiālās mērvienības</string>
     <string name="weather_location">Atrašanās vieta</string>
     <string name="location_ip_based">IP ģeolokācija (aptuvena)</string>
@@ -60,7 +56,6 @@
     <string name="clock_style_bubbles">Burbuļi</string>
     <string name="clock_style_dots">Punkti</string>
     <string name="weather">Laikapstākļi</string>
-    <string name="lock">bloķēt</string>
 
     <string name="default_position">Noklusējuma pozīcija</string>
     <string name="left">Pa kreisi</string>
@@ -77,8 +72,6 @@
 
     <string name="location_reasoning">Atļaujiet piekļuvi atrašanās vietai sistēmas iestatījumos.</string>
 
-    <string name="use_accessibility">Izmantot pieejamību</string>
-    <string name="accessibility_notice">Halo nepieciešama piekļuve pieejamības pakalpojumiem, lai šī funkcija darbotos.</string>
 
     <string name="dynamic">Dinamisks</string>
     <string name="monochrome">Melnbalts</string>
@@ -97,15 +90,12 @@
 
     <string name="corner_radius">Stūru rādiuss</string>
     <string name="regular">Parasts</string>
-    <string name="squircle">Squircle</string>
     <string name="components">komponenti</string>
     <string name="calculating">Aprēķina…</string>
 
     <string name="hidden_apps">Slēptās lietotnes</string>
 
     <string name="license">Licence</string>
-    <string name="main_dependencies">Galvenās atkarības</string>
-    <string name="all_dependencies">Visas atkarības</string>
 
     <string name="nothing_here_yet">Šeit vēl nekā nav!</string>
     <string name="create_a_widget">Pievienot logrīku</string>
@@ -137,7 +127,6 @@
     <string name="application_label_warning">Nosaukumam jābūt vismaz vienu rakstzīmi garam.</string>
 
     <string name="briefing">Jūsu apskats</string>
-    <string name="briefing_configurator">Apskats</string>
     <string name="import_feed">Importēt plūsmu</string>
     <string name="link_feed">Importēt</string>
     <string name="unknown_feed">Nezināma plūsma</string>
@@ -209,5 +198,4 @@
     <string name="display_notification_counter">Rādīt paziņojumu skaitītāju</string>
     <string name="display_notification_count">Rādīt paziņojumu skaitu</string>
     <string name="notification_counter_color">Punkta krāsa</string>
-    <string name="hex_code">HEX kods</string>
 </resources>

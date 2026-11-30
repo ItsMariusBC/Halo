@@ -17,18 +17,19 @@
 
 ## About
 
-Halo is an independent fork of [Stario](https://github.com/yutila-org/stario). It keeps Stario's design and features, and goes its own way on the technical side:
+Halo is an independent fork of [Stario](https://github.com/yutila-org/stario) that goes its own way, with its own look, animations and code base:
 
 - **Its own identity.** Halo uses the application ID `com.clyse.halo`, so it installs next to Stario instead of replacing it.
-- **A modern code base.** The app is being rewritten from Java and Android Views to Kotlin and Jetpack Compose, one screen at a time, without changing how it looks.
+- **A modern code base.** The app is being rewritten from Java and Android Views to Kotlin and Jetpack Compose, one screen at a time.
 - **An up-to-date toolchain.** Gradle, the Android Gradle Plugin, Kotlin and every library are kept on their latest stable versions.
 - **Automated releases.** Every build published here is produced and signed by the [CI pipeline](.github/workflows/ci.yml).
 
 ## Features
 
-- **A calm home screen.** A clock, a search shortcut, your pinned apps and an at-a-glance card with your calendar, the weather forecast and media controls. Long-press the home screen to rearrange it.
+- **A living clock.** Seven styles for the seconds (liquid, wave, hourglass, sand, marbles, bubbles, dots) that follow how the phone is held and react to a shake; each minute, the seconds morph into the new minute in their own matter. The clock can also show the date, the weather and the coming events.
+- **Blocks for the home screen.** Music with a background coloured by the cover, battery, rotating widgets and a pinned category, each with its own background opacity. Long-press a block for its menu, or the home screen to add blocks and rearrange them.
 - **Four pages, one swipe away.** The app drawer, an RSS/Atom feed reader, your widgets and a notes page each sit behind a screen edge of your choice.
-- **An organised app drawer.** Apps are sorted into categories you can rename. Hide the apps you do not need, rename the others and give them a custom icon.
+- **An organised app drawer.** Apps are sorted into families (communication, internet, games, media, finance, smart home, utilities). Create, rename and delete categories, give them an icon and move any app between them. Hide the apps you do not need, rename the others and give them a custom icon.
 - **Search that goes further.** Find apps as you type, get web suggestions and send the query to one of ten search engines. Kagi results can be shown in the launcher with your own API key.
 - **Material You theming.** Dynamic colours from your wallpaper, or one of eleven fixed palettes, in light and dark.
 - **Icon packs and shapes.** Apply an icon pack and adjust the shape of adaptive icons.

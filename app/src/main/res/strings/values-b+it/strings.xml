@@ -5,7 +5,6 @@
     <string name="remove">Rimuovi</string>
     <string name="licenses">Licenze</string>
     <string name="restart">Riavvia</string>
-    <string name="drawer">Drawer</string>
     <string name="search">Cerca</string>
     <string name="miscellaneous">Varie</string>
     <string name="apps">Applicazioni</string>
@@ -37,13 +36,10 @@
     <string name="system_launcher">Riassegna launcher di sistema</string>
     <string name="app_info">Info app</string>
 
-    <string name="media_player">Lettore multimediale</string>
     <string name="pinned_category">Categoria fissata</string>
     <string name="pinned_category_mode">Modalità categoria bloccata</string>
     <string name="pinned_category_mode_folder">Cartella</string>
     <string name="pinned_category_mode_scroll">Scorrimento</string>
-    <string name="lock_gesture">Doppio tocco per bloccare</string>
-    <string name="legacy_lock_animation">Animazione di blocco classica</string>
     <string name="imperial_units">Unità imperiali</string>
     <string name="weather_location">Posizione</string>
     <string name="location_ip_based">Geolocalizzazione IP (Approssimativa)</string>
@@ -60,7 +56,6 @@
     <string name="clock_style_bubbles">Bolle</string>
     <string name="clock_style_dots">Punti</string>
     <string name="weather">Meteo</string>
-    <string name="lock">blocca</string>
 
     <string name="default_position">Posizione predefinita</string>
     <string name="left">Sinistra</string>
@@ -77,8 +72,6 @@
 
     <string name="location_reasoning">Consenti l’accesso alla posizione nelle impostazioni di sistema.</string>
 
-    <string name="use_accessibility">Usa accessibilità</string>
-    <string name="accessibility_notice">Halo richiede l’accesso ai servizi di accessibilità per funzionare.</string>
 
     <string name="dynamic">Dinamico</string>
     <string name="monochrome">Monocromatico</string>
@@ -97,15 +90,12 @@
 
     <string name="corner_radius">Raggio angoli</string>
     <string name="regular">Regolare</string>
-    <string name="squircle">Squircle</string>
     <string name="components">componenti</string>
     <string name="calculating">Calcolo in corso…</string>
 
     <string name="hidden_apps">App nascoste</string>
 
     <string name="license">Licenza</string>
-    <string name="main_dependencies">Dipendenze principali</string>
-    <string name="all_dependencies">Tutte le dipendenze</string>
 
     <string name="nothing_here_yet">Non c’è ancora nulla qui!</string>
     <string name="create_a_widget">Aggiungi un widget</string>
@@ -137,7 +127,6 @@
     <string name="application_label_warning">L’etichetta deve contenere almeno un carattere.</string>
 
     <string name="briefing">Il tuo briefing</string>
-    <string name="briefing_configurator">Briefing</string>
     <string name="import_feed">Importa feed</string>
     <string name="link_feed">Importa</string>
     <string name="unknown_feed">Feed sconosciuto</string>
@@ -209,5 +198,4 @@
     <string name="display_notification_counter">Mostra contatore notifiche</string>
     <string name="display_notification_count">Mostra conteggio notifiche</string>
     <string name="notification_counter_color">Colore del punto</string>
-    <string name="hex_code">Codice HEX</string>
 </resources>

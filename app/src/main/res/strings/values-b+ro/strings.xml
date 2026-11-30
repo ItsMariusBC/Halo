@@ -5,7 +5,6 @@
     <string name="remove">Elimină</string>
     <string name="licenses">Licențe</string>
     <string name="restart">Repornește</string>
-    <string name="drawer">Sertar</string>
     <string name="search">Caută</string>
     <string name="miscellaneous">Diverse</string>
     <string name="apps">Aplicații</string>
@@ -37,13 +36,10 @@
     <string name="system_launcher">Reatribuire lansator sistem</string>
     <string name="app_info">Info aplicație</string>
 
-    <string name="media_player">Player media</string>
     <string name="pinned_category">Categorie fixată</string>
     <string name="pinned_category_mode">Mod categorie fixată</string>
     <string name="pinned_category_mode_folder">Dosar</string>
     <string name="pinned_category_mode_scroll">Derulare</string>
-    <string name="lock_gesture">Apasă de două ori pentru a bloca</string>
-    <string name="legacy_lock_animation">Animație de blocare clasică</string>
     <string name="imperial_units">Unități imperiale</string>
     <string name="weather_location">Locație</string>
     <string name="location_ip_based">Geolocație IP (Aproximativă)</string>
@@ -60,7 +56,6 @@
     <string name="clock_style_bubbles">Bule</string>
     <string name="clock_style_dots">Puncte</string>
     <string name="weather">Vreme</string>
-    <string name="lock">blocare</string>
 
     <string name="default_position">Poziție implicită</string>
     <string name="left">Stânga</string>
@@ -77,8 +72,6 @@
 
     <string name="location_reasoning">Permite accesul la locație din setările sistemului.</string>
 
-    <string name="use_accessibility">Utilizează accesibilitatea</string>
-    <string name="accessibility_notice">Halo are nevoie de acces la serviciile de accesibilitate pentru ca această funcție să funcționeze.</string>
 
     <string name="dynamic">Dinamic</string>
     <string name="monochrome">Monocrom</string>
@@ -97,15 +90,12 @@
 
     <string name="corner_radius">Raza colțului</string>
     <string name="regular">Regular</string>
-    <string name="squircle">Squircle</string>
     <string name="components">componente</string>
     <string name="calculating">Se calculează…</string>
 
     <string name="hidden_apps">Aplicații ascunse</string>
 
     <string name="license">Licență</string>
-    <string name="main_dependencies">Dependențe principale</string>
-    <string name="all_dependencies">Toate dependențele</string>
 
     <string name="nothing_here_yet">Nimic aici deocamdată!</string>
     <string name="create_a_widget">Adaugă un widget</string>
@@ -137,7 +127,6 @@
     <string name="application_label_warning">Eticheta trebuie să aibă cel puțin un caracter.</string>
 
     <string name="briefing">Briefing-ul tău</string>
-    <string name="briefing_configurator">Briefing</string>
     <string name="import_feed">Importă un flux</string>
     <string name="link_feed">Importă</string>
     <string name="unknown_feed">Flux necunoscut</string>
@@ -209,5 +198,4 @@
     <string name="display_notification_counter">Afișează contor notificări</string>
     <string name="display_notification_count">Afișează numărul de notificări</string>
     <string name="notification_counter_color">Culoare punct</string>
-    <string name="hex_code">Cod HEX</string>
 </resources>

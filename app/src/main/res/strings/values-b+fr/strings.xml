@@ -5,7 +5,6 @@
     <string name="remove">Supprimer</string>
     <string name="licenses">Licences</string>
     <string name="restart">Redémarrer</string>
-    <string name="drawer">Tiroir d’applications</string>
     <string name="search">Rechercher</string>
     <string name="miscellaneous">Divers</string>
     <string name="apps">Applications</string>
@@ -37,13 +36,10 @@
     <string name="system_launcher">Réassigner le lanceur système</string>
     <string name="app_info">Infos sur l’app</string>
 
-    <string name="media_player">Lecteur multimédia</string>
     <string name="pinned_category">Catégorie épinglée</string>
     <string name="pinned_category_mode">Mode de catégorie épinglée</string>
     <string name="pinned_category_mode_folder">Dossier</string>
     <string name="pinned_category_mode_scroll">Défilement</string>
-    <string name="lock_gesture">Double-clic pour verrouiller</string>
-    <string name="legacy_lock_animation">Animation de verrouillage classique</string>
     <string name="imperial_units">Unités impériales</string>
     <string name="weather_location">Lieu</string>
     <string name="location_ip_based">Géolocalisation IP (Approximative)</string>
@@ -88,7 +84,6 @@
     <string name="wallpapers_hint">Galerie et fond d’écran du système</string>
     <string name="themes_hint">Couleurs et icônes de tout le launcher</string>
     <string name="weather">Météo</string>
-    <string name="lock">verrouiller</string>
 
     <string name="default_position">Position par défaut</string>
     <string name="left">Gauche</string>
@@ -105,8 +100,6 @@
 
     <string name="location_reasoning">Veuillez autoriser l’accès à la localisation dans les paramètres système.</string>
 
-    <string name="use_accessibility">Utiliser l’accessibilité</string>
-    <string name="accessibility_notice">Halo nécessite l’accès aux services d’accessibilité pour fonctionner.</string>
 
     <string name="dynamic">Dynamique</string>
     <string name="monochrome">Monochrome</string>
@@ -125,15 +118,12 @@
 
     <string name="corner_radius">Rayon des coins</string>
     <string name="regular">Régulier</string>
-    <string name="squircle">Squircle</string>
     <string name="components">composants</string>
     <string name="calculating">Calcul en cours…</string>
 
     <string name="hidden_apps">Applications masquées</string>
 
     <string name="license">Licence</string>
-    <string name="main_dependencies">Dépendances principales</string>
-    <string name="all_dependencies">Toutes les dépendances</string>
 
     <string name="nothing_here_yet">Rien ici pour le moment !</string>
     <string name="create_a_widget">Ajouter un widget</string>
@@ -183,7 +173,6 @@
     <string name="application_label_warning">L’étiquette doit contenir au moins un caractère.</string>
 
     <string name="briefing">Votre briefing</string>
-    <string name="briefing_configurator">Briefing</string>
     <string name="import_feed">Importer un flux</string>
     <string name="link_feed">Importer</string>
     <string name="unknown_feed">Flux inconnu</string>
@@ -255,5 +244,4 @@
     <string name="display_notification_counter">Afficher le compteur de notifications</string>
     <string name="display_notification_count">Afficher le nombre de notifications</string>
     <string name="notification_counter_color">Couleur du point</string>
-    <string name="hex_code">Code HEX</string>
 </resources>
