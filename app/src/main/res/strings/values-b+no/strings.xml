@@ -5,7 +5,6 @@
     <string name="remove">Fjern</string>
     <string name="licenses">Lisenser</string>
     <string name="restart">Start på nytt</string>
-    <string name="drawer">Appskuff</string>
     <string name="search">Søk</string>
     <string name="miscellaneous">Diverse</string>
     <string name="apps">Applikasjoner</string>
@@ -37,13 +36,10 @@
     <string name="system_launcher">Bytt systemstarter</string>
     <string name="app_info">App-info</string>
 
-    <string name="media_player">Mediespiller</string>
     <string name="pinned_category">Festet kategori</string>
     <string name="pinned_category_mode">Festet kategori-modus</string>
     <string name="pinned_category_mode_folder">Mappe</string>
     <string name="pinned_category_mode_scroll">Rull</string>
-    <string name="lock_gesture">Dobbelttrykk for å låse</string>
-    <string name="legacy_lock_animation">Klassisk låseanimasjon</string>
     <string name="imperial_units">Imperiell enheter</string>
     <string name="weather_location">Posisjon</string>
     <string name="location_ip_based">IP-geolokasjon (Omtrentlig)</string>
@@ -60,7 +56,6 @@
     <string name="clock_style_bubbles">Bobler</string>
     <string name="clock_style_dots">Prikker</string>
     <string name="weather">Vær</string>
-    <string name="lock">lås</string>
 
     <string name="default_position">Standardposisjon</string>
     <string name="left">Venstre</string>
@@ -77,8 +72,6 @@
 
     <string name="location_reasoning">Tillat posisjonstilgang i systeminnstillingene.</string>
 
-    <string name="use_accessibility">Bruk tilgjengelighet</string>
-    <string name="accessibility_notice">Halo trenger tilgang til tilgjengelighetstjenester for at denne funksjonen skal virke.</string>
 
     <string name="dynamic">Dynamisk</string>
     <string name="monochrome">Monokrom</string>
@@ -97,15 +90,12 @@
 
     <string name="corner_radius">Hjørneradius</string>
     <string name="regular">Vanlig</string>
-    <string name="squircle">Squircle</string>
     <string name="components">komponenter</string>
     <string name="calculating">Beregner…</string>
 
     <string name="hidden_apps">Skjulte apper</string>
 
     <string name="license">Lisens</string>
-    <string name="main_dependencies">Hovedavhengigheter</string>
-    <string name="all_dependencies">Alle avhengigheter</string>
 
     <string name="nothing_here_yet">Ingenting her ennå!</string>
     <string name="create_a_widget">Legg til en widget</string>
@@ -137,7 +127,6 @@
     <string name="application_label_warning">Etiketten må være minst ett tegn lang.</string>
 
     <string name="briefing">Din briefing</string>
-    <string name="briefing_configurator">Briefing</string>
     <string name="import_feed">Importer en kilde</string>
     <string name="link_feed">Importer</string>
     <string name="unknown_feed">Ukjent kilde</string>
@@ -209,5 +198,4 @@
     <string name="display_notification_counter">Vis varslingsteller</string>
     <string name="display_notification_count">Vis antall varsler</string>
     <string name="notification_counter_color">Prikkfarge</string>
-    <string name="hex_code">HEX-kode</string>
 </resources>

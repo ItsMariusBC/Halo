@@ -5,7 +5,6 @@
     <string name="remove">Ta bort</string>
     <string name="licenses">Licenser</string>
     <string name="restart">Starta om</string>
-    <string name="drawer">App-låda</string>
     <string name="search">Sök</string>
     <string name="miscellaneous">Övrigt</string>
     <string name="apps">Applikationer</string>
@@ -37,13 +36,10 @@
     <string name="system_launcher">Tilldela systemets startprogram på nytt</string>
     <string name="app_info">Appinfo</string>
 
-    <string name="media_player">Mediaspelare</string>
     <string name="pinned_category">Fäst kategori</string>
     <string name="pinned_category_mode">Fäst kategoriläge</string>
     <string name="pinned_category_mode_folder">Mapp</string>
     <string name="pinned_category_mode_scroll">Rulla</string>
-    <string name="lock_gesture">Dubbeltryck för att låsa</string>
-    <string name="legacy_lock_animation">Gammal låsanimering</string>
     <string name="imperial_units">Imperialenheter</string>
     <string name="weather_location">Plats</string>
     <string name="location_ip_based">IP-geolokaliserad (ungefärlig)</string>
@@ -60,7 +56,6 @@
     <string name="clock_style_bubbles">Bubblor</string>
     <string name="clock_style_dots">Prickar</string>
     <string name="weather">Väder</string>
-    <string name="lock">lås</string>
 
     <string name="default_position">Standardposition</string>
     <string name="left">Vänster</string>
@@ -77,8 +72,6 @@
 
     <string name="location_reasoning">Tillåt platsåtkomst från systeminställningarna.</string>
 
-    <string name="use_accessibility">Använd tillgänglighetstjänster</string>
-    <string name="accessibility_notice">Halo behöver åtkomst till tillgänglighetstjänster för att denna funktion ska fungera.</string>
 
     <string name="dynamic">Dynamisk</string>
     <string name="monochrome">Monokrom</string>
@@ -97,15 +90,12 @@
 
     <string name="corner_radius">Hörnradie</string>
     <string name="regular">Regelbunden</string>
-    <string name="squircle">Squircle</string>
     <string name="components">komponenter</string>
     <string name="calculating">Beräknar…</string>
 
     <string name="hidden_apps">Dolda appar</string>
 
     <string name="license">Licens</string>
-    <string name="main_dependencies">Huvudberoenden</string>
-    <string name="all_dependencies">Alla beroenden</string>
 
     <string name="nothing_here_yet">Här finns ingenting än!</string>
     <string name="create_a_widget">Lägg till en widget</string>
@@ -137,7 +127,6 @@
     <string name="application_label_warning">Etiketten måste vara minst ett tecken lång.</string>
 
     <string name="briefing">Din briefing</string>
-    <string name="briefing_configurator">Briefing</string>
     <string name="import_feed">Importera ett flöde</string>
     <string name="link_feed">Importera</string>
     <string name="unknown_feed">Okänt flöde</string>
@@ -209,5 +198,4 @@
     <string name="display_notification_counter">Visa aviseringsräknare</string>
     <string name="display_notification_count">Visa antal aviseringar</string>
     <string name="notification_counter_color">Prickfärg</string>
-    <string name="hex_code">HEX-kod</string>
 </resources>

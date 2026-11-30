@@ -5,7 +5,6 @@
     <string name="remove">Verwijderen</string>
     <string name="licenses">Licenties</string>
     <string name="restart">Herstarten</string>
-    <string name="drawer">App-lade</string>
     <string name="search">Zoeken</string>
     <string name="miscellaneous">Diversen</string>
     <string name="apps">Applicaties</string>
@@ -37,13 +36,10 @@
     <string name="system_launcher">Systeemlauncher opnieuw toewijzen</string>
     <string name="app_info">App-info</string>
 
-    <string name="media_player">Mediaspeler</string>
     <string name="pinned_category">Vastgezette categorie</string>
     <string name="pinned_category_mode">Modus vastgezette categorie</string>
     <string name="pinned_category_mode_folder">Map</string>
     <string name="pinned_category_mode_scroll">Scrollen</string>
-    <string name="lock_gesture">Dubbeltik om te vergrendelen</string>
-    <string name="legacy_lock_animation">Klassieke vergrendelanimatie</string>
     <string name="imperial_units">Imperiale eenheden</string>
     <string name="weather_location">Locatie</string>
     <string name="location_ip_based">IP-geolocatie (Bij benadering)</string>
@@ -60,7 +56,6 @@
     <string name="clock_style_bubbles">Bubbels</string>
     <string name="clock_style_dots">Stippen</string>
     <string name="weather">Weer</string>
-    <string name="lock">vergrendelen</string>
 
     <string name="default_position">Standaardpositie</string>
     <string name="left">Links</string>
@@ -77,8 +72,6 @@
 
     <string name="location_reasoning">Sta locatietoegang toe in de systeeminstellingen.</string>
 
-    <string name="use_accessibility">Toegankelijkheid gebruiken</string>
-    <string name="accessibility_notice">Halo heeft toegang tot toegankelijkheidsservices nodig om deze functie te laten werken.</string>
 
     <string name="dynamic">Dynamisch</string>
     <string name="monochrome">Monochroom</string>
@@ -97,15 +90,12 @@
 
     <string name="corner_radius">Hoekstraal</string>
     <string name="regular">Regulier</string>
-    <string name="squircle">Squircle</string>
     <string name="components">componenten</string>
     <string name="calculating">Berekenen…</string>
 
     <string name="hidden_apps">Verborgen apps</string>
 
     <string name="license">Licentie</string>
-    <string name="main_dependencies">Belangrijkste afhankelijkheden</string>
-    <string name="all_dependencies">Alle afhankelijkheden</string>
 
     <string name="nothing_here_yet">Nog niets hier!</string>
     <string name="create_a_widget">Widget toevoegen</string>
@@ -137,7 +127,6 @@
     <string name="application_label_warning">Het label moet minstens één teken lang zijn.</string>
 
     <string name="briefing">Jouw briefing</string>
-    <string name="briefing_configurator">Briefing</string>
     <string name="import_feed">Feed importeren</string>
     <string name="link_feed">Importeren</string>
     <string name="unknown_feed">Onbekende feed</string>
@@ -209,5 +198,4 @@
     <string name="display_notification_counter">Meldingssteller weergeven</string>
     <string name="display_notification_count">Aantal meldingen weergeven</string>
     <string name="notification_counter_color">Stipkleur</string>
-    <string name="hex_code">HEX-code</string>
 </resources>

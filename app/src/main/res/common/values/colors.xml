@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ Copyright (C) 2026 Yutila
+  ~ Copyright (C) 2026 Halo contributors
   ~
   ~ This program is free software: you can redistribute it and/or modify
   ~ it under the terms of the GNU General Public License as published by
@@ -17,5 +18,4 @@
   -->
 
 <resources>
-    <color name="light">#F7F7F7</color>
 </resources>

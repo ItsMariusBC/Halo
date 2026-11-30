@@ -5,7 +5,6 @@
     <string name="remove">Odstrániť</string>
     <string name="licenses">Licencie</string>
     <string name="restart">Reštartovať</string>
-    <string name="drawer">Zásuvka aplikácií</string>
     <string name="search">Hľadať</string>
     <string name="miscellaneous">Rôzne</string>
     <string name="apps">Aplikácie</string>
@@ -37,13 +36,10 @@
     <string name="system_launcher">Zmeniť predvolený launcher</string>
     <string name="app_info">Informácie o aplikácii</string>
 
-    <string name="media_player">Prehrávač médií</string>
     <string name="pinned_category">Pripnutá kategória</string>
     <string name="pinned_category_mode">Režim pripnutej kategórie</string>
     <string name="pinned_category_mode_folder">Priečinok</string>
     <string name="pinned_category_mode_scroll">Posúvanie</string>
-    <string name="lock_gesture">Dvojitým klepnutím zamknúť</string>
-    <string name="legacy_lock_animation">Pôvodná animácia uzamknutia</string>
     <string name="imperial_units">Imperiálne jednotky</string>
     <string name="weather_location">Lokalita</string>
     <string name="location_ip_based">Geolokácia IP (približná)</string>
@@ -60,7 +56,6 @@
     <string name="clock_style_bubbles">Bubliny</string>
     <string name="clock_style_dots">Bodky</string>
     <string name="weather">Počasie</string>
-    <string name="lock">zamknúť</string>
 
     <string name="default_position">Predvolená pozícia</string>
     <string name="left">Vľavo</string>
@@ -77,8 +72,6 @@
 
     <string name="location_reasoning">Povoľte prístup k polohe v nastaveniach systému.</string>
 
-    <string name="use_accessibility">Použiť zjednodušenie ovládania</string>
-    <string name="accessibility_notice">Na fungovanie tejto funkcie potrebuje Halo prístup k službám zjednodušenia ovládania.</string>
 
     <string name="dynamic">Dynamická</string>
     <string name="monochrome">Monochromatická</string>
@@ -97,15 +90,12 @@
 
     <string name="corner_radius">Polomer rohov</string>
     <string name="regular">Pravidelné</string>
-    <string name="squircle">Squircle</string>
     <string name="components">komponenty</string>
     <string name="calculating">Počíta sa…</string>
 
     <string name="hidden_apps">Skryté aplikácie</string>
 
     <string name="license">Licencia</string>
-    <string name="main_dependencies">Hlavné závislosti</string>
-    <string name="all_dependencies">Všetky závislosti</string>
 
     <string name="nothing_here_yet">Zatiaľ tu nič nie je!</string>
     <string name="create_a_widget">Pridať widget</string>
@@ -137,7 +127,6 @@
     <string name="application_label_warning">Popis musí mať aspoň jeden znak.</string>
 
     <string name="briefing">Vaše zhrnutie</string>
-    <string name="briefing_configurator">Zhrnutie</string>
     <string name="import_feed">Importovať kanál</string>
     <string name="link_feed">Importovať</string>
     <string name="unknown_feed">Neznámy kanál</string>
@@ -209,5 +198,4 @@
     <string name="display_notification_counter">Zobraziť počítadlo upozornení</string>
     <string name="display_notification_count">Zobraziť počet upozornení</string>
     <string name="notification_counter_color">Farba bodky</string>
-    <string name="hex_code">HEX kód</string>
 </resources>

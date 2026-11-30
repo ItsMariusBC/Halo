@@ -6,7 +6,6 @@
     <string name="remove">Видалити</string>
     <string name="licenses">Ліцензії</string>
     <string name="restart">Перезапустити</string>
-    <string name="drawer">Меню застосунків</string>
     <string name="search">Пошук</string>
     <string name="miscellaneous">Інше</string>
     <string name="apps">Застосунки</string>
@@ -42,13 +41,10 @@
     <string name="app_info">Про застосунок</string>
 
     <!-- Home pop-up -->
-    <string name="media_player">Програвач медіа</string>
     <string name="pinned_category">Закріплена категорія</string>
     <string name="pinned_category_mode">Режим закріпленої категорії</string>
     <string name="pinned_category_mode_folder">Папка</string>
     <string name="pinned_category_mode_scroll">Прокрутка</string>
-    <string name="lock_gesture">Подвійний дотик для блокування</string>
-    <string name="legacy_lock_animation">Застаріла анімація блокування</string>
     <string name="imperial_units">Імперські одиниці</string>
     <string name="weather_location">Розташування</string>
     <string name="location_ip_based">Розташування за IP (Приблизне)</string>
@@ -65,7 +61,6 @@
     <string name="clock_style_bubbles">Бульбашки</string>
     <string name="clock_style_dots">Крапки</string>
     <string name="weather">Погода</string>
-    <string name="lock">Блокування</string>
 
     <!-- Page Manager -->
     <string name="default_position">Позиція за замовчуванням</string>
@@ -87,8 +82,6 @@
     <string name="location_reasoning">Дозвольте доступ до розташування в системних налаштуваннях.</string>
 
     <!-- Accessibility pop-up -->
-    <string name="use_accessibility">Використання спеціальних можливостей</string>
-    <string name="accessibility_notice">Halo потребує доступу до служб спеціальних можливостей для роботи цієї функції.</string>
 
     <!-- Theme pop-up -->
     <string name="dynamic">Динамічна</string>
@@ -109,7 +102,6 @@
     <!-- Icons pop-up -->
     <string name="corner_radius">Радіус заокруглення кутів</string>
     <string name="regular">Звичайний</string>
-    <string name="squircle">Сквіркл</string>
     <string name="components">компоненти</string>
     <string name="calculating">Обчислення…</string>
 
@@ -118,8 +110,6 @@
 
     <!-- License pop-up -->
     <string name="license">Ліцензія</string>
-    <string name="main_dependencies">Основні залежності</string>
-    <string name="all_dependencies">Усі залежності</string>
 
     <!-- Widgets -->
     <string name="nothing_here_yet">Тут поки що нічого немає!</string>
@@ -156,7 +146,6 @@
 
     <!-- Briefing -->
     <string name="briefing">Ваш дайджест</string>
-    <string name="briefing_configurator">Дайджест</string>
     <string name="import_feed">Імпортувати стрічку</string>
     <string name="link_feed">Імпортувати</string>
     <string name="unknown_feed">Невідома стрічка</string>
@@ -231,5 +220,4 @@
     <string name="display_notification_counter">Відображати лічильник сповіщень</string>
     <string name="display_notification_count">Показувати кількість сповіщень</string>
     <string name="notification_counter_color">Колір крапки</string>
-    <string name="hex_code">HEX-код</string>
 </resources>

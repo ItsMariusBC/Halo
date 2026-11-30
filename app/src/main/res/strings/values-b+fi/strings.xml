@@ -5,7 +5,6 @@
     <string name="remove">Poista</string>
     <string name="licenses">Lisenssit</string>
     <string name="restart">Käynnistä uudelleen</string>
-    <string name="drawer">Sovellusvalikko</string>
     <string name="search">Haku</string>
     <string name="miscellaneous">Sekalaista</string>
     <string name="apps">Sovellukset</string>
@@ -37,13 +36,10 @@
     <string name="system_launcher">Määritä järjestelmän käynnistin uudelleen</string>
     <string name="app_info">Sovellustiedot</string>
 
-    <string name="media_player">Mediasoitin</string>
     <string name="pinned_category">Kiinnitetty luokka</string>
     <string name="pinned_category_mode">Kiinnitetyn kategorian tila</string>
     <string name="pinned_category_mode_folder">Kansio</string>
     <string name="pinned_category_mode_scroll">Vieritys</string>
-    <string name="lock_gesture">Kaksoisnapautus lukitaksesi</string>
-    <string name="legacy_lock_animation">Vanha lukitusanimaatio</string>
     <string name="imperial_units">Brittiläiset yksiköt</string>
     <string name="weather_location">Sijainti</string>
     <string name="location_ip_based">IP-geosijainti (arvioitu)</string>
@@ -60,7 +56,6 @@
     <string name="clock_style_bubbles">Kuplat</string>
     <string name="clock_style_dots">Pisteet</string>
     <string name="weather">Sää</string>
-    <string name="lock">lukitus</string>
 
     <string name="default_position">Oletusasento</string>
     <string name="left">Vasen</string>
@@ -77,8 +72,6 @@
 
     <string name="location_reasoning">Salli sijainnin käyttö järjestelmäasetuksista.</string>
 
-    <string name="use_accessibility">Käytä helppokäyttöisyyttä</string>
-    <string name="accessibility_notice">Halo tarvitsee pääsyn helppokäyttöisyyspalveluihin, jotta tämä ominaisuus toimii.</string>
 
     <string name="dynamic">Dynaaminen</string>
     <string name="monochrome">Mustavalkoinen</string>
@@ -97,15 +90,12 @@
 
     <string name="corner_radius">Kulman säde</string>
     <string name="regular">Normaali</string>
-    <string name="squircle">Squircle</string>
     <string name="components">komponentit</string>
     <string name="calculating">Lasketaan…</string>
 
     <string name="hidden_apps">Piilotetut sovellukset</string>
 
     <string name="license">Lisenssi</string>
-    <string name="main_dependencies">Pääriippuvuudet</string>
-    <string name="all_dependencies">Kaikki riippuvuudet</string>
 
     <string name="nothing_here_yet">Ei mitään täällä vielä!</string>
     <string name="create_a_widget">Lisää widget</string>
@@ -137,7 +127,6 @@
     <string name="application_label_warning">Nimen on oltava vähintään yhden merkin pituinen.</string>
 
     <string name="briefing">Yhteenveto</string>
-    <string name="briefing_configurator">Yhteenveto</string>
     <string name="import_feed">Tuo syöte</string>
     <string name="link_feed">Tuo</string>
     <string name="unknown_feed">Tuntematon syöte</string>
@@ -209,5 +198,4 @@
     <string name="display_notification_counter">Näytä ilmoituslaskuri</string>
     <string name="display_notification_count">Näytä ilmoitusten määrä</string>
     <string name="notification_counter_color">Pisteen väri</string>
-    <string name="hex_code">HEX-koodi</string>
 </resources>

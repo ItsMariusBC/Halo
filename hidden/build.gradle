@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace 'com.stario.launcher.hidden'
+    namespace 'com.clyse.halo.hidden'
     compileSdk {
         version = release(37) {
             minorApiLevel = 1

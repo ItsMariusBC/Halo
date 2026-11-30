@@ -32,7 +32,7 @@ RUN groupadd --gid 1000 builder && \
     useradd --uid 1000 --gid builder --shell /bin/bash --create-home builder && \
     chown -R builder:builder $ANDROID_SDK_ROOT
 
-WORKDIR /usr/local/stario
+WORKDIR /usr/local/halo
 
 # Clone the repo
 COPY --chown=builder:builder . .

@@ -14,25 +14,15 @@
 You can quickly set up the development environment using the provided Dockerfile:
 
 ```bash
-docker build --platform linux/amd64 -t stario-dev .
+docker build --platform linux/amd64 -t halo-dev .
 
 docker run --platform linux/amd64 --rm -it \
-  -v </path/to/output>:/usr/local/stario/build \
-  stario-dev
+  -v </path/to/output>:/usr/local/halo/build \
+  halo-dev
 ```
 
 > [!TIP]
 > Use `--rm` to automatically remove the container after use.
-
-### Dev Container
-
-If you use VS Code, you can open the project in a dev container for a fully configured environment (JDK 17, Android SDK, extensions) with zero manual setup:
-
-1. Install the [Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) extension.
-2. Open the project folder in VS Code.
-3. Click **Reopen in Container** (or use the command palette: `Dev Containers: Reopen in Container`).
-
-The container will build automatically with all required tools and extensions pre-installed.
 
 ## ![Icon](https://api.iconify.design/material-symbols/build-outline.svg?color=%23EF6C00&width=24&height=24) Building
 
@@ -49,15 +39,15 @@ Alternatively, to also build a signed copy (APK and AAB), pass a keystore to the
 
 ```bash
 docker run --platform linux/amd64 --rm -it \
-  -v </path/to/output>:/usr/local/stario/build \
-  -v </path/to/keystore>:/usr/local/stario/keystore \
-  stario-dev
+  -v </path/to/output>:/usr/local/halo/build \
+  -v </path/to/keystore>:/usr/local/halo/keystore \
+  halo-dev
 
 # Optionally, checkout to the tagged commit
 git checkout v2.9
   
 ./build.sh \
-  -K /usr/local/stario/keystore/keystore.jks \
+  -K /usr/local/halo/keystore/keystore.jks \
   -P keystore_password \
   -a key_alias \
   -p key_password
@@ -111,7 +101,7 @@ apksigcopier copy signed-from-source.apk unsigned-built-locally.apk out.apk
 Then compare the two APKs:
 
 ```bash
-apksigcopier compare stario-from-source.apk stario-built-locally.apk
+apksigcopier compare halo-from-source.apk halo-built-locally.apk
 ```
 
 > [!NOTE]
