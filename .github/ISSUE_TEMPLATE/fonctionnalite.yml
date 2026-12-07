@@ -1,0 +1,25 @@
+name: Fonctionnalité
+description: Une nouvelle capacité ou une évolution du produit.
+type: Feature
+labels: ["catégorie: Fonctionnalité"]
+projects: ["ItsMariusBC/1"]
+body:
+  - type: textarea
+    id: besoin
+    attributes:
+      label: Besoin
+      description: Qui en a besoin, pour quoi faire. Citer le sous-projet ou l'entrée de la feuille de route s'il y en a une.
+    validations:
+      required: true
+  - type: textarea
+    id: attendu
+    attributes:
+      label: Résultat attendu
+      description: Ce qui permet de dire que c'est fait.
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: Références
+      description: Spec, notes, tickets liés.

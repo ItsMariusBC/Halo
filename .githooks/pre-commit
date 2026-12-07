@@ -1,0 +1,11 @@
+#!/bin/sh
+# Régénère INDEX.md quand un AGENTS.md entre dans le commit.
+# Installation : git config core.hooksPath .githooks. Le contrôle de CI (`agents_index.py --check`) échoue si INDEX.md est périmé.
+# ponytail: lit l'arbre de travail, pas l'index Git ; un AGENTS.md modifié mais non indexé peut donc influer
+# sur INDEX.md. Passer par un export de l'index (git checkout-index) si ce cas gêne.
+git diff --cached --name-only --diff-filter=ACMRD | grep -q '\(^\|/\)AGENTS\.md$' || exit 0
+python3 -I -B "$(git rev-parse --show-toplevel)/scripts/agents_index.py" >/dev/null || {
+	echo "pre-commit : échec de scripts/agents_index.py" >&2
+	exit 1
+}
+git add INDEX.md
