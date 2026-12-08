@@ -1,0 +1,23 @@
+name: Tâche
+description: Maintenance, documentation, CI, release ou décision à prendre.
+type: Task
+projects: ["ItsMariusBC/1"]
+body:
+  - type: textarea
+    id: travail
+    attributes:
+      label: Travail
+      description: Ce qu'il faut faire et pourquoi.
+    validations:
+      required: true
+  - type: textarea
+    id: attendu
+    attributes:
+      label: Résultat attendu
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: Références
+      description: Spec, notes, tickets ou PR liés.

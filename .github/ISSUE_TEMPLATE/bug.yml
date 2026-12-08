@@ -1,0 +1,32 @@
+name: Bug
+description: Un comportement incorrect.
+type: Bug
+labels: ["catégorie: Bug"]
+projects: ["ItsMariusBC/1"]
+body:
+  - type: textarea
+    id: constat
+    attributes:
+      label: Constat
+      description: Ce qui se passe, où (zone, écran, commande) et depuis quand.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: Étapes, version, environnement. Aucun secret ni jeton.
+    validations:
+      required: true
+  - type: textarea
+    id: attendu
+    attributes:
+      label: Comportement attendu
+    validations:
+      required: true
+  - type: textarea
+    id: preuves
+    attributes:
+      label: Journaux et captures
+      description: Journaux et captures utiles, sans secret.
+      render: text
